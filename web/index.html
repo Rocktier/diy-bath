@@ -815,7 +815,10 @@ function addDoorLight(pv,dw,H,cx,style,lw,side){
 }
 function buildMirror(p,g){
   const W=p.width,H=p.height,D=p.depth,y=(p.bottomHeight||1080)+H/2;
-  mesh(rbox(W,H,D,5),mat(p.material,p.tint),0,y,-D/2,g);
+  // 柜体必须居中建模（-D/2..+D/2），和侧柜/镜片一致。
+  // 原来放在 -D/2（跨 -D..0），但门片/层板/灯条都按「前面在 +D/2」摆，
+  // 于是门片浮在柜体前 D/2≈75mm，俯视能明显看到中间一段空白。
+  mesh(rbox(W,H,D,5),mat(p.material,p.tint),0,y,0,g);
   const n=p.doors,gap=5,inner=W-16-gap*(n+1),fronts=[];
   // 参考恒洁/九牧：双门镜柜常非等分（一大一小）；doorSplit = 左门占比
   const widths=[];
@@ -1665,7 +1668,7 @@ const D_WALL=300;
 function wallMounted(m){return m.type==='mirror'||m.type==='lens'||(m.type==='vanity'&&m.params.mount==='wall');}
 function backExtent(m){
   const d=footprint(m).d;
-  if(m.type==='mirror')return d;              // mirror body centred at -d/2 -> back at -d
+  if(m.type==='mirror')return d/2;             // mirror body centred at 0 -> back at -d/2
   if(m.type==='lens')return d/2;               // extruded sheet centred on local z=0
   if(m.type==='vanity')return (d+20)/2;        // countertop overhang is the deepest part
   return d/2;                                  // shelf carcass centred
