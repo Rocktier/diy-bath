@@ -271,7 +271,7 @@ const TOAST_ZH={'Handle updated':'拉手已更新','PNG exported':'PNG 已导出
   'Design cleared':'设计已清空','Template saved':'模板已保存','Auto-fixed':'已自动修复','Fronts opened':'门板已打开',
   'Fronts closed':'门板已关闭','Cannot delete the only project':'不能删除唯一的方案','Select a vanity first':'请先选择柜体'};
 const MAT_ZH={white:'哑光白',cream:'暖白',sage:'鼠尾草绿',navy:'海军蓝',graphite:'石墨灰',oak:'原木橡木',walnut:'胡桃木',black:'黑色',stone:'石材台面',marble:'大理石',brass:'拉丝黄铜',concrete:'混凝土',terrazzo:'水磨石'};
-const LABEL_ZH={width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',openSide:'开放格',openShare:'开放格占比',panelStyle:'门板线条',hardware:'五金材质',deskSide:'梳妆台',deskShare:'梳妆区占比',openMode:'开放方式',openFrom:'开放起点',flip:'翻起角度',bottomShelf:'底部置物台',smartMirror:'智能镜',handle:'拉手',basin:'盆型',basinShape:'盆形状',basinW:'盆长',basinD:'盆宽',basinCount:'盆数量',faucetCount:'龙头数',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
+const LABEL_ZH={width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',openSide:'开放格',openShare:'开放格占比',panelStyle:'门板线条',hardware:'五金材质',deskSide:'梳妆台',deskShare:'梳妆区占比',deskTop:'梳妆台面',openMode:'开放方式',openFrom:'开放起点',flip:'翻起角度',bottomShelf:'底部置物台',smartMirror:'智能镜',handle:'拉手',basin:'盆型',basinShape:'盆形状',basinW:'盆长',basinD:'盆宽',basinCount:'盆数量',faucetCount:'龙头数',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
 const OPT_ZH={flat:'平板',framed:'线框门板',chrome:'镀铬',brass:'黄铜',full:'全开放',half:'半开放',closed:'封闭',notched:'切角形',stack:'上下叠',split:'左右分区',left:'左开',right:'右开',both:'两侧',center:'中间',top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光',rect:'方形',circle:'圆形',ellipse:'椭圆形',capsule:'跑道形',arch:'异形拱门',graphite:'石墨灰',brass:'拉丝黄铜',recessed:'隐形拉手',bar:'明装长拉手',knob:'圆形拉手',none:'无',one:'单龙头',two:'双龙头',integrated:'台下盆',vessel:'台上盆',roundRect:'圆角方盆',square:'方盆',round:'圆盆',oval:'椭圆盆',wall:'挂墙',floor:'落地',stone:'石材',marble:'大理石',white:'哑光白',black:'黑色',oak:'橡木'};
 const GROUP_ZH={'Lighting (on selection)':'灯光（作用于选中组件）','Lens':'镜片','Cabinets':'柜体','Fronts & Storage':'门板与收纳','Mirror':'镜柜','Hardware (on selection)':'五金（作用于选中组件）'};
 const TILE_ZH={
@@ -324,7 +324,7 @@ const MATERIALS = {
   terrazzo:{n:'Terrazzo',c:0xd8d5cc,r:.4,m:0,cc:.3}
 };
 const DEFAULTS = {
-  vanity:{width:900,depth:520,height:600,drawerCount:2,doorCount:0,drawerSplit:0.5,frontLayout:'stack',doorSide:'left',doorShare:0.45,panelStyle:'flat',hardware:'chrome',deskSide:'none',deskShare:0.28,handle:'recessed',basin:'integrated',basinShape:'roundRect',basinW:430,basinD:300,basinCount:1,faucetCount:'one',mount:'wall',topHeight:850,rot:0,open:0,material:'white',countertop:'stone'},
+  vanity:{width:900,depth:520,height:600,drawerCount:2,doorCount:0,drawerSplit:0.5,frontLayout:'stack',doorSide:'left',doorShare:0.45,panelStyle:'flat',hardware:'chrome',deskSide:'none',deskShare:0.28,deskTop:'stone',handle:'recessed',basin:'integrated',basinShape:'roundRect',basinW:430,basinD:300,basinCount:1,faucetCount:'one',mount:'wall',topHeight:850,rot:0,open:0,material:'white',countertop:'stone'},
   mirror:{width:900,height:700,depth:150,doors:2,doorSplit:0.5,openSide:'none',openShare:0.25,bottomShelf:false,smartMirror:false,led:true,lightStyle:'top',ledWidth:10,bottomHeight:1080,rot:0,open:0,material:'white',wLock:false,bLock:false},
   shelf:{width:400,height:1600,depth:350,shelves:4,open:true,openMode:'full',openFrom:0.45,rot:0,material:'oak'},
   lens:{width:600,height:800,depth:30,shape:'rect',flip:0,frame:'graphite',led:true,lightStyle:'top',ledWidth:10,defog:false,bottomHeight:1000,rot:0,wLock:false,bLock:false}
@@ -344,6 +344,7 @@ const SCHEMAS = {
     {k:'hardware',l:'Hardware finish',t:'select',o:['chrome','brass']},
     {k:'deskSide',l:'Dressing desk',t:'select',o:['none','left','right']},
     {k:'deskShare',l:'Desk share',min:0.2,max:0.4,step:0.02,raw:true,show:p=>p.deskSide!=='none'},
+    {k:'deskTop',l:'Desk countertop',t:'select',o:['stone','marble','white','black','oak','walnut'],show:p=>p.deskSide!=='none'},
     {k:'handle',l:'Handle',t:'select',o:['recessed','bar','knob','none']},
     {k:'basin',l:'Basin',t:'select',o:['integrated','vessel','none']},
     // 盆形状和尺寸是客户现场选的：台下盆四选一，台上盆只有方/圆
@@ -806,9 +807,11 @@ const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?1:-1),hx=x+hinge*dw/2,angle=h
   }
   g.userData.fronts=fronts;
   const ctY=fy+H+13,bn=p.basinCount||1;
-  mesh(cutCounter(M.counterW,M.counterD,26,basinHoles(p)),mat(p.countertop,p.counterTint),0,ctY,0,g);
+  const cw=M.counterW+dw,cx=desk==='left'?-dw/2:(desk==='right'?dw/2:0);
+  mesh(cutCounter(cw,M.counterD,26,basinHoles(p)),mat(p.countertop,p.counterTint),cx,ctY,0,g);
+  if(dw>0&&p.deskTop&&p.deskTop!==p.countertop){const dx=desk==='left'?-W/2-dw/2:W/2+dw/2;mesh(rbox(dw+4,26,M.counterD,5),mat(p.deskTop),dx,ctY,0,g);}
   // 挡水条：实物台面后沿都有，原来漏了，侧视能明显看出是一块平板
-  mesh(rbox(M.counterW,80,18,3),mat(p.countertop,p.counterTint),0,ctY+53,-M.counterD/2+9,g);
+  mesh(rbox(cw,80,18,3),mat(p.countertop,p.counterTint),cx,ctY+53,-M.counterD/2+9,g);
   const bx=i=>bn===1?0:(i===0?-W*.24:W*.24);
   const bw=M.basinR*2,bd=M.basinD*2,br=M.basinCorner;
   if(p.basin==='integrated'){
