@@ -271,7 +271,7 @@ const TOAST_ZH={'Handle updated':'拉手已更新','PNG exported':'PNG 已导出
   'Design cleared':'设计已清空','Template saved':'模板已保存','Auto-fixed':'已自动修复','Fronts opened':'门板已打开',
   'Fronts closed':'门板已关闭','Cannot delete the only project':'不能删除唯一的方案','Select a vanity first':'请先选择柜体'};
 const MAT_ZH={white:'哑光白',cream:'暖白',sage:'鼠尾草绿',navy:'海军蓝',graphite:'石墨灰',oak:'原木橡木',walnut:'胡桃木',black:'黑色',stone:'石材台面',marble:'大理石',brass:'拉丝黄铜',concrete:'混凝土',terrazzo:'水磨石'};
-const LABEL_ZH={width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',handle:'拉手',basin:'盆型',basinCount:'盆数量',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
+const LABEL_ZH={width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',handle:'拉手',basin:'盆型',basinCount:'盆数量',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
 const OPT_ZH={stack:'上下叠',split:'左右分区',left:'左开',right:'右开',top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光',rect:'方形',circle:'圆形',ellipse:'椭圆形',capsule:'跑道形',arch:'异形拱门',graphite:'石墨灰',brass:'拉丝黄铜',recessed:'隐形拉手',bar:'明装长拉手',knob:'圆形拉手',none:'无',integrated:'一体盆',vessel:'台上盆',wall:'挂墙',floor:'落地',stone:'石材',marble:'大理石',white:'哑光白',black:'黑色',oak:'橡木'};
 const GROUP_ZH={'Lighting (on selection)':'灯光（作用于选中组件）','Lens':'镜片','Cabinets':'柜体','Fronts & Storage':'门板与收纳','Mirror':'镜柜','Hardware (on selection)':'五金（作用于选中组件）'};
 const TILE_ZH={
@@ -325,9 +325,9 @@ const MATERIALS = {
 };
 const DEFAULTS = {
   vanity:{width:900,depth:520,height:600,drawerCount:2,doorCount:0,drawerSplit:0.5,frontLayout:'stack',doorSide:'left',doorShare:0.45,handle:'recessed',basin:'integrated',basinCount:1,mount:'wall',topHeight:850,rot:0,open:0,material:'white',countertop:'stone'},
-  mirror:{width:900,height:700,depth:150,doors:2,doorSplit:0.5,led:true,lightStyle:'top',bottomHeight:1080,rot:0,open:0,material:'white',wLock:false,bLock:false},
+  mirror:{width:900,height:700,depth:150,doors:2,doorSplit:0.5,led:true,lightStyle:'top',ledWidth:10,bottomHeight:1080,rot:0,open:0,material:'white',wLock:false,bLock:false},
   shelf:{width:400,height:1600,depth:350,shelves:4,open:true,rot:0,material:'oak'},
-  lens:{width:600,height:800,depth:30,shape:'rect',frame:'graphite',led:true,lightStyle:'top',defog:false,bottomHeight:1000,rot:0,wLock:false,bLock:false}
+  lens:{width:600,height:800,depth:30,shape:'rect',frame:'graphite',led:true,lightStyle:'top',ledWidth:10,defog:false,bottomHeight:1000,rot:0,wLock:false,bLock:false}
 };
 const SCHEMAS = {
   vanity:[
@@ -356,6 +356,7 @@ const SCHEMAS = {
     {k:'doorSplit',l:'Left door share',min:0.35,max:0.75,step:0.01,raw:true},
     {k:'led',l:'LED light',t:'bool'},
     {k:'lightStyle',l:'Light style',t:'select',o:['none','top','back','ring','sides','front']},
+    {k:'ledWidth',l:'LED strip width',min:6,max:40,step:2},
     {k:'bottomHeight',l:'Bottom above floor',min:800,max:1800,step:10},
     {k:'material',l:'Frame finish',t:'select',o:Object.keys(MATERIALS)}
   ],
@@ -375,6 +376,7 @@ const SCHEMAS = {
     {k:'frame',l:'Frame',t:'select',o:['graphite','brass','white','black','oak']},
     {k:'led',l:'LED light',t:'bool'},
     {k:'lightStyle',l:'Light style',t:'select',o:['none','top','back','ring','sides','front']},
+    {k:'ledWidth',l:'LED strip width',min:6,max:40,step:2},
     {k:'defog',l:'Defog',t:'bool'},
     {k:'bottomHeight',l:'Bottom above floor',min:800,max:1600,step:10}
   ]
@@ -709,7 +711,9 @@ function buildVanity(p,g){
     const baseX=M.split?M.doorX:-(W-2*T)/2+gap;
     for(let i=0;i<n;i++){
       const x=baseX+dw/2+i*(dw+gap),y=fy+H/2;
-      const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?-1:1),hx=x+hinge*dw/2,angle=-hinge*1.1;
+      // angle 符号要和合页侧一致：hinge=-1（左侧合页、门往 +x 伸）时用负角，
+// 门才会朝观察者（+z）打开。写成 -hinge 会让两扇门都往柜体里转。
+const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?-1:1),hx=x+hinge*dw/2,angle=hinge*1.1;
       const pv=new THREE.Group();pv.position.set(hx,y,fz);g.add(pv);
       mesh(rbox(dw,H-2*T,14,4),mat(p.material,p.tint),x-hx,0,0,pv);
       const hxr=x-hx+hinge*-dw*.32;
@@ -773,33 +777,35 @@ function ledWash(g,w,h,x,y,z,horizontal){
   m.position.set(x,y,z);g.add(m);return m;
 }
 function ledMesh(geo,x,y,z,g,halo){const o=new THREE.Mesh(geo,halo?ledHalo():ledBasic());o.position.set(x,y,z);g.add(o);return o;}
-function ledBar(g,w,vertical,x,y,z){
-  ledMesh(vertical?rbox(24,w+18,2,4):rbox(w+18,24,2,4),x,y,z+1,g,true);
-  ledMesh(vertical?rbox(10,w,5,2):rbox(w,10,5,2),x,y,z+3,g);
+function ledBar(g,w,vertical,x,y,z,lw){
+  const core=lw||10,halo=core*2.4;
+  ledMesh(vertical?rbox(halo,w+18,2,4):rbox(w+18,halo,2,4),x,y,z+1,g,true);
+  ledMesh(vertical?rbox(core,w,5,2):rbox(w,core,5,2),x,y,z+3,g);
 }
-function addLightStyle(g,W,H,y,z,D,style,shape){
+function addLightStyle(g,W,H,y,z,D,style,shape,lw){
   if(!style||style==='none')return;
+  const k=(lw||10)/10;
   if(style==='top'){
     const bw=W-24;
-    ledBar(g,bw,false,0,y+H/2-16,z+4);
+    ledBar(g,bw,false,0,y+H/2-16,z+4,lw);
     // 镜面上的向下柔光，图册里都很明显；贴在门片前面，不开灯也看不见
     ledWash(g,bw,190,0,y+H/2-16-96,z+7,false);
   }
   else if(style==='front'){
-    ledBar(g,W*.8,false,0,y-H/2+16,z+4);
+    ledBar(g,W*.8,false,0,y-H/2+16,z+4,lw);
     ledWash(g,W*.8,120,0,y-H/2+16+60,z+7,false).rotation.z=Math.PI;
   }
   else if(style==='sides'){
     const h=H-40;
-    ledBar(g,h,true,-W/2+12,y,z+4);ledBar(g,h,true,W/2-12,y,z+4);
+    ledBar(g,h,true,-W/2+12,y,z+4,lw);ledBar(g,h,true,W/2-12,y,z+4,lw);
     // 双侧灯的光往镜面内侧渐隐：左右各一片水平渐变
     ledWash(g,100,h,-W/2+12+50,y,z+7,true);
     ledWash(g,100,h,W/2-12-50,y,z+7,true).rotation.z=Math.PI;
   }
   else if(style==='ring'){
     const r=Math.min(W,H)*.3;
-    ledMesh(new THREE.TorusGeometry(r,10,8,64),0,y,z+9,g,true);
-    ledMesh(new THREE.TorusGeometry(r,5,8,64),0,y,z+12,g);
+    ledMesh(new THREE.TorusGeometry(r,10*k,8,64),0,y,z+9,g,true);
+    ledMesh(new THREE.TorusGeometry(r,5*k,8,64),0,y,z+12,g);
   }else if(style==='back'){
     const s=lensShape(shape||'rect',W+26,H+26),hs=lensShape(shape||'rect',W+46,H+46);
     ledMesh(new THREE.ExtrudeGeometry(hs,{depth:2,bevelEnabled:false,curveSegments:36}),0,y,-D/2-10,g,true);
@@ -817,7 +823,7 @@ function buildMirror(p,g){
   let cursor=-(W-16)/2+gap;
   for(let i=0;i<n;i++){
     const dw=widths[i],x=cursor+dw/2;cursor+=dw+gap;
-    const hinge=i%2?-1:1,hx=x+hinge*dw/2,angle=-hinge*1.1;
+    const hinge=i%2?-1:1,hx=x+hinge*dw/2,angle=hinge*1.1;
     const pv=new THREE.Group();pv.position.set(hx,y,D/2+2);g.add(pv);
     mesh(rbox(dw,H-16,6,3),mat('mirrorG'),x-hx,0,0,pv);
     pv.rotation.y=p.open?angle:0;
@@ -829,11 +835,11 @@ function buildMirror(p,g){
       const sy=y-H/2+90+i*((H-150)/3);
       mesh(rbox(W-30,12,sd,2),mat(p.material),0,sy,D/2-sd/2,g);
       // 箭牌「美妆收纳」特写：每层隔板下沿各一条灯带，不是一整片背光
-      if(p.led)ledBar(g,W-60,false,0,sy-9,D/2-8);
+      if(p.led)ledBar(g,W-60,false,0,sy-9,D/2-8,p.ledWidth);
     }
   }
   g.userData.fronts=fronts;
-  if(p.led)addLightStyle(g,W,H,y,D/2,D,p.lightStyle||'top','rect');
+  if(p.led)addLightStyle(g,W,H,y,D/2,D,p.lightStyle||'top','rect',p.ledWidth);
 }
 function lensShape(kind,W,H){
   const s=new THREE.Shape(),w=W/2,h=H/2;
@@ -867,7 +873,7 @@ function buildLens(p,g){
   mesh(geo,mat('mirrorG'),0,y,-D/2,g);
   const fgeo=new THREE.ExtrudeGeometry(lensShape(kind,W+18,H+18),{depth:D*.55,bevelEnabled:false,curveSegments:36});
   mesh(fgeo,mat(p.frame||'graphite'),0,y,-D/2-3,g);
-  if(p.led)addLightStyle(g,W,H,y,D/2,D,p.lightStyle||'top',kind);
+  if(p.led)addLightStyle(g,W,H,y,D/2,D,p.lightStyle||'top',kind,p.ledWidth);
   if(p.defog){
     // PTC heating film: faint warm sheen across the glass + small indicator
     const fg=new THREE.ExtrudeGeometry(lensShape(kind,W-8,H-8),{depth:1,bevelEnabled:false,curveSegments:36});
@@ -1584,11 +1590,11 @@ function compilePanels(){
       if(n===2){const r=Math.min(.75,Math.max(.25,p.doorSplit||.5));widths.push(inner*r,inner*(1-r));}
       else for(let i=0;i<n;i++)widths.push(n?inner/n:0);
       for(const w of widths)if(w>0)rows.push({part:'Mirror doors',size:`${Math.round(w)}×${p.height-16}×6`,qty:1});
-      if(p.led&&p.lightStyle&&p.lightStyle!=='none')rows.push({part:'LED lighting',size:({top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光'})[p.lightStyle]||p.lightStyle,qty:1});
+      if(p.led&&p.lightStyle&&p.lightStyle!=='none')rows.push({part:'LED lighting',size:(({top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光'})[p.lightStyle]||p.lightStyle)+` · 宽 ${p.ledWidth||10} mm`,qty:1});
     }else if(m.type==='lens'){
       rows.push({part:'Mirror sheet',size:`${p.width}×${p.height}×${p.depth} · ${({rect:'方形',circle:'圆形',ellipse:'椭圆形',capsule:'跑道形',arch:'异形拱门'})[p.shape]||p.shape}`,qty:1});
       rows.push({part:'Mirror frame',size:`${p.width+18}×${p.height+18}`,qty:1});
-      if(p.led&&p.lightStyle&&p.lightStyle!=='none')rows.push({part:'LED lighting',size:({top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光'})[p.lightStyle]||p.lightStyle,qty:1});
+      if(p.led&&p.lightStyle&&p.lightStyle!=='none')rows.push({part:'LED lighting',size:(({top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光'})[p.lightStyle]||p.lightStyle)+` · 宽 ${p.ledWidth||10} mm`,qty:1});
       if(p.defog)rows.push({part:'Defog film',size:'除雾膜',qty:1});
     }else{
       rows.push({part:'Side panels',size:`18×${p.height}×${p.depth}`,qty:2});
