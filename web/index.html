@@ -603,7 +603,27 @@ function pbrFor(k){
   return pbrCache[k]={normalMap:nt,roughnessMap:rt};
 }
 function mat(k,tint){
-  if(k==='mirrorG'){return matCache.mirrorG||(matCache.mirrorG=new THREE.MeshPhysicalMaterial({color:0xa7b6bb,metalness:.75,roughness:.12,clearcoat:1}));}
+  if(k==='mirrorG'){
+    // 原来用 metalness .75 的物理材质，但场景没有 envMap——金属没东西可反射
+    // 就渲染成近黑，灯带打上去也看不出来。图册里的镜面是明亮的银灰渐变，
+    // 这里用一张程序化的镜面渐变贴图直接模拟，零外部资产、不依赖灯光。
+    if(!matCache.mirrorG){
+      const c=document.createElement('canvas');c.width=16;c.height=256;
+      const x=c.getContext('2d');
+      const g=x.createLinearGradient(0,0,0,256);
+      g.addColorStop(0,'#e3eaec');g.addColorStop(.28,'#d2dcde');
+      g.addColorStop(.62,'#b8c4c8');g.addColorStop(1,'#9dabaf');
+      x.fillStyle=g;x.fillRect(0,0,16,256);
+      // 一条柔和的竖向高光，像室内环境在镜面上的反射
+      const h=x.createLinearGradient(0,0,16,0);
+      h.addColorStop(0,'rgba(255,255,255,0)');h.addColorStop(.45,'rgba(255,255,255,.20)');
+      h.addColorStop(.65,'rgba(255,255,255,.06)');h.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=h;x.fillRect(0,0,16,256);
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+      matCache.mirrorG=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide});
+    }
+    return matCache.mirrorG;
+  }
   if(k==='chrome'){return matCache.chrome||(matCache.chrome=new THREE.MeshPhysicalMaterial({color:0xc9ced2,metalness:.9,roughness:.18}));}
   if(k==='dark'){return matCache.dark||(matCache.dark=new THREE.MeshPhysicalMaterial({color:0x3a3f44,roughness:.6}));}
   if(k==='basin'){return matCache.basin||(matCache.basin=new THREE.MeshPhysicalMaterial({color:0xf7f7f4,roughness:.3,clearcoat:.5,side:THREE.DoubleSide}));}
@@ -726,10 +746,32 @@ function buildVanity(p,g){
     for(const sx of [-1,1])for(const sz of [-1,1])mesh(rbox(24,M.feetH,24,2),mat('dark'),sx*(W/2-40),M.feetH/2,sz*(D/2-40),g);
   }
 }
-// catalog renders show a solid luminous strip with a small local halo, not an
-// electrical dashed symbol. Keep it visible without a PointLight or full-screen sprite.
+// 图册里的灯不是电气虚线符号：一条实心暖白灯条，加一层贴在镜面上的柔光。
+// 对照九牧「双侧美妆灯」、恒洁「美妆两侧灯」、箭牌顶灯条 + 层板灯、浪鲸镜柜：
+//   顶灯几乎贯通镜柜宽度，侧灯接近通高，镜面有向下渐隐的光晕。
+// 仍然不用 PointLight / 全屏精灵——那会带来溢光和性能开销，
+// 这里全是材质层面的表达，符合原先定下的原则。
 function ledBasic(){return matCache.ledCore||(matCache.ledCore=new THREE.MeshBasicMaterial({color:0xfff4d6,side:THREE.DoubleSide}));}
 function ledHalo(){return matCache.ledHalo||(matCache.ledHalo=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));}
+function ledWashTex(horizontal){
+  const key=horizontal?'ledWashH':'ledWashV';
+  if(matCache[key])return matCache[key];
+  const c=document.createElement('canvas');c.width=8;c.height=128;
+  const ctx=c.getContext('2d');
+  const g=ctx.createLinearGradient(0,0,horizontal?128:0,horizontal?0:128);
+  g.addColorStop(0,'rgba(255,244,214,.62)');
+  g.addColorStop(.30,'rgba(255,231,170,.22)');
+  g.addColorStop(1,'rgba(255,220,150,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,8,128);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  return matCache[key]=t;
+}
+function ledWash(g,w,h,x,y,z,horizontal){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({
+    map:ledWashTex(horizontal),transparent:true,opacity:.85,
+    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  m.position.set(x,y,z);g.add(m);return m;
+}
 function ledMesh(geo,x,y,z,g,halo){const o=new THREE.Mesh(geo,halo?ledHalo():ledBasic());o.position.set(x,y,z);g.add(o);return o;}
 function ledBar(g,w,vertical,x,y,z){
   ledMesh(vertical?rbox(24,w+18,2,4):rbox(w+18,24,2,4),x,y,z+1,g,true);
@@ -737,9 +779,23 @@ function ledBar(g,w,vertical,x,y,z){
 }
 function addLightStyle(g,W,H,y,z,D,style,shape){
   if(!style||style==='none')return;
-  if(style==='top')ledBar(g,W*.7,false,0,y+H/2-16,z+4);
-  else if(style==='front')ledBar(g,W*.55,false,0,y-H/2+16,z+4);
-  else if(style==='sides'){ledBar(g,H*.7,true,-W/2+12,y,z+4);ledBar(g,H*.7,true,W/2-12,y,z+4);}
+  if(style==='top'){
+    const bw=W-24;
+    ledBar(g,bw,false,0,y+H/2-16,z+4);
+    // 镜面上的向下柔光，图册里都很明显；贴在门片前面，不开灯也看不见
+    ledWash(g,bw,190,0,y+H/2-16-96,z+7,false);
+  }
+  else if(style==='front'){
+    ledBar(g,W*.8,false,0,y-H/2+16,z+4);
+    ledWash(g,W*.8,120,0,y-H/2+16+60,z+7,false).rotation.z=Math.PI;
+  }
+  else if(style==='sides'){
+    const h=H-40;
+    ledBar(g,h,true,-W/2+12,y,z+4);ledBar(g,h,true,W/2-12,y,z+4);
+    // 双侧灯的光往镜面内侧渐隐：左右各一片水平渐变
+    ledWash(g,100,h,-W/2+12+50,y,z+7,true);
+    ledWash(g,100,h,W/2-12-50,y,z+7,true).rotation.z=Math.PI;
+  }
   else if(style==='ring'){
     const r=Math.min(W,H)*.3;
     ledMesh(new THREE.TorusGeometry(r,10,8,64),0,y,z+9,g,true);
@@ -769,7 +825,12 @@ function buildMirror(p,g){
   }
   if(p.open&&!n){ // 全开放镜柜：露出开放格
     const sd=Math.min(D*.6,60);
-    for(let i=0;i<3;i++)mesh(rbox(W-30,12,sd,2),mat(p.material),0,y-H/2+90+i*((H-150)/3),D/2-sd/2,g);
+    for(let i=0;i<3;i++){
+      const sy=y-H/2+90+i*((H-150)/3);
+      mesh(rbox(W-30,12,sd,2),mat(p.material),0,sy,D/2-sd/2,g);
+      // 箭牌「美妆收纳」特写：每层隔板下沿各一条灯带，不是一整片背光
+      if(p.led)ledBar(g,W-60,false,0,sy-9,D/2-8);
+    }
   }
   g.userData.fronts=fronts;
   if(p.led)addLightStyle(g,W,H,y,D/2,D,p.lightStyle||'top','rect');
