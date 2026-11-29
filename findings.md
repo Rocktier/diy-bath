@@ -106,6 +106,17 @@
 - 箭牌 `arrow.group/arrow-bathroom-cabinet-with-walnut-wood-one-piece-ceramic-sink--led-lighting`
 - 浪鲸小画册 PDF 第 41–50 页（Ghostscript `txtwrite` 定位、`png16m` 渲染）
 
+## 补两个结构性缺口（2026-11-29）
+
+品牌官网考核发现的两个结构性缺口已补：
+1. `openSide` 增加 `center`：中间开放格 + 两侧镜门（恒洁 BC6680S）。
+   门分成左右两个门区，各占一半门数；开放格在中间，两侧各一道竖隔板。
+   组件库加「两侧镜门 + 中间开放格」tile。
+2. `faucetCount`（单龙头/双龙头）：双盆时可各配一个龙头，单龙头仍在中间。
+   字段只在双盆且有盆时显示。
+
+浏览器验证新 tile 出现、控制台 0 错误。
+
 ## 品牌官网第二轮考核（2026-11-29）
 
 按同样标准再抓官网浴室柜板块，逐款问「现有框架能不能画」。
