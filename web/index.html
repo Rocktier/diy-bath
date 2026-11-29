@@ -271,7 +271,7 @@ const TOAST_ZH={'Handle updated':'拉手已更新','PNG exported':'PNG 已导出
   'Design cleared':'设计已清空','Template saved':'模板已保存','Auto-fixed':'已自动修复','Fronts opened':'门板已打开',
   'Fronts closed':'门板已关闭','Cannot delete the only project':'不能删除唯一的方案','Select a vanity first':'请先选择柜体'};
 const MAT_ZH={white:'哑光白',cream:'暖白',sage:'鼠尾草绿',navy:'海军蓝',graphite:'石墨灰',oak:'原木橡木',walnut:'胡桃木',black:'黑色',stone:'石材台面',marble:'大理石',brass:'拉丝黄铜',concrete:'混凝土',terrazzo:'水磨石'};
-const LABEL_ZH={width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',handle:'拉手',basin:'盆型',basinShape:'盆形状',basinW:'盆长',basinD:'盆宽',basinCount:'盆数量',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
+const LABEL_ZH={width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',openSide:'开放格',openShare:'开放格占比',handle:'拉手',basin:'盆型',basinShape:'盆形状',basinW:'盆长',basinD:'盆宽',basinCount:'盆数量',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
 const OPT_ZH={stack:'上下叠',split:'左右分区',left:'左开',right:'右开',top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光',rect:'方形',circle:'圆形',ellipse:'椭圆形',capsule:'跑道形',arch:'异形拱门',graphite:'石墨灰',brass:'拉丝黄铜',recessed:'隐形拉手',bar:'明装长拉手',knob:'圆形拉手',none:'无',integrated:'台下盆',vessel:'台上盆',roundRect:'圆角方盆',square:'方盆',round:'圆盆',oval:'椭圆盆',wall:'挂墙',floor:'落地',stone:'石材',marble:'大理石',white:'哑光白',black:'黑色',oak:'橡木'};
 const GROUP_ZH={'Lighting (on selection)':'灯光（作用于选中组件）','Lens':'镜片','Cabinets':'柜体','Fronts & Storage':'门板与收纳','Mirror':'镜柜','Hardware (on selection)':'五金（作用于选中组件）'};
 const TILE_ZH={
@@ -281,7 +281,7 @@ const TILE_ZH={
 'Double Basin 1200':'双盆浴室柜 1200','Double Basin 1400':'双盆浴室柜 1400','Floor Standing 800':'落地浴室柜 800','Metal Frame 900':'铝合金浴室柜 900',
 'One Door Two Drawers':'一门双抽浴室柜','Sub Mother Drawers':'子母抽浴室柜','Left Single Door':'左单开门浴室柜','Right Single Door':'右单开门浴室柜','Left Side Cabinet':'左侧边柜','Right Side Cabinet':'右侧边柜',
 'Equal Double Door Mirror':'等分双门镜柜','Unequal Double Door Mirror':'非等分双门镜柜','Single Door Mirror':'单门镜柜',
-'Triple Door Beauty Mirror':'三开门美妆镜柜','Open Mirror Cabinet':'全开放镜柜',
+'Triple Door Beauty Mirror':'三开门美妆镜柜','Open Mirror Cabinet':'全开放镜柜','Mirror + Left Open Shelf':'镜门 + 左开放格','Mirror + Right Open Shelf':'镜门 + 右开放格',
 'Single Basin Vanity':'单盆浴室柜','Double Basin Vanity':'双盆浴室柜','Narrow Vanity':'窄型浴室柜','Tall Side Cabinet':'高侧柜','Drawer Bank':'抽屉柜','Door Cabinet':'门板柜','Open Shelf Unit':'开放层架','Mirror Cabinet':'镜柜','LED Mirror':'LED 镜柜','Bar Handle':'长拉手','Recessed Grip':'隐形拉手','Knob':'圆形拉手','No Handle':'无拉手'};
 const PRESET_ZH=s=>lang==='zh'?s.replace(/double basin/g,'双盆').replace(/recessed grip/g,'隐形拉手').replace(/marble top/g,'大理石台面').replace(/stone top/g,'石材台面').replace(/floor standing/g,'落地').replace(/soft-close/g,'静音阻尼').replace(/soft rounded/g,'圆角').replace(/handleless/g,'无拉手').replace(/wall hung/g,'挂墙').replace(/open shelf combo/g,'开放格组合').replace(/thin top/g,'薄台面').replace(/narrow/g,'窄型').replace(/compact/g,'紧凑').replace(/wide/g,'宽型').replace(/minimal/g,'极简').replace(/cube/g,'立方体').replace(/integrated/g,'一体盆').replace(/oak/g,'橡木').replace(/walnut/g,'胡桃木').replace(/brushed brass/g,'拉丝黄铜').replace(/chrome/g,'镀铬').replace(/graphite/g,'石墨灰').replace(/ceramic/g,'陶瓷').replace(/classic/g,'经典').replace(/ultra/g,'极致').replace(/slim/g,'超薄').replace(/detail/g,'饰条').replace(/top/g,'台面').replace(/double/g,'双盆'):s;
 const TILE_DESC_ZH={
@@ -291,7 +291,7 @@ const TILE_DESC_ZH={
 '1200 · two basins':'1200 · 双盆','1400 · large':'1400 · 大尺寸','800 · floor':'800 · 落地','900 · alloy':'900 · 铝合金',
 '800 · 1 door + 2 drawers':'800 · 一门双抽','900 · unequal drawers':'900 · 子母抽','800 · left hinge':'800 · 左开门','800 · right hinge':'800 · 右开门','300 · left':'300 · 左侧','300 · right':'300 · 右侧',
 '900 · 50:50':'900 · 等分 50:50','900 · 65:35':'900 · 一大一小 65:35','600 · single':'600 · 单门',
-'1200 · 3 zones':'1200 · 三分区','900 · open shelf':'900 · 开放格',
+'1200 · 3 zones':'1200 · 三分区','900 · open shelf':'900 · 全开放格','900 · left shelf':'900 · 左开放格','900 · right shelf':'900 · 右开放格',
 '900 · 2 drawers':'900 · 双抽屉','1400 · wide':'1400 · 双盆','500 · small bath':'500 · 小户型','400 · 1600 h':'400 · 高 1600','3 drawers':'三抽屉','2 doors':'双门','3 shelves':'三层板','slim · lit':'超薄 · 带灯','metal bar':'金属长条','45° groove':'45° 斜切','round':'圆形','handleless':'无拉手'};
 const L=(k,en)=>lang==='zh'?(LABEL_ZH[k]||en):en;
 const O=(v)=>lang==='zh'?(OPT_ZH[v]||v):v[0].toUpperCase()+v.slice(1);
@@ -325,7 +325,7 @@ const MATERIALS = {
 };
 const DEFAULTS = {
   vanity:{width:900,depth:520,height:600,drawerCount:2,doorCount:0,drawerSplit:0.5,frontLayout:'stack',doorSide:'left',doorShare:0.45,handle:'recessed',basin:'integrated',basinShape:'roundRect',basinW:430,basinD:300,basinCount:1,mount:'wall',topHeight:850,rot:0,open:0,material:'white',countertop:'stone'},
-  mirror:{width:900,height:700,depth:150,doors:2,doorSplit:0.5,led:true,lightStyle:'top',ledWidth:10,bottomHeight:1080,rot:0,open:0,material:'white',wLock:false,bLock:false},
+  mirror:{width:900,height:700,depth:150,doors:2,doorSplit:0.5,openSide:'none',openShare:0.3,led:true,lightStyle:'top',ledWidth:10,bottomHeight:1080,rot:0,open:0,material:'white',wLock:false,bLock:false},
   shelf:{width:400,height:1600,depth:350,shelves:4,open:true,rot:0,material:'oak'},
   lens:{width:600,height:800,depth:30,shape:'rect',frame:'graphite',led:true,lightStyle:'top',ledWidth:10,defog:false,bottomHeight:1000,rot:0,wLock:false,bLock:false}
 };
@@ -358,6 +358,8 @@ const SCHEMAS = {
     {k:'depth',l:'Depth',min:100,max:300,step:10},
     {k:'doors',l:'Doors',min:0,max:3,step:1,raw:true},
     {k:'doorSplit',l:'Left door share',min:0.35,max:0.75,step:0.01,raw:true},
+    {k:'openSide',l:'Open shelf side',t:'select',o:['none','left','right']},
+    {k:'openShare',l:'Open shelf share',min:0.2,max:0.5,step:0.05,raw:true,show:p=>p.openSide!=='none'},
     {k:'led',l:'LED light',t:'bool'},
     {k:'lightStyle',l:'Light style',t:'select',o:['none','top','back','ring','sides','front']},
     {k:'ledWidth',l:'LED strip width',min:6,max:40,step:2},
@@ -415,6 +417,8 @@ const TILES = [
     {l:'Single Door Mirror',ic:'mir1',s:'600 · single',t:'mirror',p:{width:600,height:600,depth:110,doors:1}},
     {l:'Triple Door Beauty Mirror',ic:'mir3',s:'1200 · 3 zones',t:'mirror',p:{width:1200,height:700,doors:3,led:true}},
     {l:'Open Mirror Cabinet',ic:'mirOpen',s:'900 · open shelf',t:'mirror',p:{doors:0,open:1}},
+    {l:'Mirror + Left Open Shelf',ic:'mirOpenL',s:'900 · left shelf',t:'mirror',p:{doors:2,openSide:'left',openShare:0.3}},
+    {l:'Mirror + Right Open Shelf',ic:'mirOpenR',s:'900 · right shelf',t:'mirror',p:{doors:2,openSide:'right',openShare:0.3}},
     {l:'LED Mirror',ic:'mirLed',s:'slim · lit',t:'mirror',p:{doors:1,depth:70}}
   ]},
   {g:'Lens',items:[
@@ -877,35 +881,63 @@ function buildMirror(p,g){
   // 柜体必须居中建模（-D/2..+D/2），和侧柜/镜片一致。
   // 原来放在 -D/2（跨 -D..0），但门片/层板/灯条都按「前面在 +D/2」摆，
   // 于是门片浮在柜体前 D/2≈75mm，俯视能明显看到中间一段空白。
-  mesh(rbox(W,H,D,5),mat(p.material,p.tint),0,y,0,g);
-  const n=p.doors,gap=5,inner=W-16-gap*(n+1),fronts=[];
+  // 镜柜是空心壳体，不是实心块——开门后能看到内部收纳分隔
+  const T=10;
+  mesh(rbox(W,H,T,2),mat(p.material,p.tint),0,y,-D/2+T/2,g);
+  mesh(rbox(T,H,D,2),mat(p.material,p.tint),-W/2+T/2,y,0,g);
+  mesh(rbox(T,H,D,2),mat(p.material,p.tint),W/2-T/2,y,0,g);
+  mesh(rbox(W,T,D,2),mat(p.material,p.tint),0,y+H/2-T/2,0,g);
+  mesh(rbox(W,T,D,2),mat(p.material,p.tint),0,y-H/2+T/2,0,g);
+  const n=p.doors,gap=5,fronts=[];
+  // 图册里镜柜三种形式：全包镜门 / 镜门+一侧开放格 / 全开放层架。
+  // openSide 决定开放格在左还是右，openShare 是它占柜宽的比例。
+  const oSide=p.openSide||'none';
+  const share=Math.max(.2,Math.min(.5,p.openShare||.3));
+  const openW=oSide==='none'?0:W*share;
+  const doorW=W-openW-(oSide==='none'?0:6);
+  const doorCX=oSide==='none'?0:(oSide==='left'?(openW+6)/2:-(openW+6)/2);
+  const inner=doorW-16-gap*(n+1);
   // 参考恒洁/九牧：双门镜柜常非等分（一大一小）；doorSplit = 左门占比
   const widths=[];
   if(n===2){const r=Math.min(.75,Math.max(.25,p.doorSplit||.5));widths.push(inner*r,inner*(1-r));}
   else for(let i=0;i<n;i++)widths.push(n?inner/n:0);
-  let cursor=-(W-16)/2+gap;
+  let cursor=-(doorW-16)/2+gap;
   for(let i=0;i<n;i++){
-    const dw=widths[i],x=cursor+dw/2;cursor+=dw+gap;
+    const dw=widths[i],x=doorCX+cursor+dw/2;cursor+=dw+gap;
     // 同上：合页在外侧，左门铰左、右门铰右，从两边往外开
-const hinge=i%2?1:-1,hx=x+hinge*dw/2,angle=hinge*1.1;
+    const hinge=i%2?1:-1,hx=x+hinge*dw/2,angle=hinge*1.1;
     const pv=new THREE.Group();pv.position.set(hx,y,D/2+2);g.add(pv);
     mesh(rbox(dw,H-16,6,3),mat('mirrorG'),x-hx,0,0,pv);
-    // 镜门拉手：靠中缝的隐形竖槽，实物镜柜都有，原来完全没画
-    const gripX=(x-hx)+(i===0?dw/2-20:(i===n-1?-dw/2+20:0));
-    mesh(rbox(8,Math.min(H*.32,200),5,2),mat('dark'),gripX,0,5,pv);
     // 门片上的灯跟着门走；顶灯条不在这里，它固定在柜体上
-    const side=n===1?0:(i===0?-1:(i===n-1?1:0));
-    if(p.led)addDoorLight(pv,dw,H,x-hx,p.lightStyle||'top',p.ledWidth,side);
+    const s=n===1?0:(i===0?-1:(i===n-1?1:0));
+    if(p.led)addDoorLight(pv,dw,H,x-hx,p.lightStyle||'top',p.ledWidth,s);
     pv.rotation.y=p.open?angle:0;
     fronts.push({pv,type:'door',angle});
   }
-  if(p.open&&!n){ // 全开放镜柜：露出开放格
+  // 镜门背后的收纳分隔：三块层板 + 上半部分一道竖隔（美妆小格）。
+  // 柜体已改成空心壳，开门时就能看见，不再是实心块的背面。
+  if(n>0&&doorW>120){
+    const id=D-30;
+    for(let i=1;i<=3;i++){
+      const sy=y-H/2+i*(H/4);
+      mesh(rbox(doorW-28,10,id,2),mat(p.material,p.tint),doorCX,sy,0,g);
+    }
+    mesh(rbox(8,H*.34,id,2),mat(p.material,p.tint),doorCX,y+H*.2,0,g);
+  }
+  // 开放格：全开放（门数 0）占满柜宽；半开放只占一侧
+  if(oSide!=='none'||(p.open&&!n)){
+    const full=oSide==='none',ow=full?W-30:openW-16;
+    const ocx=full?0:(oSide==='left'?-W/2+openW/2:W/2-openW/2);
     const sd=Math.min(D*.6,60);
     for(let i=0;i<3;i++){
       const sy=y-H/2+90+i*((H-150)/3);
-      mesh(rbox(W-30,12,sd,2),mat(p.material),0,sy,D/2-sd/2,g);
-      // 箭牌「美妆收纳」特写：每层隔板下沿各一条灯带，不是一整片背光
-      if(p.led)ledBar(g,W-60,false,0,sy-9,D/2-8,p.ledWidth);
+      mesh(rbox(ow,12,sd,2),mat(p.material),ocx,sy,D/2-sd/2,g);
+      // 每层隔板下沿一条灯带，不是一整片背光
+      if(p.led)ledBar(g,ow-10,false,ocx,sy-9,D/2-8,p.ledWidth);
+    }
+    if(!full){ // 开放格与镜门之间的竖隔板
+      const dx=oSide==='left'?-W/2+openW+3:W/2-openW-3;
+      mesh(rbox(8,H-16,D,2),mat(p.material),dx,y,0,g);
     }
   }
   g.userData.fronts=fronts;
@@ -1306,6 +1338,8 @@ const ICONS={
  mir1:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/>'),
  mir3:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6.7 2v12M10.3 2v12"/>'),
  mirOpen:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M2 6h12M2 10h12"/>'),
+ mirOpenL:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 2v12M6 6h8M6 10h8"/>'),
+ mirOpenR:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M10 2v12M2 6h8M2 10h8"/>'),
  mirLed:svgIcon('<rect x="3" y="2.5" width="10" height="9.5" rx="1"/><path d="M3 13.5h10"/>'),
  lensRect:svgIcon('<rect x="2" y="3" width="12" height="10" rx="2"/>'),
  lensCircle:svgIcon('<circle cx="8" cy="8" r="6"/>'),
@@ -1527,7 +1561,7 @@ const STYLE_PACKS=[
 ];
 const COMMON_KEYS={
   vanity:['width','depth','height','basin','basinShape','basinW','basinD','basinCount','drawerCount','doorCount','mount','material'],
-  mirror:['width','height','doors','led','lightStyle','material'],
+  mirror:['width','height','doors','doorSplit','openSide','openShare','led','lightStyle','material'],
   shelf:['width','height','shelves','open'],
   lens:['shape','width','height','led','lightStyle']
 };
