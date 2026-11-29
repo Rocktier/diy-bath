@@ -713,7 +713,10 @@ function buildVanity(p,g){
       const x=baseX+dw/2+i*(dw+gap),y=fy+H/2;
       // angle 符号要和合页侧一致：hinge=-1（左侧合页、门往 +x 伸）时用负角，
 // 门才会朝观察者（+z）打开。写成 -hinge 会让两扇门都往柜体里转。
-const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?-1:1),hx=x+hinge*dw/2,angle=hinge*1.1;
+// 合页在外侧：左门铰最左边、右门铰最右边，从两边往外开。
+// 原来 i%2?-1:1 把合页放到了中间接缝，变成「从中间往两边翻」，
+// 现实柜门不是这么装的。n=1 时仍按 doorSide 指定单边。
+const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?1:-1),hx=x+hinge*dw/2,angle=hinge*1.1;
       const pv=new THREE.Group();pv.position.set(hx,y,fz);g.add(pv);
       mesh(rbox(dw,H-2*T,14,4),mat(p.material,p.tint),x-hx,0,0,pv);
       const hxr=x-hx+hinge*-dw*.32;
@@ -750,66 +753,64 @@ const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?-1:1),hx=x+hinge*dw/2,angle=h
     for(const sx of [-1,1])for(const sz of [-1,1])mesh(rbox(24,M.feetH,24,2),mat('dark'),sx*(W/2-40),M.feetH/2,sz*(D/2-40),g);
   }
 }
-// 图册里的灯不是电气虚线符号：一条实心暖白灯条，加一层贴在镜面上的柔光。
-// 对照九牧「双侧美妆灯」、恒洁「美妆两侧灯」、箭牌顶灯条 + 层板灯、浪鲸镜柜：
-//   顶灯几乎贯通镜柜宽度，侧灯接近通高，镜面有向下渐隐的光晕。
-// 仍然不用 PointLight / 全屏精灵——那会带来溢光和性能开销，
-// 这里全是材质层面的表达，符合原先定下的原则。
-function ledBasic(){return matCache.ledCore||(matCache.ledCore=new THREE.MeshBasicMaterial({color:0xfff4d6,side:THREE.DoubleSide}));}
-function ledHalo(){return matCache.ledHalo||(matCache.ledHalo=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));}
-function ledWashTex(horizontal){
-  const key=horizontal?'ledWashH':'ledWashV';
-  if(matCache[key])return matCache[key];
-  const c=document.createElement('canvas');c.width=8;c.height=128;
-  const ctx=c.getContext('2d');
-  const g=ctx.createLinearGradient(0,0,horizontal?128:0,horizontal?0:128);
-  g.addColorStop(0,'rgba(255,244,214,.62)');
-  g.addColorStop(.30,'rgba(255,231,170,.22)');
-  g.addColorStop(1,'rgba(255,220,150,0)');
-  ctx.fillStyle=g;ctx.fillRect(0,0,8,128);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
-  return matCache[key]=t;
-}
-function ledWash(g,w,h,x,y,z,horizontal){
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({
-    map:ledWashTex(horizontal),transparent:true,opacity:.85,
-    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-  m.position.set(x,y,z);g.add(m);return m;
-}
-function ledMesh(geo,x,y,z,g,halo){const o=new THREE.Mesh(geo,halo?ledHalo():ledBasic());o.position.set(x,y,z);g.add(o);return o;}
+// 结构图表达，不是效果图：灯条是一条看得清的实体构件，标出位置、宽度、类型。
+// 不做光晕、渐隐、加色混合——那些只会让图纸变糊，而且开门后一片光浮在空中。
+// 颜色用中性白（接近产品资料的 5000K），外加深灰细边，白柜上也看得清。
+//
+// 按灯型区分安装位置（用户按实物确认）：
+//   顶灯条 / 层板灯 → 柜体型材，固定，门打开时留在原位
+//   双侧灯 / 前发光 / 环形 / 背光 → 贴在门片或镜片上，开门时跟着门走
+function ledCore(){return matCache.ledCore||(matCache.ledCore=new THREE.MeshBasicMaterial({color:0xf2f7f7,side:THREE.DoubleSide}));}
+function ledEdge(){return matCache.ledEdge||(matCache.ledEdge=new THREE.MeshBasicMaterial({color:0x77868b,side:THREE.DoubleSide}));}
 function ledBar(g,w,vertical,x,y,z,lw){
-  const core=lw||10,halo=core*2.4;
-  ledMesh(vertical?rbox(halo,w+18,2,4):rbox(w+18,halo,2,4),x,y,z+1,g,true);
-  ledMesh(vertical?rbox(core,w,5,2):rbox(w,core,5,2),x,y,z+3,g);
+  const core=lw||10,edge=core+4;
+  const a=new THREE.Mesh(vertical?rbox(edge,w+8,2,2):rbox(w+8,edge,2,2),ledEdge());
+  a.position.set(x,y,z);g.add(a);
+  const b=new THREE.Mesh(vertical?rbox(core,w,4,1):rbox(w,core,4,1),ledCore());
+  b.position.set(x,y,z+2);g.add(b);
 }
+// 柜体上的灯：顶灯条。门开时它留在柜体上。
+function addCabinetLight(g,W,H,y,z,lw){
+  ledBar(g,W-24,false,0,y+H/2-16,z+4,lw);
+}
+// 镜片（无门）：灯直接贴在镜片本体上
 function addLightStyle(g,W,H,y,z,D,style,shape,lw){
   if(!style||style==='none')return;
-  const k=(lw||10)/10;
-  if(style==='top'){
-    const bw=W-24;
-    ledBar(g,bw,false,0,y+H/2-16,z+4,lw);
-    // 镜面上的向下柔光，图册里都很明显；贴在门片前面，不开灯也看不见
-    ledWash(g,bw,190,0,y+H/2-16-96,z+7,false);
-  }
-  else if(style==='front'){
-    ledBar(g,W*.8,false,0,y-H/2+16,z+4,lw);
-    ledWash(g,W*.8,120,0,y-H/2+16+60,z+7,false).rotation.z=Math.PI;
-  }
+  if(style==='top')ledBar(g,W-24,false,0,y+H/2-16,z+4,lw);
+  else if(style==='front')ledBar(g,W*.8,false,0,y-H/2+16,z+4,lw);
   else if(style==='sides'){
-    const h=H-40;
-    ledBar(g,h,true,-W/2+12,y,z+4,lw);ledBar(g,h,true,W/2-12,y,z+4,lw);
-    // 双侧灯的光往镜面内侧渐隐：左右各一片水平渐变
-    ledWash(g,100,h,-W/2+12+50,y,z+7,true);
-    ledWash(g,100,h,W/2-12-50,y,z+7,true).rotation.z=Math.PI;
+    ledBar(g,H-40,true,-W/2+12,y,z+4,lw);
+    ledBar(g,H-40,true,W/2-12,y,z+4,lw);
   }
   else if(style==='ring'){
     const r=Math.min(W,H)*.3;
-    ledMesh(new THREE.TorusGeometry(r,10*k,8,64),0,y,z+9,g,true);
-    ledMesh(new THREE.TorusGeometry(r,5*k,8,64),0,y,z+12,g);
-  }else if(style==='back'){
-    const s=lensShape(shape||'rect',W+26,H+26),hs=lensShape(shape||'rect',W+46,H+46);
-    ledMesh(new THREE.ExtrudeGeometry(hs,{depth:2,bevelEnabled:false,curveSegments:36}),0,y,-D/2-10,g,true);
-    ledMesh(new THREE.ExtrudeGeometry(s,{depth:4,bevelEnabled:false,curveSegments:36}),0,y,-D/2-8,g);
+    const o=new THREE.Mesh(new THREE.TorusGeometry(r,lw||10,8,48),ledCore());
+    o.position.set(0,y,z+8);g.add(o);
+  }
+  else if(style==='back'){
+    const s=lensShape(shape||'rect',W+24,H+24);
+    const o=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:3,bevelEnabled:false,curveSegments:32}),ledEdge());
+    o.position.set(0,y,-D/2-8);g.add(o);
+  }
+}
+// 门片上的灯：坐标相对门轴 group pv；cx 是门中心相对 pv 的 x。
+// side=-1 最左门（贴左边缘）、+1 最右门（贴右边缘）、0 单门（两侧都贴）。
+function addDoorLight(pv,dw,H,cx,style,lw,side){
+  if(!style||style==='none'||style==='top')return;
+  const w=lw||10;
+  if(style==='sides'){
+    if(side<=0)ledBar(pv,H-40,true,cx-dw/2+14,0,7,w);
+    if(side>=0)ledBar(pv,H-40,true,cx+dw/2-14,0,7,w);
+  }
+  else if(style==='front')ledBar(pv,dw*.8,false,cx,-H/2+16,7,w);
+  else if(style==='ring'){
+    const r=Math.min(dw,H)*.3;
+    const o=new THREE.Mesh(new THREE.TorusGeometry(r,w,8,48),ledCore());
+    o.position.set(cx,0,9);pv.add(o);
+  }
+  else if(style==='back'){
+    const o=new THREE.Mesh(rbox(dw-12,H-12,w/2,1),ledEdge());
+    o.position.set(cx,0,-5);pv.add(o);
   }
 }
 function buildMirror(p,g){
@@ -823,9 +824,13 @@ function buildMirror(p,g){
   let cursor=-(W-16)/2+gap;
   for(let i=0;i<n;i++){
     const dw=widths[i],x=cursor+dw/2;cursor+=dw+gap;
-    const hinge=i%2?-1:1,hx=x+hinge*dw/2,angle=hinge*1.1;
+    // 同上：合页在外侧，左门铰左、右门铰右，从两边往外开
+const hinge=i%2?1:-1,hx=x+hinge*dw/2,angle=hinge*1.1;
     const pv=new THREE.Group();pv.position.set(hx,y,D/2+2);g.add(pv);
     mesh(rbox(dw,H-16,6,3),mat('mirrorG'),x-hx,0,0,pv);
+    // 门片上的灯跟着门走；顶灯条不在这里，它固定在柜体上
+    const side=n===1?0:(i===0?-1:(i===n-1?1:0));
+    if(p.led)addDoorLight(pv,dw,H,x-hx,p.lightStyle||'top',p.ledWidth,side);
     pv.rotation.y=p.open?angle:0;
     fronts.push({pv,type:'door',angle});
   }
@@ -839,7 +844,8 @@ function buildMirror(p,g){
     }
   }
   g.userData.fronts=fronts;
-  if(p.led)addLightStyle(g,W,H,y,D/2,D,p.lightStyle||'top','rect',p.ledWidth);
+  // 顶灯条嵌在柜体顶边，门开时留在原位；其余灯型已挂在门片上
+  if(p.led&&(p.lightStyle||'top')==='top')addCabinetLight(g,W,H,y,D/2,p.ledWidth);
 }
 function lensShape(kind,W,H){
   const s=new THREE.Shape(),w=W/2,h=H/2;
