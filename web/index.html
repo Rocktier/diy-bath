@@ -271,7 +271,7 @@ const TOAST_ZH={'Handle updated':'拉手已更新','PNG exported':'PNG 已导出
   'Design cleared':'设计已清空','Template saved':'模板已保存','Auto-fixed':'已自动修复','Fronts opened':'门板已打开',
   'Fronts closed':'门板已关闭','Cannot delete the only project':'不能删除唯一的方案','Select a vanity first':'请先选择柜体'};
 const MAT_ZH={white:'哑光白',cream:'暖白',sage:'鼠尾草绿',navy:'海军蓝',graphite:'石墨灰',oak:'原木橡木',walnut:'胡桃木',black:'黑色',stone:'石材台面',marble:'大理石',brass:'拉丝黄铜',concrete:'混凝土',terrazzo:'水磨石'};
-const LABEL_ZH={width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',openSide:'开放格',openShare:'开放格占比',panelStyle:'门板线条',floatLight:'柜底悬浮灯',grip45:'斜切拉手',hardware:'五金材质',deskSide:'梳妆台',deskShare:'梳妆区占比',deskTop:'梳妆台面',openMode:'开放方式',openFrom:'开放起点',flip:'翻起角度',bottomShelf:'底部置物台',smartMirror:'智能镜',handle:'拉手',basin:'盆型',basinShape:'盆形状',basinW:'盆长',basinD:'盆宽',basinCount:'盆数量',faucetCount:'龙头数',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
+const LABEL_ZH={handleHole:'拉手孔距',handleLen:'拉手长度',basinDepth:'盆胆深度',drainOffset:'排水口偏移',width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',openSide:'开放格',openShare:'开放格占比',panelStyle:'门板线条',floatLight:'柜底悬浮灯',grip45:'斜切拉手',hardware:'五金材质',deskSide:'梳妆台',deskShare:'梳妆区占比',deskTop:'梳妆台面',openMode:'开放方式',openFrom:'开放起点',flip:'翻起角度',bottomShelf:'底部置物台',smartMirror:'智能镜',handle:'拉手',basin:'盆型',basinShape:'盆形状',basinW:'盆长',basinD:'盆宽',basinCount:'盆数量',faucetCount:'龙头数',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
 const OPT_ZH={flat:'平板',framed:'线框门板',fluted:'格栅纹理',ringRect:'环绕灯带',chrome:'镀铬',brass:'黄铜',full:'全开放',half:'半开放',closed:'封闭',notched:'切角形',stack:'上下叠',split:'左右分区',left:'左开',right:'右开',both:'两侧',center:'中间',top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光',rect:'方形',circle:'圆形',ellipse:'椭圆形',capsule:'跑道形',arch:'异形拱门',graphite:'石墨灰',brass:'拉丝黄铜',recessed:'隐形拉手',bar:'明装长拉手',knob:'圆形拉手',none:'无',one:'单龙头',two:'双龙头',integrated:'台下盆',vessel:'台上盆',roundRect:'圆角方盆',square:'方盆',round:'圆盆',oval:'椭圆盆',wall:'挂墙',floor:'落地',stone:'石材',marble:'大理石',white:'哑光白',black:'黑色',oak:'橡木'};
 const GROUP_ZH={'Lighting (on selection)':'灯光（作用于选中组件）','Lens':'镜片','Cabinets':'柜体','Fronts & Storage':'门板与收纳','Mirror':'镜柜','Hardware (on selection)':'五金（作用于选中组件）'};
 const TILE_ZH={
@@ -324,7 +324,7 @@ const MATERIALS = {
   terrazzo:{n:'Terrazzo',c:0xd8d5cc,r:.4,m:0,cc:.3}
 };
 const DEFAULTS = {
-  vanity:{width:900,depth:520,height:600,drawerCount:2,doorCount:0,drawerSplit:0.5,frontLayout:'stack',doorSide:'left',doorShare:0.45,panelStyle:'flat',hardware:'chrome',deskSide:'none',deskShare:0.28,deskTop:'stone',floatLight:false,grip45:false,handle:'recessed',basin:'integrated',basinShape:'roundRect',basinW:430,basinD:300,basinCount:1,faucetCount:'one',mount:'wall',topHeight:850,rot:0,open:0,material:'white',countertop:'stone'},
+  vanity:{handleHole:96,handleLen:128,basinDepth:150,drainOffset:0,width:900,depth:520,height:600,drawerCount:2,doorCount:0,drawerSplit:0.5,frontLayout:'stack',doorSide:'left',doorShare:0.45,panelStyle:'flat',hardware:'chrome',deskSide:'none',deskShare:0.28,deskTop:'stone',floatLight:false,grip45:false,handle:'recessed',basin:'integrated',basinShape:'roundRect',basinW:430,basinD:300,basinCount:1,faucetCount:'one',mount:'wall',topHeight:850,rot:0,open:0,material:'white',countertop:'stone'},
   mirror:{width:900,height:700,depth:150,doors:2,doorSplit:0.5,openSide:'none',openShare:0.25,bottomShelf:false,smartMirror:false,led:true,lightStyle:'top',ledWidth:10,bottomHeight:1080,rot:0,open:0,material:'white',wLock:false,bLock:false},
   shelf:{width:400,height:1600,depth:350,shelves:4,open:true,openMode:'full',openFrom:0.45,rot:0,material:'oak'},
   lens:{width:600,height:800,depth:30,shape:'rect',flip:0,frame:'graphite',led:true,lightStyle:'top',ledWidth:10,defog:false,bottomHeight:1000,rot:0,wLock:false,bLock:false}
@@ -344,15 +344,19 @@ const SCHEMAS = {
     {k:'floatLight',l:'Floating underlight',t:'bool'},
     {k:'grip45',l:'45° grip',t:'bool'},
     {k:'hardware',l:'Hardware finish',t:'select',o:['chrome','brass']},
-    {k:'deskSide',l:'Dressing desk',t:'select',o:['none','left','right']},
-    {k:'deskShare',l:'Desk share',min:0.2,max:0.4,step:0.02,raw:true,show:p=>p.deskSide!=='none'},
-    {k:'deskTop',l:'Desk countertop',t:'select',o:['stone','marble','white','black','oak','walnut'],show:p=>p.deskSide!=='none'},
+
+
+
     {k:'handle',l:'Handle',t:'select',o:['recessed','bar','knob','none']},
+    {k:'handleHole',l:'Handle hole pitch',min:32,max:320,step:8,show:p=>p.handle==='bar'},
+    {k:'handleLen',l:'Handle length',min:60,max:400,step:10,show:p=>p.handle==='bar'},
     {k:'basin',l:'Basin',t:'select',o:['integrated','vessel','none']},
     // 盆形状和尺寸是客户现场选的：台下盆四选一，台上盆只有方/圆
     {k:'basinShape',l:'Basin shape',t:'select',o:p=>p.basin==='vessel'?['square','round']:['roundRect','square','round','oval'],show:p=>p.basin!=='none'},
     {k:'basinW',l:'Basin length',min:240,max:800,step:10,show:p=>p.basin!=='none'},
     {k:'basinD',l:'Basin width',min:200,max:500,step:10,show:p=>p.basin!=='none'},
+    {k:'basinDepth',l:'Basin depth',min:80,max:260,step:10,show:p=>p.basin!=='none'},
+    {k:'drainOffset',l:'Drain offset',min:-120,max:120,step:10,show:p=>p.basin!=='none'},
     {k:'basinCount',l:'Basins',min:1,max:2,step:1,raw:true},
     {k:'faucetCount',l:'Faucets',t:'select',o:['one','two'],show:p=>p.basinCount===2&&p.basin!=='none'},
     {k:'mount',l:'Mount',t:'select',o:['wall','floor']},
@@ -548,7 +552,7 @@ let activeBrand='kohler';
 // ponytail: five coarse choices + one number; fine details stay in the inspector.
 const WIZ={mount:'wall',basin:'岩板台下盆',front:'双抽',mirror:'双门镜柜'};
 
-const state = {modules:[],selectedId:null,dims:true};
+const state = {modules:[],selectedId:null,dims:true,notes:[]};
 let uid=1, unit='mm', history=[], hi=-1, currentView='persp';
 const clone = o => JSON.parse(JSON.stringify(o));
 
@@ -684,12 +688,16 @@ function roundRect(out,w,d,r,cx,cy){
 }
 function basinHoles(p){
   if(p.basin==='none')return [];
-  const M=cabinetMetrics(p),n=p.basinCount||1,out=[];
-  for(let i=0;i<n;i++)out.push({
-    x:n===1?0:(i===0?-p.width*.24:p.width*.24),z:0,
-    shape:M.basinShape,w:M.basinR*2,d:M.basinD*2,r:M.basinCorner
-  });
-  out.push({x:0,z:-(p.depth*.31+60),r:14}); // 龙头孔保持圆孔
+  const M=cabinetMetrics(p),n=p.basinCount||1,out=[],bx=i=>n===1?0:(i===0?-p.width*.24:p.width*.24);
+  if(p.basin==='vessel'){
+    // 台上盆坐在台面上，只开一个排水孔（不能按整盆开大洞，否则俯视看到空大孔）
+    for(let i=0;i<n;i++)out.push({x:bx(i),z:0,r:22});
+  }else{
+    for(let i=0;i<n;i++)out.push({x:bx(i),z:0,shape:M.basinShape,w:M.basinR*2,d:M.basinD*2,r:M.basinCorner});
+  }
+  // 双盆双龙头：每个龙头各一个孔；单龙头居中
+  const fx=(p.faucetCount==='two'&&n===2)?[bx(0),bx(1)]:[0];
+  for(const x of fx)out.push({x:x,z:-(p.depth*.31+60),r:14});
   return out;
 }
 function cutCounter(W,D,th,holes){
@@ -739,8 +747,8 @@ function cabinetMetrics(p){
   const doorZone=faceW*doorShare,drawerZone=faceW-doorZone;
   const doorW=split?(doorZone-gDoor*(nd+1))/nd:(faceW-gDoor*(nd+1))/nd;
   const drawerW=split?drawerZone-gD*2:faceW;
-  const drawerX=split?doorZone+(drawerZone-drawerW)/2:0;
-  const doorX=split?-(faceW-doorZone)/2+(doorZone-doorW)/2:null;
+  const drawerX=split?doorZone/2:0;
+  const doorX=split?-faceW/2+gDoor:null;
   // sub-mother drawers: two drawers of unequal height (top = drawerSplit share)
   const drawerHs=[];
   if(p.drawerCount===2&&p.drawerSplit&&Math.abs(p.drawerSplit-.5)>.01){
@@ -788,8 +796,8 @@ function buildVanity(p,g){
       const dh=M.drawerHs[i]||M.drawerH,y=cursor+dh/2;cursor+=dh+gap;
       const pv=new THREE.Group();pv.position.set(M.drawerX,y,fz);g.add(pv);
       mesh(rbox(M.drawerW,dh,14,4),mat(p.material,p.tint),0,0,0,pv);if(p.panelStyle==='framed')doorFrame(pv,M.drawerW,dh,p.material);if(p.panelStyle==='fluted')flutes(pv,M.drawerW,dh,p.material);
-      if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(M.drawerW*.35,180),12),mat('chrome'),0,0,13,pv).rotation.z=Math.PI/2;
-      else if(p.handle==='recessed'){const g45=mesh(rbox(Math.min(M.drawerW*.45,200),14,3,2),mat('dark'),0,dh/2-10,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
+      if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(p.handleLen||128,M.drawerW*.6),12),mat(p.hardware||'chrome'),0,0,13,pv).rotation.z=Math.PI/2;
+      else if(p.handle==='recessed'){const g45=mesh(rbox(Math.min(p.handleHole||96,M.drawerW*.5),14,3,2),mat(p.hardware==='brass'?mat('brass'):mat('dark')),0,dh/2-10,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
       else if(p.handle==='knob'){const k=mesh(new THREE.CylinderGeometry(12,12,16,16),mat(p.hardware||'chrome'),0,0,14,pv);k.rotation.x=Math.PI/2;}
       pv.position.z=fz+(p.open?travel:0);
       fronts.push({pv,type:'drawer',base:fz,travel});
@@ -809,8 +817,8 @@ const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?1:-1),hx=x+hinge*dw/2,angle=h
       const pv=new THREE.Group();pv.position.set(hx,y,fz);g.add(pv);
       mesh(rbox(dw,H-2*T,14,4),mat(p.material,p.tint),x-hx,0,0,pv);if(p.panelStyle==='framed')doorFrame(pv,dw,H-2*T,p.material);if(p.panelStyle==='fluted')flutes(pv,dw,H-2*T,p.material);
       const hxr=x-hx+hinge*-dw*.32;
-      if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(dw*.4,120),12),mat('chrome'),hxr,0,13,pv).rotation.z=Math.PI/2;
-      else if(p.handle==='recessed'){const g45=mesh(rbox(14,Math.min(H*.5,220),3,2),mat('dark'),hxr,0,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
+      if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(p.handleLen||128,dw*.6),12),mat(p.hardware||'chrome'),hxr,0,13,pv).rotation.z=Math.PI/2;
+      else if(p.handle==='recessed'){const g45=mesh(rbox(14,Math.min(p.handleHole||96,H*.5),3,2),mat(p.hardware==='brass'?mat('brass'):mat('dark')),hxr,0,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
       else if(p.handle==='knob'){const k=mesh(new THREE.CylinderGeometry(12,12,16,16),mat(p.hardware||'chrome'),hxr,0,14,pv);k.rotation.x=Math.PI/2;}
       pv.rotation.y=p.open?angle:0;
       fronts.push({pv,type:'door',angle});
@@ -916,6 +924,12 @@ function addDoorLight(pv,dw,H,cx,style,lw,side){
     const r=Math.min(dw,H)*.3;
     const o=new THREE.Mesh(new THREE.TorusGeometry(r,w,8,48),ledCore());
     o.position.set(cx,0,9);pv.add(o);
+  }
+  else if(style==='ringRect'){
+    mesh(rbox(dw-12,w,4,2),ledCore(),cx,H/2-12,7,pv);
+    mesh(rbox(dw-12,w,4,2),ledCore(),cx,-H/2+12,7,pv);
+    mesh(rbox(w,H-24,4,2),ledCore(),cx-dw/2+12,0,7,pv);
+    mesh(rbox(w,H-24,4,2),ledCore(),cx+dw/2-12,0,7,pv);
   }
   else if(style==='back'){
     const o=new THREE.Mesh(rbox(dw-12,H-12,w/2,1),ledEdge());
@@ -1052,7 +1066,7 @@ function buildLensPanel(p,W,H,D,y,kind,host){
 }
 function buildLens(p,g){
   const W=p.width,H=p.height,D=p.depth||30,y=(p.bottomHeight||1000)+H/2,kind=p.shape||'rect';
-  const flip=Math.max(0,Math.min(75,p.flip||0));
+  const flip=Math.max(0,Math.min(60,p.flip||0));
   if(flip>0){
     const pv=new THREE.Group();pv.position.set(0,p.bottomHeight||1000,-D/2);
     pv.rotation.x=-flip*Math.PI/180;g.add(pv);
@@ -1071,7 +1085,7 @@ function buildShelf(p,g){
   mesh(rbox(W,T,D,2),mat(p.material),0,T/2,0,g);
   mesh(rbox(W,T,D,2),mat(p.material),0,H-T/2,0,g);
   const n=p.shelves||0;
-  for(let i=1;i<=n;i++){
+  if(!half)for(let i=1;i<=n;i++){
     const sy=T+(H-2*T)*i/(n+1);
     mesh(rbox(W-2*T,14,D-10,2),mat(p.material),0,sy,0,g);
   }
@@ -1079,7 +1093,9 @@ function buildShelf(p,g){
     const oh=H-splitY,os=Math.max(1,n||3);
     for(let i=0;i<os;i++){const sy=splitY+oh*(i+.5)/os;mesh(rbox(W-2*T,14,D-10,2),mat(p.material),0,sy,0,g);}
     mesh(rbox(W-2*T,H-splitY-2*T,14,4),mat(p.material),0,(splitY+H)/2,D/2-7,g);
+    mesh(rbox(W-2*T,splitY-2*T,14,4),mat(p.material),0,splitY/2,D/2-7,g); // 下半柜门
   }
+  if(!p.open&&!half)mesh(rbox(W-2*T,H-2*T,14,4),mat(p.material),0,y,D/2-7,g); // 封闭式整块前门板
   if(p.open&&!half){for(let i=0;i<n;i++){
     const sy=T+(H-2*T)*i/(n+1)+(H-2*T)/(n+1)/2;
     mesh(rbox(W-2*T-10,(H-2*T)/(n+1)-10,8,3),mat('mirrorG'),0,sy,D/2-4,g);
@@ -1251,7 +1267,7 @@ function updateDimensions(){
     dim([ox-W/2-OFF,lo,oz+D/2],[ox-W/2-OFF,lo+bodyH,oz+D/2],[-1,0,0],fmtDim(bodyH));
     dim([ox+W/2+OFF,lo+20,oz-D/2],[ox+W/2+OFF,lo+20,oz+D/2],[0,1,0],fmtDim(D));
     dim([ox-W/2-2*OFF,0,oz+D/2],[ox-W/2-2*OFF,hi,oz+D/2],[-1,0,0],fmtDim(hi));
-    if(p.drawerCount>0){const dw=Math.round(W-2*M.T);dim([ox-dw/2,lo-70,ZF],[ox+dw/2,lo-70,ZF],[0,1,0],fmtDim(dw)+' / 抽屉');}
+    if(p.drawerCount>0){const dw=Math.round(M.drawerW),dx=ox+M.drawerX;dim([dx-dw/2,lo-70,ZF],[dx+dw/2,lo-70,ZF],[0,1,0],fmtDim(dw)+' / 抽屉');}
     if(p.basin!=='none'){
       const r=Math.round(M.basinR),bn=p.basinCount||1;
       for(let i=0;i<bn;i++){
@@ -1270,6 +1286,10 @@ function updateDimensions(){
     dim([ox+W/2+OFF,lo+20,oz-D/2],[ox+W/2+OFF,lo+20,oz+D/2],[0,1,0],fmtDim(D));
     if(p.shelves>0)leader([ox,lo+p.height/2,oz],[ox+120,lo+p.height/2+60,ZF],fmtDim(p.height/(p.shelves+1))+' 层距');
     if(m.type==='lens')leader([ox,hi-20,oz],[ox+100,hi+60,ZF],OPT_ZH[p.shape]||p.shape);
+  }
+  for(const nt of state.notes||[]){
+    const ax=ox+(nt.x||0),ay=lo+(nt.y||Math.round(p.height*.6)),az=oz+(nt.z||D/2);
+    leader([ax,ay,az],[ax+(nt.dx||220),ay+140,ZF],nt.text);
   }
   dimGroup=g;g.visible=mode!=='render';scene.add(g);
 }
@@ -1705,8 +1725,24 @@ function renderProps(){
   <div class="field"><label>${T('rotation')}</label><div class="seg" id="rotSeg">${[0,90,180,270].map(r=>`<button data-r="${r}" ${r===(m.params.rot||0)?'class="on"':''}>${r}°</button>`).join('')}</div></div>
   ${m.params.open!==undefined?`<button class="btn" id="openFronts" style="width:100%;margin-bottom:6px">${m.params.open?T('closeFronts'):T('openFronts')}</button>`:''}
   </details></details>
+  <details class="grp" id="noteBox"><summary>文字说明</summary>
+    <div id="noteList"></div>
+    <div class="row" style="margin-top:5px"><input id="noteText" placeholder="如：实木雕花 / 电热毛巾架" style="flex:1"><button class="btn" id="noteAdd">添加</button></div>
+    <div class="row" style="margin-top:4px"><label style="font-size:10px;color:var(--muted)">引线偏移</label><input type="number" id="noteDx" value="220" step="20" style="width:70px"></div>
+  </details>
   <button class="btn btn-del" id="del">${T('delComp')}</button>`;
   box.innerHTML=h;
+  const noteList=box.querySelector('#noteList');
+  const renderNotes=()=>{
+    noteList.innerHTML=(state.notes||[]).map((nt,i)=>`<div class="row" style="margin-bottom:3px"><span style="flex:1;font-size:11px">${nt.text.replace(/</g,'&lt;')}</span><button class="btn" data-note-del="${i}" style="padding:2px 6px">删</button></div>`).join('')||'<div style="font-size:10px;color:var(--muted)">暂无</div>';
+    noteList.querySelectorAll('[data-note-del]').forEach(b=>b.onclick=()=>{state.notes.splice(+b.dataset.noteDel,1);commit();renderProps();});
+  };
+  renderNotes();
+  box.querySelector('#noteAdd').onclick=()=>{
+    const tx=box.querySelector('#noteText');if(!tx.value.trim())return;
+    state.notes.push({text:tx.value.trim(),x:0,y:Math.round(m.params.height*.6),z:0,dx:+(box.querySelector('#noteDx').value)||220});
+    commit();renderProps();toast('说明已添加');
+  };
   const sync=(k,v)=>{
     const s=box.querySelector(`[data-k="${k}"]`),n=box.querySelector(`[data-num="${k}"]`),b=s?.closest('.field')?.querySelector('label b');
     if(s&&s.type!=='checkbox'&&s.tagName!=='SELECT')s.value=v;
@@ -1788,7 +1824,7 @@ function compilePanels(){
       if(p.basin!=='none')rows.push({part:'Countertop cut-outs',size:`${O(M.basinShape)} ${r*2}×${bd} × ${bn} + 龙头孔 Ø28`,qty:1});
       rows.push({part:'Backsplash',size:`${M.counterW}×80×18`,qty:1});
       if(p.mount==='floor')rows.push({part:'Support feet',size:`24×${M.feetH}×24`,qty:4});
-      if(p.handle&&p.handle!=='none')rows.push({part:'Handles',size:({recessed:'隐形拉手',bar:'明装长拉手',knob:'圆形拉手'})[p.handle]||p.handle,qty:p.drawerCount+p.doorCount});
+      if(p.handle&&p.handle!=='none')rows.push({part:'Handles',size:(({recessed:'隐形拉手',bar:'明装长拉手',knob:'圆形拉手'})[p.handle]||p.handle)+' 孔距'+(p.handleHole||96)+'/长'+(p.handleLen||128),qty:p.drawerCount+p.doorCount});
     }else if(m.type==='mirror'){
       rows.push({part:'Mirror cabinet',size:`${p.width}×${p.height}×${p.depth}`,qty:1});
       // same widths as buildMirror (doorSplit for 2 doors), and never emit a qty=0 / Infinity row
@@ -2041,6 +2077,7 @@ th{background:#f2f5f5;font-weight:600}.sign{display:grid;grid-template-columns:1
 <figure><img src="${shots.top}" alt="俯视图"><figcaption>俯视图</figcaption></figure>
 </div>
 <h2>物料清单</h2><table><thead><tr><th>部件</th><th>尺寸 (mm)</th><th>数量</th></tr></thead><tbody>${bomRows}</tbody></table>
+<h2>文字说明</h2><div style="font-size:11px;line-height:1.8">${(state.notes||[]).map(n=>'· '+n.text.replace(/</g,'&lt;')).join('<br>')||'无'}</div>
 <div class="sign"><div>客户签字：____________________</div><div>日期：____年__月__日</div><div>联系电话：____________________</div><div>门店确认：____________________</div></div>
 </body></html>`;
   const w=window.open('','_blank');

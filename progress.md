@@ -343,6 +343,22 @@
 - 修复：`doorW=split?(doorZone-gDoor*(nd+1))/nd:...`，两扇门在门区内均分
 - 探针 hook 全部清除（__inspect/__color/__matcmp/__openTest/__forceRender 等），验证 0 错误
 
+### 阶段 49：审计后一次清完剩余待办 — complete（待推送）
+- 全面审计（subagent）列 16 项，本轮一次做完 P0/P1/P2：
+  P0-1 split 抽屉/门区重算坐标（drawerX=doorZone/2、doorX=-faceW/2+gDoor），不再溢出柜体
+  P0-2 台上盆只开排水孔 Ø44，不再按整盆开大洞
+  P0-3 双盆双龙头各开一个孔
+  P1-4 引线文字说明机制：state.notes + 属性面板「文字说明」编辑 + 3D 引线精灵 + 客户确认单导出（修 p→m.params.height 作用域 bug）
+  P1-5 删死参数 deskSide/deskShare/deskTop（UI 不再暴露）
+  P1-6 ringRect 镜周环绕灯带补到门片
+  P1-7 半开放侧柜层板去重（第一循环跳过上半区）
+  P1-8 封闭侧柜补整块前门板、半开放补下半柜门
+  P1-9 抽屉标注用 M.drawerW/M.drawerX
+  P1-10 五金尺寸参数 handleHole/handleLen、盆深 basinDepth、排水偏移 drainOffset；bar/recessed 用 handleLen/Hole 且 brass 材质生效；BOM 带尺寸
+  P2-13 翻起镜片角度上限 75→60 防穿墙
+- 验证：note 添加/删除/3D 引线/确认单、48 tiles、0 JS 错误
+- 未做（按用户此前"先不做"决定）：波浪/玻璃门、金属脚饰条、纸巾孔/风筒架/插座等配件级几何（走文字说明）
+
 ## 工作规范（用户要求，2026-11-18）
 - **每次改完功能/做完修改后：先记录台账，再关闭所有旧版本浏览器标签页，只留最新一个**
 - 旧标签页不保留，避免混淆
