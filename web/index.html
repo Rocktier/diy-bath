@@ -737,7 +737,7 @@ function cabinetMetrics(p){
   const split=p.frontLayout==='split'&&p.doorCount>0&&p.drawerCount>0;
   const doorShare=split?Math.min(.7,Math.max(.3,p.doorShare||.45)):1;
   const doorZone=faceW*doorShare,drawerZone=faceW-doorZone;
-  const doorW=split?doorZone-gDoor*2:(faceW-gDoor*(nd+1))/nd;
+  const doorW=split?(doorZone-gDoor*(nd+1))/nd:(faceW-gDoor*(nd+1))/nd;
   const drawerW=split?drawerZone-gD*2:faceW;
   const drawerX=split?doorZone+(drawerZone-drawerW)/2:0;
   const doorX=split?-(faceW-doorZone)/2+(doorZone-doorW)/2:null;
