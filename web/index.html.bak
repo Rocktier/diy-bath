@@ -1,0 +1,2159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VanityLab — 参数化浴室柜设计工具</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#eceff1;--panel:#fff;--line:#e2e6e8;--text:#20262b;--muted:#7a848c;--accent:#1f7a6f;--soft:#e6f2ef;--danger:#c0392b;--warn:#b8860b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;color:var(--text);font-size:13px}
+body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;flex:0 0 auto}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.4px}.brand span{color:var(--accent)}
+.tagline{font-size:11px;color:var(--muted);border-left:1px solid var(--line);padding-left:12px;white-space:nowrap}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer;color:var(--text);white-space:nowrap}
+.btn:hover{background:var(--soft);border-color:var(--accent)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.on{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 9px;font-size:11px;cursor:pointer}
+.chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bcard{border:1px solid var(--line);border-radius:8px;padding:8px 9px;margin-bottom:6px;cursor:pointer;background:#fff}
+.bcard:hover{border-color:var(--accent);background:var(--soft)}
+.bcard b{display:block;font-size:12px}.bcard small{color:var(--muted);font-size:10px}
+.swatches{display:flex;flex-wrap:wrap;gap:5px}
+.sw{width:30px;height:30px;border-radius:6px;border:2px solid transparent;background-size:cover;background-position:center;cursor:pointer;padding:0}
+.sw.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--soft)}
+.seg button{border:0;background:#fff;padding:6px 9px;font-size:12px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--accent);color:#fff}
+.main{flex:1;display:grid;grid-template-columns:234px 1fr 276px;min-height:0}
+.sidebar{background:#fff;overflow:auto;padding:14px}
+.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
+.viewport{position:relative;min-width:0;background:linear-gradient(180deg,#f8fafb,#e6ebee)}
+canvas{display:block;width:100%;height:100%}
+#warn{position:absolute;left:14px;top:12px;background:#fff2f0;border:1px solid #e7b3ab;color:var(--danger);border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;pointer-events:none;z-index:3}
+#issues{position:absolute;left:14px;top:52px;background:#fff8e6;border:1px solid #e8d08a;color:#8a6d00;border-radius:6px;padding:7px 10px;font-size:11px;z-index:3;max-width:320px}
+#issues .issue{margin-top:5px}
+#issues button{border:1px solid #d9bd63;background:#fff;border-radius:4px;color:#8a6d00;font-size:10px;padding:2px 7px;cursor:pointer;margin-left:5px}
+.hint{position:absolute;left:14px;bottom:12px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:11px;color:var(--muted);pointer-events:none}
+.ctxbar{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:none;gap:6px;padding:6px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:9px;z-index:4;box-shadow:0 4px 16px rgba(0,0,0,.1);max-width:94%;flex-wrap:wrap;justify-content:center}
+.ctxbar.show{display:flex}
+.ctxbar button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 9px;font-size:11px;cursor:pointer;color:var(--text)}
+.ctxbar button:hover{border-color:var(--accent);background:var(--soft)}
+body.mode-render #warn,body.mode-render #issues,body.mode-render #ctxbar,body.mode-render .hint{display:none!important}
+.guide{position:absolute;left:14px;bottom:58px;width:260px;background:#fff;border:1px solid var(--accent);border-radius:9px;padding:12px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.14)}
+.guide[hidden]{display:none}.guide b{font-size:12px}.guide p{font-size:11px;color:var(--muted);margin:6px 0 10px;line-height:1.5}
+.guide .row{justify-content:flex-end}
+.badge{position:absolute;right:14px;top:12px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;pointer-events:none}
+.search{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:12px;margin-bottom:12px;outline:none}
+.search:focus{border-color:var(--accent)}
+.sect{font-size:10px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:700;margin:14px 0 8px}
+/* ponytail: native <details> for progressive disclosure — no JS, no state */
+details.grp{border-top:1px solid var(--line);margin-top:10px;padding-top:7px}
+details.grp>summary{list-style:none;cursor:pointer;font-size:10px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:700}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::before{content:'▸ '}details.grp[open]>summary::before{content:'▾ '}
+details.menu{position:relative}
+details.menu>summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:12px;background:#fff;color:var(--text)}
+details.menu>summary::-webkit-details-marker{display:none}
+.menuBox{position:absolute;right:0;top:34px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:10;display:flex;flex-direction:column;gap:4px;min-width:132px}
+.menuBox .btn{width:100%;text-align:left}
+.legal{font-size:10px;line-height:1.5;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:7px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:7px;cursor:grab;background:#fff;display:flex;align-items:center;gap:10px;transition:.12s}
+.tile:hover{border-color:var(--accent);background:var(--soft);transform:translateY(-1px)}
+.tile:active{cursor:grabbing}.tile i{width:26px;height:26px;flex:0 0 auto;border-radius:5px;background:var(--soft);display:grid;place-items:center;color:var(--accent)}
+.tile b{font-weight:600;display:block;font-size:12px}.tile small{color:var(--muted);font-size:10px}
+.h{font-size:14px;font-weight:700;margin:0 0 4px}.sub{color:var(--muted);font-size:11px;margin-bottom:14px}
+.field{margin-bottom:11px}.field label{display:flex;justify-content:space-between;font-size:11px;color:#4d575e;margin-bottom:5px}
+.field label b{color:var(--text);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:6px;align-items:center}.row input[type=number]{width:74px}
+input[type=number],select{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 7px;font-size:12px;outline:none;background:#fff}
+input[type=number]:focus,select:focus{border-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:18px}
+.chk{display:flex;align-items:center;gap:8px;font-size:12px}
+.empty{color:var(--muted);font-size:12px;line-height:1.6;padding:12px;border:1px dashed var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase}
+.btn-del{color:var(--danger);border-color:#f0c9c4;width:100%;margin-top:6px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#f8fafb;color:var(--muted);font-size:13px;z-index:5}
+#loading.err{color:var(--danger)}
+.scrim{display:none;position:fixed;inset:56px 0 0;background:rgba(0,0,0,.38);z-index:3}
+/* ponytail: native hidden attribute controls the first-run scene picker */
+.start{position:fixed;inset:56px 0 0;background:rgba(15,24,27,.45);z-index:8;display:grid;place-items:center;padding:16px}
+.start[hidden]{display:none}
+.startBox{background:#fff;border-radius:12px;padding:22px;max-width:900px;width:100%;box-shadow:0 16px 50px rgba(0,0,0,.22)}
+.startBox h2{margin:0 0 6px;font-size:20px}
+.startBox p{margin:0 0 16px;color:var(--muted)}
+.wiz{display:grid;grid-template-columns:1fr 1fr;gap:13px 22px}
+.q>label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 10px;font:inherit;font-size:12px;color:var(--text);cursor:pointer}
+.opt:hover{border-color:var(--accent);background:var(--soft)}
+.opt.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.widthRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.widthRow input{width:110px}
+.widthRow .chips{margin:0}
+.startFoot{margin-top:18px;display:flex;justify-content:space-between;align-items:center}
+@media(max-width:900px){.wiz{grid-template-columns:1fr}}
+@media(min-width:901px){
+  #mToggle{display:none}
+  .main{grid-template-columns:234px 1fr 276px}
+}
+@media(min-width:901px) and (max-width:1200px){
+  .main{grid-template-columns:200px 1fr 240px}
+  .sidebar{padding:10px}
+  .tagline{display:none}
+}
+@media(max-width:900px){
+  .ctxbar{bottom:10px;max-width:96%}
+  .ctxbar button{min-height:36px;padding:8px 11px}
+  #modes{display:none}
+}
+@media(max-width:900px){
+  .main{grid-template-columns:1fr}.sidebar{display:none}
+  .left.show,.right.show{display:block;position:absolute;top:52px;bottom:0;width:min(86vw,310px);z-index:4;box-shadow:0 4px 20px rgba(0,0,0,.14);overflow:auto}
+  .left{left:0}.right{right:0}.tagline{display:none}
+  .scrim.show{display:block}
+  .topbar{height:52px;padding:0 8px;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+  .topbar::-webkit-scrollbar{display:none}
+  .brand,.tagline{position:sticky;left:0;background:#fff;z-index:1}
+  .btn{padding:8px 9px;min-height:36px}
+  .seg button{padding:8px 7px}
+  .hint{display:none}
+  .brand{font-size:15px}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Vanity<span>Lab</span></div>
+  <div class="tagline" data-i18n="tagline">参数化浴室柜设计工具</div>
+  <div class="spacer"></div>
+  <div class="seg" id="langSeg" style="display:none"><button data-l="en">EN</button><button data-l="zh" class="on">中文</button></div>
+  <button class="btn primary" id="sceneBtn" data-i18n="sceneBtn">快速配置</button>
+  <button class="btn" id="mToggle" data-i18n="panels">面板</button>
+  <div class="seg" id="modes"><button data-m="design" class="on">设计</button><button data-m="dim">标注</button><button data-m="render">效果图</button></div>
+  <div class="seg" id="views"><button data-v="persp" class="on">3D</button><button data-v="front">正面</button><button data-v="side">侧面</button><button data-v="top">俯视</button></div>
+  <button class="btn" id="fit" data-i18n="fit">适应视图</button>
+  <div class="seg" id="units"><button data-u="mm" class="on">mm</button><button data-u="in">英寸</button></div>
+  <button class="btn on" id="dims" data-i18n="dims">标注</button>
+  <button class="btn" id="undo" data-i18n="undo">撤销</button>
+  <button class="btn" id="redo" data-i18n="redo">重做</button>
+  <details class="menu"><summary data-i18n="export">导出</summary><div class="menuBox">
+    <button class="btn primary" id="sheet" data-i18n="sheetBtn">客户确认单</button>
+    <button class="btn" id="png">PNG</button>
+    <button class="btn" id="glb">GLB</button>
+    <button class="btn" id="bom" data-i18n="bomBtn">物料清单 / CSV</button>
+  </div></details>
+</div>
+<div class="main">
+  <aside class="sidebar left" id="left">
+    <input class="search" id="search">
+    <details class="grp"><summary data-i18n="brands">品牌模型库</summary>
+    <div class="chips" id="brandTabs"></div>
+    <div id="brandPresets"></div>
+    <div class="legal" data-i18n="disclaimer"></div></details>
+    <div class="sect" data-i18n="components">组件</div>
+    <div id="library"></div>
+  </aside>
+  <div class="viewport" id="viewport">
+    <div id="loading">正在加载 3D 引擎…</div>
+    <div id="warn" style="display:none"></div>
+    <div id="issues" style="display:none"></div>
+    <div class="badge" id="badge">未选择组件</div>
+    <div class="hint" data-i18n="hint">拖拽旋转 · 滚轮缩放 · 右键平移 · 点击选择</div>
+    <div class="ctxbar" id="ctxbar"></div>
+    <div class="guide" id="guide" hidden><b id="guideTitle"></b><p id="guideText"></p><div class="row"><button class="btn" id="guideSkip">跳过</button><button class="btn primary" id="guideNext">下一步</button></div></div>
+    <div class="scrim" id="scrim"></div>
+  </div>
+  <aside class="sidebar right" id="right">
+    <h2 class="h" data-i18n="properties">属性</h2>
+    <div class="sub" id="propsHint">选择组件，或点击组件库中的项目。</div>
+    <div id="props"></div>
+    <details class="grp"><summary data-i18n="bom">物料清单</summary>
+    <table id="bomTable"><thead><tr><th data-i18n="part">部件</th><th data-i18n="size">尺寸</th><th data-i18n="qty">数量</th></tr></thead><tbody></tbody></table></details>
+    <details class="grp"><summary data-i18n="project">方案</summary>
+    <select id="projectSel" style="margin-bottom:6px"></select>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="btn" id="newProj" data-i18n="newP">新建</button>
+      <button class="btn" id="saveAs" data-i18n="saveAs">另存为</button>
+      <button class="btn" id="renameProj" data-i18n="rename">重命名</button>
+      <button class="btn" id="delProj" data-i18n="delP">删除</button>
+    </div>
+    <div class="row" style="flex-wrap:wrap;margin-top:6px">
+      <button class="btn" id="saveJson" data-i18n="saveJson">保存 JSON</button>
+      <button class="btn" id="loadJson" data-i18n="openJson">打开 JSON</button>
+      <button class="btn" id="clearAll" data-i18n="clear">清空</button>
+    </div>
+    <input type="file" id="fileIn" accept="application/json" hidden></details>
+  </aside>
+</div>
+<div class="start" id="start" hidden>
+  <div class="startBox">
+    <h2>三分钟出一套方案</h2>
+    <p>选几项、填一个宽度，立即出图。细节进去再拖、再改数值。</p>
+    <div class="wiz">
+      <div class="q"><label>1 · 柜体怎么装</label><div class="opts" data-q="mount">
+        <button class="opt on" data-v="wall">挂墙</button><button class="opt" data-v="floor">落地</button><button class="opt" data-v="shelf">带侧柜</button>
+      </div></div>
+      <div class="q"><label>2 · 主柜多长（mm）</label><div class="widthRow">
+        <input type="number" id="qWidth" value="900" min="450" max="1800" step="10">
+        <div class="chips" id="widthChips"><button data-w="600">600</button><button data-w="800">800</button><button data-w="900" class="on">900</button><button data-w="1200">1200</button><button data-w="1500">1500</button></div>
+      </div></div>
+      <div class="q"><label>3 · 台面与盆</label><div class="opts" data-q="basin">
+        <button class="opt on" data-v="岩板台下盆">岩板台下盆</button><button class="opt" data-v="岩板台上盆">岩板台上盆</button><button class="opt" data-v="陶瓷台下盆">陶瓷台下盆</button><button class="opt" data-v="双盆">双盆</button>
+      </div></div>
+      <div class="q"><label>4 · 门抽形式</label><div class="opts" data-q="front">
+        <button class="opt on" data-v="双抽">双抽</button><button class="opt" data-v="双门">双门</button><button class="opt" data-v="一门双抽">一门双抽</button><button class="opt" data-v="三抽">三抽</button>
+      </div></div>
+      <div class="q"><label>5 · 上面配什么</label><div class="opts" data-q="mirror">
+        <button class="opt on" data-v="双门镜柜">双门镜柜</button><button class="opt" data-v="单门镜柜">单门镜柜</button><button class="opt" data-v="圆镜">圆镜</button><button class="opt" data-v="不要">不要</button>
+      </div></div>
+    </div>
+    <div class="startFoot"><button class="btn" id="startClose">先看默认方案</button><button class="btn primary" id="wizGen">生成方案</button></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+const $ = s => document.querySelector(s);
+const I18N = {
+  en:{ tagline:'Parametric Bathroom Cabinet Designer', panels:'Panels', fit:'Fit', dims:'Dims',
+    undo:'Undo', redo:'Redo', export:'Export', sceneBtn:'Quick setup', sheetBtn:'Confirmation sheet', bomBtn:'BOM / CSV', search:'Search components…', advanced:'Advanced',
+    disclaimer:'Independent design tool. Brand names are style references only. No logos, product photos or official model data. Not affiliated with or endorsed by any manufacturer.',
+    customColor:'Custom', reset:'Reset', brands:'Brand library',
+    components:'Components', mine:'My Templates', noTpl:'No saved templates yet.', saveTpl:'Save current design as template',
+    hint:'Drag to orbit · Scroll to zoom · Right-drag to pan · Click to select', noSel:'No selection',
+    properties:'Properties', propsHint:'Select a component or click one in the library.',
+    bom:'Bill of materials', part:'Part', size:'Size', qty:'Qty', project:'Project',
+    newP:'New', saveAs:'Save as', rename:'Rename', delP:'Delete', saveJson:'Save JSON', openJson:'Open JSON', clear:'Clear',
+    placement:'Placement', rotation:'Rotation', pbr:'PBR tuning', roughness:'Roughness', metalness:'Metalness', clearcoat:'Clearcoat',
+    delComp:'Delete component', openFronts:'Open fronts', closeFronts:'Close fronts', constraints:'constraints', constraint:'constraint',
+    fix:'Fix', overlap:'overlap — drag apart to fix', vanity:'VANITY', mirror:'MIRROR', shelf:'SHELF', lens:'MIRROR SHEET',
+    width:'Width', depth:'Depth', height:'Carcass height', drawers:'Drawers', doors:'Doors', handle:'Handle', basin:'Basin', basins:'Basins',
+    mount:'Mount', topHeight:'Top above floor', bottomHeight:'Bottom above floor', material:'Finish', countertop:'Countertop',
+    led:'LED light', shelves:'Shelves', openFront:'Open front' },
+  zh:{ tagline:'参数化浴室柜设计工具', panels:'面板', fit:'适应视图', dims:'标注',
+    undo:'撤销', redo:'重做', export:'导出', sceneBtn:'快速配置', sheetBtn:'客户确认单', bomBtn:'物料清单 / CSV', search:'搜索组件…', advanced:'高级参数',
+    disclaimer:'独立设计工具。品牌名称仅作风格参考，不含商标、产品图片或官方型号数据，与任何制造商无关联或背书关系。',
+    customColor:'自定义颜色', reset:'重置', brands:'品牌模型库',
+    components:'组件', mine:'我的模板', noTpl:'暂无保存的模板', saveTpl:'将当前设计保存为模板',
+    hint:'拖拽旋转 · 滚轮缩放 · 右键平移 · 点击选择', noSel:'未选择组件',
+    properties:'属性', propsHint:'选择组件，或点击组件库中的项目。',
+    bom:'物料清单', part:'部件', size:'尺寸', qty:'数量', project:'方案',
+    newP:'新建', saveAs:'另存为', rename:'重命名', delP:'删除', saveJson:'导出方案', openJson:'导入方案', clear:'清空',
+    placement:'位置', rotation:'旋转', pbr:'材质细节', roughness:'粗糙度', metalness:'金属度', clearcoat:'清漆层',
+    delComp:'删除组件', openFronts:'打开门板', closeFronts:'关闭门板', constraints:'条约束', constraint:'条约束',
+    fix:'修复', overlap:'重叠 — 拖动分开', vanity:'浴室柜', mirror:'镜柜', shelf:'侧柜', lens:'镜片',
+    width:'宽度', depth:'深度', height:'柜体高度', drawers:'抽屉数', doors:'门板数', handle:'拉手', basin:'盆型', basins:'盆数量',
+    mount:'安装方式', topHeight:'台面离地高', bottomHeight:'柜底离地高', material:'饰面', countertop:'台面',
+    led:'LED 灯', shelves:'层板数', openFront:'开放式' }
+};
+// 全中文界面：品牌与预设的中文显示名（英文字段保留在数据中，不显示）
+const BRAND_ZH={kohler:'科勒',toto:'东陶',roca:'乐家',hansgrohe:'汉斯格雅',grohe:'高仪',dornbracht:'当代',villeroy:'唯宝'};
+const PRESET_NAME_ZH={'Modern 900':'现代 900','Classic Double 1400':'经典双盆 1400','Narrow 600':'窄型 600','Minimal 900':'极简 900','Double 1200':'双盆 1200','Compact 500':'紧凑 500','Warm Oak 900':'暖橡木 900','Walnut Double 1400':'胡桃木双盆 1400','Open Shelf 600':'开放格 600','Cube 1000':'立方 1000','Cube Double 1375':'立方双盆 1375','Cube Compact 450':'立方紧凑 450','Slim 900':'超薄 900','Double 1300':'双盆 1300','Lux Minimal 1000':'奢享极简 1000','Lux Double 1400':'奢享双盆 1400','Slim 500':'超薄 500','Ceramic 900':'陶瓷 900','Ceramic Double 1400':'陶瓷双盆 1400','Compact 600':'紧凑 600'};
+const TOAST_ZH={'Handle updated':'拉手已更新','PNG exported':'PNG 已导出','BOM CSV exported':'BOM CSV 已导出','GLB exported':'GLB 已导出',
+  'Confirm sheet ready':'客户确认单已生成','Popup blocked':'请允许弹窗后重试',
+  'Project saved':'方案已保存','Project loaded':'方案已载入','Project deleted':'方案已删除','New project created':'已新建方案',
+  'Design cleared':'设计已清空','Template saved':'模板已保存','Auto-fixed':'已自动修复','Fronts opened':'门板已打开',
+  'Fronts closed':'门板已关闭','Cannot delete the only project':'不能删除唯一的方案','Select a vanity first':'请先选择柜体'};
+const MAT_ZH={white:'哑光白',cream:'暖白',sage:'鼠尾草绿',navy:'海军蓝',graphite:'石墨灰',oak:'原木橡木',walnut:'胡桃木',black:'黑色',stone:'石材台面',marble:'大理石',brass:'拉丝黄铜',concrete:'混凝土',terrazzo:'水磨石'};
+const LABEL_ZH={width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',openSide:'开放格',openShare:'开放格占比',panelStyle:'门板线条',floatLight:'柜底悬浮灯',grip45:'斜切拉手',hardware:'五金材质',deskSide:'梳妆台',deskShare:'梳妆区占比',deskTop:'梳妆台面',openMode:'开放方式',openFrom:'开放起点',flip:'翻起角度',bottomShelf:'底部置物台',smartMirror:'智能镜',handle:'拉手',basin:'盆型',basinShape:'盆形状',basinW:'盆长',basinD:'盆宽',basinCount:'盆数量',faucetCount:'龙头数',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
+const OPT_ZH={flat:'平板',framed:'线框门板',fluted:'格栅纹理',ringRect:'环绕灯带',chrome:'镀铬',brass:'黄铜',full:'全开放',half:'半开放',closed:'封闭',notched:'切角形',stack:'上下叠',split:'左右分区',left:'左开',right:'右开',both:'两侧',center:'中间',top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光',rect:'方形',circle:'圆形',ellipse:'椭圆形',capsule:'跑道形',arch:'异形拱门',graphite:'石墨灰',brass:'拉丝黄铜',recessed:'隐形拉手',bar:'明装长拉手',knob:'圆形拉手',none:'无',one:'单龙头',two:'双龙头',integrated:'台下盆',vessel:'台上盆',roundRect:'圆角方盆',square:'方盆',round:'圆盆',oval:'椭圆盆',wall:'挂墙',floor:'落地',stone:'石材',marble:'大理石',white:'哑光白',black:'黑色',oak:'橡木'};
+const GROUP_ZH={'Lighting (on selection)':'灯光（作用于选中组件）','Lens':'镜片','Cabinets':'柜体','Fronts & Storage':'门板与收纳','Mirror':'镜柜','Hardware (on selection)':'五金（作用于选中组件）'};
+const TILE_ZH={
+'No Light':'无灯','Top Light Bar':'顶部灯条','Backlit Glow':'背光','Round Track Light':'圆形跑道灯','Side Lights':'双侧灯','Front Light Bar':'前发光灯条',
+'Rect Smart Mirror':'方形智能镜','Flip Up Mirror':'升降梳妆镜','Round LED Mirror':'圆形 LED 镜','Oval Mirror':'椭圆形镜','Capsule Mirror':'跑道形镜','Arch Mirror':'异形拱门镜',
+'Single Basin 600':'单盆浴室柜 600','Single Basin 800':'单盆浴室柜 800','Single Basin 900':'单盆浴室柜 900','Single Basin 1000':'单盆浴室柜 1000',
+'Double Basin 1200':'双盆浴室柜 1200','Double Basin 1400':'双盆浴室柜 1400','Floor Standing 800':'落地浴室柜 800','Metal Frame 900':'铝合金浴室柜 900',
+'One Door Two Drawers':'一门双抽浴室柜','Ansu Lined Vanity':'安纾线框浴室柜','Sub Mother Drawers':'子母抽浴室柜','Left Single Door':'左单开门浴室柜','Right Single Door':'右单开门浴室柜','Left Side Cabinet':'左侧边柜','Right Side Cabinet':'右侧边柜',
+'Equal Double Door Mirror':'等分双门镜柜','Unequal Double Door Mirror':'非等分双门镜柜','Single Door Mirror':'单门镜柜',
+'Triple Door Beauty Mirror':'三开门美妆镜柜','Open Mirror Cabinet':'全开放镜柜','Mirror + Left Open Shelf':'镜门 + 左开放格','Mirror + Right Open Shelf':'镜门 + 右开放格','Mirror + Both Open Shelves':'镜门 + 双侧开放格','Mirror Doors + Center Shelf':'两侧镜门 + 中间开放格','Mirror + Bottom Shelf':'镜柜 + 底部置物台','Smart Mirror Cabinet':'智能镜柜',
+'Single Basin Vanity':'单盆浴室柜','Double Basin Vanity':'双盆浴室柜','Narrow Vanity':'窄型浴室柜','Tall Side Cabinet':'高侧柜','Drawer Bank':'抽屉柜','Door Cabinet':'门板柜','Open Shelf Unit':'开放层架','Mirror Cabinet':'镜柜','LED Mirror':'LED 镜柜','Bar Handle':'长拉手','Recessed Grip':'隐形拉手','Knob':'圆形拉手','No Handle':'无拉手'};
+const PRESET_ZH=s=>lang==='zh'?s.replace(/double basin/g,'双盆').replace(/recessed grip/g,'隐形拉手').replace(/marble top/g,'大理石台面').replace(/stone top/g,'石材台面').replace(/floor standing/g,'落地').replace(/soft-close/g,'静音阻尼').replace(/soft rounded/g,'圆角').replace(/handleless/g,'无拉手').replace(/wall hung/g,'挂墙').replace(/open shelf combo/g,'开放格组合').replace(/thin top/g,'薄台面').replace(/narrow/g,'窄型').replace(/compact/g,'紧凑').replace(/wide/g,'宽型').replace(/minimal/g,'极简').replace(/cube/g,'立方体').replace(/integrated/g,'一体盆').replace(/oak/g,'橡木').replace(/walnut/g,'胡桃木').replace(/brushed brass/g,'拉丝黄铜').replace(/chrome/g,'镀铬').replace(/graphite/g,'石墨灰').replace(/ceramic/g,'陶瓷').replace(/classic/g,'经典').replace(/ultra/g,'极致').replace(/slim/g,'超薄').replace(/detail/g,'饰条').replace(/top/g,'台面').replace(/double/g,'双盆'):s;
+const TILE_DESC_ZH={
+'plain · none':'普通镜 · 无灯','top · sensor':'顶部 · 感应','behind · soft':'镜后 · 柔和','ring · 3-color':'环形 · 三色','dual · soft':'双侧 · 柔光','front · bright':'前置 · 高亮',
+'600 · frame':'600 · 边框款','450 · flip-up':'450 · 翻起式','Ø600 · round':'Φ600 · 圆形','500 · soft':'500 · 柔和椭圆','500 · trend':'500 · 流行跑道','600 · irregular':'600 · 异形拱门',
+'600 · compact':'600 · 小户型','800 · best seller':'800 · 主流款','900 · standard':'900 · 标准款','1000 · wide':'1000 · 宽型',
+'1200 · two basins':'1200 · 双盆','1400 · large':'1400 · 大尺寸','800 · floor':'800 · 落地','900 · alloy':'900 · 铝合金',
+'800 · 1 door + 2 drawers':'800 · 一门双抽','1400 · lined + desk':'1400 · 线框+梳妆台','900 · unequal drawers':'900 · 子母抽','800 · left hinge':'800 · 左开门','800 · right hinge':'800 · 右开门','300 · left':'300 · 左侧','300 · right':'300 · 右侧',
+'900 · 50:50':'900 · 等分 50:50','900 · 65:35':'900 · 一大一小 65:35','600 · single':'600 · 单门',
+'1200 · 3 zones':'1200 · 三分区','900 · open shelf':'900 · 全开放格','900 · left shelf':'900 · 左开放格','900 · right shelf':'900 · 右开放格','1200 · both shelves':'1200 · 双侧开放格','1000 · center shelf':'1000 · 中间开放格','900 · bottom shelf':'900 · 底部置物台','900 · smart panel':'900 · 智能镜',
+'900 · 2 drawers':'900 · 双抽屉','1400 · wide':'1400 · 双盆','500 · small bath':'500 · 小户型','400 · 1600 h':'400 · 高 1600','3 drawers':'三抽屉','2 doors':'双门','3 shelves':'三层板','slim · lit':'超薄 · 带灯','metal bar':'金属长条','45° groove':'45° 斜切','round':'圆形','handleless':'无拉手'};
+const L=(k,en)=>lang==='zh'?(LABEL_ZH[k]||en):en;
+const O=(v)=>lang==='zh'?(OPT_ZH[v]||v):v[0].toUpperCase()+v.slice(1);
+let lang='zh';localStorage.setItem('vanitylab-lang','zh'); // 全中文界面：保留英文语库，仅不显示
+const T=k=>(I18N[lang]||I18N.zh)[k]??(I18N.zh[k]??k);
+function trMsg(s){
+  if(lang==='en')return s;
+  if(TOAST_ZH[s])return TOAST_ZH[s];
+  return s.replace(/^Saved as /,'另存为：').replace(/^GLB export failed: /,'GLB 导出失败：').replace(/ added$/,' 已添加').replace(/ placed · snapped to grid$/,' 已放置 · 已吸附网格')
+    .replace(/ saved$/,' 已保存').replace(/ loaded$/,' 已载入').replace(/ exported$/,' 已导出')
+    .replace(/^Invalid project file: /,'无效的方案文件：');
+}
+const viewport = $('#viewport');
+const loading = $('#loading');
+
+/* ---------- data ---------- */
+const MATERIALS = {
+  white:{n:'Matte White',c:0xf1f0eb,r:.85,m:0,cc:.05},
+  cream:{n:'Warm White',c:0xe7dfd1,r:.85,m:0,cc:.05},
+  sage:{n:'Sage',c:0x9aa892,r:.9,m:0,cc:.05},
+  navy:{n:'Navy',c:0x2d3b55,r:.8,m:0,cc:.1},
+  graphite:{n:'Graphite',c:0x4b5056,r:.75,m:0,cc:.1},
+  oak:{n:'Natural Oak',c:0xb98d5f,r:.9,m:0,cc:.1},
+  walnut:{n:'Walnut',c:0x6b4a32,r:.9,m:0,cc:.1},
+  black:{n:'Black',c:0x232629,r:.65,m:0,cc:.25},
+  stone:{n:'Stone Top',c:0xd9d6cf,r:.3,m:0,cc:.35},
+  marble:{n:'Marble',c:0xecebe7,r:.25,m:0,cc:.45},
+  brass:{n:'Brushed Brass',c:0xb08d4f,r:.35,m:.85,cc:0},
+  concrete:{n:'Concrete',c:0xb8b5ae,r:.95,m:0,cc:0},
+  terrazzo:{n:'Terrazzo',c:0xd8d5cc,r:.4,m:0,cc:.3}
+};
+const DEFAULTS = {
+  vanity:{width:900,depth:520,height:600,drawerCount:2,doorCount:0,drawerSplit:0.5,frontLayout:'stack',doorSide:'left',doorShare:0.45,panelStyle:'flat',hardware:'chrome',deskSide:'none',deskShare:0.28,deskTop:'stone',floatLight:false,grip45:false,handle:'recessed',basin:'integrated',basinShape:'roundRect',basinW:430,basinD:300,basinCount:1,faucetCount:'one',mount:'wall',topHeight:850,rot:0,open:0,material:'white',countertop:'stone'},
+  mirror:{width:900,height:700,depth:150,doors:2,doorSplit:0.5,openSide:'none',openShare:0.25,bottomShelf:false,smartMirror:false,led:true,lightStyle:'top',ledWidth:10,bottomHeight:1080,rot:0,open:0,material:'white',wLock:false,bLock:false},
+  shelf:{width:400,height:1600,depth:350,shelves:4,open:true,openMode:'full',openFrom:0.45,rot:0,material:'oak'},
+  lens:{width:600,height:800,depth:30,shape:'rect',flip:0,frame:'graphite',led:true,lightStyle:'top',ledWidth:10,defog:false,bottomHeight:1000,rot:0,wLock:false,bLock:false}
+};
+const SCHEMAS = {
+  vanity:[
+    {k:'width',l:'Width',min:450,max:1800,step:10},
+    {k:'depth',l:'Depth',min:400,max:600,step:10},
+    {k:'height',l:'Carcass height',min:350,max:750,step:10},
+    {k:'drawerCount',l:'Drawers',min:0,max:4,step:1,raw:true},
+    {k:'doorCount',l:'Doors',min:0,max:3,step:1,raw:true},
+    {k:'drawerSplit',l:'Drawer split',min:0.3,max:0.7,step:0.01,raw:true},
+    {k:'frontLayout',l:'Front layout',t:'select',o:['stack','split']},
+    {k:'doorSide',l:'Hinge side',t:'select',o:['left','right']},
+    {k:'doorShare',l:'Door share',min:0.3,max:0.7,step:0.01,raw:true},
+    {k:'panelStyle',l:'Panel style',t:'select',o:['flat','framed','fluted']},
+    {k:'floatLight',l:'Floating underlight',t:'bool'},
+    {k:'grip45',l:'45° grip',t:'bool'},
+    {k:'hardware',l:'Hardware finish',t:'select',o:['chrome','brass']},
+    {k:'deskSide',l:'Dressing desk',t:'select',o:['none','left','right']},
+    {k:'deskShare',l:'Desk share',min:0.2,max:0.4,step:0.02,raw:true,show:p=>p.deskSide!=='none'},
+    {k:'deskTop',l:'Desk countertop',t:'select',o:['stone','marble','white','black','oak','walnut'],show:p=>p.deskSide!=='none'},
+    {k:'handle',l:'Handle',t:'select',o:['recessed','bar','knob','none']},
+    {k:'basin',l:'Basin',t:'select',o:['integrated','vessel','none']},
+    // 盆形状和尺寸是客户现场选的：台下盆四选一，台上盆只有方/圆
+    {k:'basinShape',l:'Basin shape',t:'select',o:p=>p.basin==='vessel'?['square','round']:['roundRect','square','round','oval'],show:p=>p.basin!=='none'},
+    {k:'basinW',l:'Basin length',min:240,max:800,step:10,show:p=>p.basin!=='none'},
+    {k:'basinD',l:'Basin width',min:200,max:500,step:10,show:p=>p.basin!=='none'},
+    {k:'basinCount',l:'Basins',min:1,max:2,step:1,raw:true},
+    {k:'faucetCount',l:'Faucets',t:'select',o:['one','two'],show:p=>p.basinCount===2&&p.basin!=='none'},
+    {k:'mount',l:'Mount',t:'select',o:['wall','floor']},
+    {k:'topHeight',l:'Top above floor',min:600,max:1200,step:10},
+    {k:'material',l:'Finish',t:'select',o:Object.keys(MATERIALS)},
+    {k:'countertop',l:'Countertop',t:'select',o:['stone','marble','white','black','oak']}
+  ],
+  mirror:[
+    {k:'width',l:'Width',min:250,max:1800,step:10},
+    {k:'height',l:'Height',min:500,max:1200,step:10},
+    {k:'depth',l:'Depth',min:100,max:300,step:10},
+    {k:'doors',l:'Doors',min:0,max:3,step:1,raw:true},
+    {k:'doorSplit',l:'Left door share',min:0.35,max:0.75,step:0.01,raw:true},
+    {k:'openSide',l:'Open shelf side',t:'select',o:['none','left','right','both','center']},
+    {k:'openShare',l:'Open shelf share',min:0.15,max:0.4,step:0.05,raw:true,show:p=>p.openSide!=='none'},
+    {k:'bottomShelf',l:'Bottom display shelf',t:'bool'},
+    {k:'smartMirror',l:'Smart mirror panel',t:'bool'},
+    {k:'led',l:'LED light',t:'bool'},
+    {k:'lightStyle',l:'Light style',t:'select',o:['none','top','back','ring','ringRect','sides','front']},
+    {k:'ledWidth',l:'LED strip width',min:6,max:40,step:2},
+    {k:'bottomHeight',l:'Bottom above floor',min:800,max:1800,step:10},
+    {k:'material',l:'Frame finish',t:'select',o:Object.keys(MATERIALS)}
+  ],
+  shelf:[
+    {k:'width',l:'Width',min:250,max:1200,step:10},
+    {k:'height',l:'Height',min:600,max:2400,step:10},
+    {k:'depth',l:'Depth',min:300,max:600,step:10},
+    {k:'shelves',l:'Shelves',min:0,max:6,step:1,raw:true},
+    {k:'open',l:'Open front',t:'bool'},
+    {k:'openMode',l:'Open mode',t:'select',o:['full','half','closed']},
+    {k:'openFrom',l:'Open starts at',min:0.2,max:0.7,step:0.05,raw:true,show:p=>p.openMode==='half'},
+    {k:'material',l:'Finish',t:'select',o:Object.keys(MATERIALS)}
+  ],
+  lens:[
+    {k:'shape',l:'Shape',t:'select',o:['rect','circle','ellipse','capsule','arch','notched']},
+    {k:'flip',l:'Flip angle',min:0,max:75,step:5},
+    {k:'width',l:'Width',min:300,max:1200,step:10},
+    {k:'height',l:'Height',min:300,max:1500,step:10},
+    {k:'depth',l:'Depth',min:20,max:80,step:5},
+    {k:'frame',l:'Frame',t:'select',o:['graphite','brass','white','black','oak']},
+    {k:'led',l:'LED light',t:'bool'},
+    {k:'lightStyle',l:'Light style',t:'select',o:['none','top','back','ring','ringRect','sides','front']},
+    {k:'ledWidth',l:'LED strip width',min:6,max:40,step:2},
+    {k:'defog',l:'Defog',t:'bool'},
+    {k:'bottomHeight',l:'Bottom above floor',min:800,max:1600,step:10}
+  ]
+};
+const TILES = [
+  {g:'Cabinets',items:[
+    {l:'Single Basin 600',ic:'cab1',s:'600 · compact',t:'vanity',p:{width:600,depth:480,drawerCount:2}},
+    {l:'Single Basin 800',ic:'cab1',s:'800 · best seller',t:'vanity',p:{width:800,depth:520,drawerCount:2}},
+    {l:'Single Basin 900',ic:'cab1',s:'900 · standard',t:'vanity',p:{}},
+    {l:'Single Basin 1000',ic:'cab1',s:'1000 · wide',t:'vanity',p:{width:1000,depth:540,drawerCount:2}},
+    {l:'Double Basin 1200',ic:'cab2',s:'1200 · two basins',t:'vanity',p:{width:1200,depth:540,basinCount:2,drawerCount:4}},
+    {l:'Double Basin 1400',ic:'cab2',s:'1400 · large',t:'vanity',p:{width:1400,depth:560,basinCount:2,drawerCount:4}},
+    {l:'Floor Standing 800',ic:'floor',s:'800 · floor',t:'vanity',p:{width:800,depth:520,mount:'floor',drawerCount:2}},
+    {l:'Narrow Vanity',ic:'narrow',s:'500 · small bath',t:'vanity',p:{width:500,depth:420,drawerCount:1}},
+    {l:'Metal Frame 900',ic:'alloy',s:'900 · alloy',t:'vanity',p:{width:900,depth:520,material:'graphite',handle:'bar'}},
+    {l:'One Door Two Drawers',ic:'oneTwo',s:'800 · 1 door + 2 drawers',t:'vanity',p:{width:800,drawerCount:2,doorCount:1,frontLayout:'split',basin:'none'}},
+    {l:'Ansu Lined Vanity',ic:'oneTwo',s:'1400 · lined + desk',t:'vanity',p:{width:1400,height:600,drawerCount:2,doorCount:2,frontLayout:'split',panelStyle:'framed',hardware:'brass',handle:'knob',deskSide:'left',basin:'integrated',basinShape:'oval',basinW:480,basinD:360,material:'navy',countertop:'marble'}},
+    {l:'Sub Mother Drawers',ic:'drawers',s:'900 · unequal drawers',t:'vanity',p:{width:900,drawerCount:2,drawerSplit:0.35}},
+    {l:'Left Single Door',ic:'doors',s:'800 · left hinge',t:'vanity',p:{width:800,drawerCount:0,doorCount:1,doorSide:'left',basin:'none'}},
+    {l:'Right Single Door',ic:'doors',s:'800 · right hinge',t:'vanity',p:{width:800,drawerCount:0,doorCount:1,doorSide:'right',basin:'none'}}
+  ]},
+  {g:'Fronts & Storage',items:[
+    {l:'Drawer Bank',ic:'drawers',s:'3 drawers',t:'vanity',p:{width:700,drawerCount:3,doorCount:0,basin:'none'}},
+    {l:'Door Cabinet',ic:'doors',s:'2 doors',t:'vanity',p:{width:800,drawerCount:0,doorCount:2,basin:'none'}},
+    {l:'Open Shelf Unit',ic:'open',s:'3 shelves',t:'shelf',p:{height:900,shelves:3}},
+    {l:'Tall Side Cabinet',ic:'tall',s:'400 · 1600 h',t:'shelf',p:{}},
+    {l:'Left Side Cabinet',ic:'leftSide',s:'300 · left',t:'shelf',p:{width:300,height:1400,depth:350,shelves:4}},
+    {l:'Right Side Cabinet',ic:'rightSide',s:'300 · right',t:'shelf',p:{width:300,height:1400,depth:350,shelves:4}}
+  ]},
+  {g:'Mirror',items:[
+    {l:'Equal Double Door Mirror',ic:'mir2eq',s:'900 · 50:50',t:'mirror',p:{doors:2,doorSplit:0.5}},
+    {l:'Unequal Double Door Mirror',ic:'mir2uneq',s:'900 · 65:35',t:'mirror',p:{doors:2,doorSplit:0.65}},
+    {l:'Single Door Mirror',ic:'mir1',s:'600 · single',t:'mirror',p:{width:600,height:600,depth:110,doors:1}},
+    {l:'Triple Door Beauty Mirror',ic:'mir3',s:'1200 · 3 zones',t:'mirror',p:{width:1200,height:700,doors:3,led:true}},
+    {l:'Open Mirror Cabinet',ic:'mirOpen',s:'900 · open shelf',t:'mirror',p:{doors:0,open:1}},
+    {l:'Mirror + Left Open Shelf',ic:'mirOpenL',s:'900 · left shelf',t:'mirror',p:{doors:2,openSide:'left',openShare:0.3}},
+    {l:'Mirror + Right Open Shelf',ic:'mirOpenR',s:'900 · right shelf',t:'mirror',p:{doors:2,openSide:'right',openShare:0.3}},
+    {l:'Mirror + Both Open Shelves',ic:'mirOpenB',s:'1200 · both shelves',t:'mirror',p:{width:1200,doors:2,openSide:'both',openShare:0.22}},
+    {l:'Mirror Doors + Center Shelf',ic:'mirCenter',s:'1000 · center shelf',t:'mirror',p:{width:1000,doors:2,openSide:'center',openShare:0.28}},
+    {l:'Mirror + Bottom Shelf',ic:'mirBottom',s:'900 · bottom shelf',t:'mirror',p:{doors:2,bottomShelf:true}},
+    {l:'Smart Mirror Cabinet',ic:'mirSmart',s:'900 · smart panel',t:'mirror',p:{doors:2,smartMirror:true}},
+    {l:'LED Mirror',ic:'mirLed',s:'slim · lit',t:'mirror',p:{doors:1,depth:70}}
+  ]},
+  {g:'Lens',items:[
+    {l:'Rect Smart Mirror',ic:'lensRect',s:'600 · frame',t:'lens',p:{shape:'rect',width:600,height:800}},
+    {l:'Round LED Mirror',ic:'lensCircle',s:'Ø600 · round',t:'lens',p:{shape:'circle',width:600,height:600,frame:'brass'}},
+    {l:'Oval Mirror',ic:'lensOval',s:'500 · soft',t:'lens',p:{shape:'ellipse',width:500,height:800}},
+    {l:'Capsule Mirror',ic:'lensCapsule',s:'500 · trend',t:'lens',p:{shape:'capsule',width:500,height:1000}},
+    {l:'Arch Mirror',ic:'lensArch',s:'600 · irregular',t:'lens',p:{shape:'arch',width:600,height:900}},
+    {l:'Flip Up Mirror',ic:'lightTop',s:'450 · flip-up',t:'lens',p:{shape:'rect',width:450,height:600,flip:55,frame:'brass',led:true,lightStyle:'ring'}}
+  ]},
+  {g:'Lighting (on selection)',items:[
+    {l:'No Light',s:'plain · none',t:'lens',a:'light',v:'none',ic:'lightNone'},
+    {l:'Top Light Bar',s:'top · sensor',t:'lens',a:'light',v:'top',ic:'lightTop'},
+    {l:'Backlit Glow',s:'behind · soft',t:'lens',a:'light',v:'back',ic:'lightBack'},
+    {l:'Round Track Light',s:'ring · 3-color',t:'lens',a:'light',v:'ring',ic:'lightRing'},
+    {l:'Side Lights',s:'dual · soft',t:'lens',a:'light',v:'sides',ic:'lightSides'},
+    {l:'Front Light Bar',s:'front · bright',t:'lens',a:'light',v:'front',ic:'lightFront'}
+  ]},
+  {g:'Hardware (on selection)',items:[
+    {l:'Bar Handle',ic:'bar',s:'metal bar',a:'handle',v:'bar'},
+    {l:'Recessed Grip',ic:'recessed',s:'45° groove',a:'handle',v:'recessed'},
+    {l:'Knob',ic:'knob',s:'round',a:'handle',v:'knob'},
+    {l:'No Handle',ic:'none',s:'handleless',a:'handle',v:'none'}
+  ]}
+];
+
+// ponytail/legal: preset names are generic style descriptors, NOT product-line names.
+// Brand chips are style references only — see LEGAL.md. No logos/photos/model data bundled.
+const BRANDS=[
+ {id:'kohler',n:'Kohler',presets:[
+  {n:'Modern 900',d:'900 · integrated · recessed grip',items:[
+   {t:'vanity',x:0,z:0,p:{width:900,depth:520,height:600,drawerCount:2,basin:'integrated',handle:'recessed',material:'white',countertop:'stone'}},
+   {t:'mirror',x:0,z:0,p:{width:900,height:700,depth:150,doors:2,bottomHeight:1080,material:'white'}}]},
+  {n:'Classic Double 1400',d:'double basin · marble top',items:[
+   {t:'vanity',x:0,z:0,p:{width:1400,depth:560,height:620,drawerCount:4,basin:'integrated',basinCount:2,handle:'bar',material:'cream',countertop:'marble'}},
+   {t:'mirror',x:0,z:0,p:{width:1400,height:700,depth:150,doors:3,led:true,material:'cream'}}]},
+  {n:'Narrow 600',d:'narrow · floor standing',items:[
+   {t:'vanity',x:0,z:0,p:{width:600,depth:450,height:700,drawerCount:1,basin:'integrated',mount:'floor',material:'white',topHeight:850}},
+   {t:'mirror',x:0,z:0,p:{width:600,height:600,depth:120,doors:1,material:'white'}}]}
+  ]},
+  {id:'toto',n:'TOTO',presets:[
+   {n:'Minimal 900',d:'handleless · thin top',items:[
+    {t:'vanity',x:0,z:0,p:{width:900,depth:500,height:580,drawerCount:2,basin:'integrated',handle:'none',material:'white',countertop:'white'}},
+    {t:'mirror',x:0,z:0,p:{width:900,height:700,depth:120,doors:2,led:true,material:'white'}}]},
+   {n:'Double 1200',d:'double · soft-close',items:[
+    {t:'vanity',x:0,z:0,p:{width:1200,depth:540,height:600,drawerCount:4,basin:'integrated',basinCount:2,handle:'recessed',material:'graphite',countertop:'stone'}},
+    {t:'mirror',x:0,z:0,p:{width:1200,height:650,depth:140,doors:2,material:'graphite'}}]},
+   {n:'Compact 500',d:'compact 500 · wall hung',items:[
+    {t:'vanity',x:0,z:0,p:{width:500,depth:420,height:550,drawerCount:1,basin:'integrated',handle:'none',material:'cream'}},
+    {t:'mirror',x:0,z:0,p:{width:500,height:600,depth:110,doors:1,material:'cream'}}]}
+  ]},
+  {id:'roca',n:'Roca',presets:[
+   {n:'Warm Oak 900',d:'soft rounded · oak',items:[
+    {t:'vanity',x:0,z:0,p:{width:900,depth:520,height:600,drawerCount:2,basin:'integrated',handle:'bar',material:'oak',countertop:'stone'}},
+    {t:'mirror',x:0,z:0,p:{width:900,height:700,depth:150,doors:2,led:true,material:'oak'}}]},
+   {n:'Walnut Double 1400',d:'double · walnut',items:[
+    {t:'vanity',x:0,z:0,p:{width:1400,depth:560,height:600,drawerCount:4,basin:'integrated',basinCount:2,handle:'bar',material:'walnut',countertop:'marble'}},
+    {t:'mirror',x:0,z:0,p:{width:1400,height:700,depth:150,doors:3,material:'walnut'}}]},
+   {n:'Open Shelf 600',d:'open shelf combo',items:[
+    {t:'vanity',x:0,z:0,p:{width:600,depth:480,height:580,drawerCount:1,basin:'integrated',handle:'recessed',material:'sage'}},
+    {t:'shelf',x:420,z:0,p:{width:350,height:1600,depth:350,shelves:4,open:true,material:'sage'}}]}
+  ]},
+  {id:'hansgrohe',n:'Hansgrohe',presets:[
+   {n:'Cube 1000',d:'handleless cube',items:[
+    {t:'vanity',x:0,z:0,p:{width:1000,depth:540,height:600,drawerCount:2,basin:'integrated',handle:'none',material:'graphite',countertop:'concrete'}},
+    {t:'mirror',x:0,z:0,p:{width:1000,height:700,depth:120,doors:2,led:true,material:'graphite'}}]},
+   {n:'Cube Double 1375',d:'wide · double basin',items:[
+    {t:'vanity',x:0,z:0,p:{width:1375,depth:560,height:620,drawerCount:4,basin:'integrated',basinCount:2,handle:'none',material:'black',countertop:'concrete'}},
+    {t:'mirror',x:0,z:0,p:{width:1375,height:700,depth:140,doors:3,led:true,material:'black'}}]},
+   {n:'Cube Compact 450',d:'minimal 450',items:[
+    {t:'vanity',x:0,z:0,p:{width:450,depth:400,height:560,drawerCount:1,basin:'integrated',handle:'none',material:'white',countertop:'stone'}},
+    {t:'mirror',x:0,z:0,p:{width:450,height:600,depth:100,doors:1,material:'white'}}]}
+  ]},
+  {id:'grohe',n:'GROHE',presets:[
+   {n:'Slim 900',d:'slim top · chrome detail',items:[
+    {t:'vanity',x:0,z:0,p:{width:900,depth:510,height:560,drawerCount:2,basin:'integrated',handle:'bar',material:'white',countertop:'stone'}},
+    {t:'mirror',x:0,z:0,p:{width:900,height:700,depth:130,doors:2,led:true,material:'white'}}]},
+   {n:'Double 1300',d:'double · graphite',items:[
+    {t:'vanity',x:0,z:0,p:{width:1300,depth:540,height:600,drawerCount:4,basin:'integrated',basinCount:2,handle:'bar',material:'graphite',countertop:'marble'}},
+    {t:'mirror',x:0,z:0,p:{width:1300,height:700,depth:140,doors:3,led:true,material:'graphite'}}]},
+   {n:'Compact 500',d:'compact · wall hung',items:[
+    {t:'vanity',x:0,z:0,p:{width:500,depth:420,height:560,drawerCount:1,basin:'integrated',handle:'knob',material:'white',countertop:'stone'}},
+    {t:'mirror',x:0,z:0,p:{width:500,height:600,depth:110,doors:1,material:'white'}}]}
+  ]},
+  {id:'dornbracht',n:'Dornbracht',presets:[
+   {n:'Lux Minimal 1000',d:'ultra minimal · handleless',items:[
+    {t:'vanity',x:0,z:0,p:{width:1000,depth:540,height:600,drawerCount:2,basin:'integrated',handle:'none',material:'black',countertop:'concrete'}},
+    {t:'mirror',x:0,z:0,p:{width:1000,height:700,depth:120,doors:2,led:true,material:'black'}}]},
+   {n:'Lux Double 1400',d:'double · brushed brass detail',items:[
+    {t:'vanity',x:0,z:0,p:{width:1400,depth:560,height:620,drawerCount:4,basin:'integrated',basinCount:2,handle:'none',material:'cream',countertop:'marble'}},
+    {t:'mirror',x:0,z:0,p:{width:1400,height:700,depth:140,doors:3,led:true,material:'cream'}}]},
+   {n:'Slim 500',d:'slim compact',items:[
+    {t:'vanity',x:0,z:0,p:{width:500,depth:420,height:550,drawerCount:1,basin:'integrated',handle:'none',material:'graphite',countertop:'stone'}},
+    {t:'mirror',x:0,z:0,p:{width:500,height:600,depth:100,doors:1,material:'graphite'}}]}
+  ]},
+  {id:'villeroy',n:'Villeroy & Boch',presets:[
+   {n:'Ceramic 900',d:'classic · ceramic',items:[
+    {t:'vanity',x:0,z:0,p:{width:900,depth:520,height:620,drawerCount:2,basin:'integrated',handle:'knob',material:'cream',countertop:'marble'}},
+    {t:'mirror',x:0,z:0,p:{width:900,height:700,depth:150,doors:2,material:'cream'}}]},
+   {n:'Ceramic Double 1400',d:'double · classic',items:[
+    {t:'vanity',x:0,z:0,p:{width:1400,depth:560,height:640,drawerCount:4,basin:'integrated',basinCount:2,handle:'knob',material:'white',countertop:'marble'}},
+    {t:'mirror',x:0,z:0,p:{width:1400,height:700,depth:150,doors:3,material:'white'}}]},
+   {n:'Compact 600',d:'compact · ceramic top',items:[
+    {t:'vanity',x:0,z:0,p:{width:600,depth:460,height:600,drawerCount:1,basin:'integrated',handle:'knob',material:'white',countertop:'stone'}},
+    {t:'mirror',x:0,z:0,p:{width:600,height:600,depth:120,doors:1,material:'white'}}]}
+  ]}
+];
+let activeBrand='kohler';
+// ponytail: five coarse choices + one number; fine details stay in the inspector.
+const WIZ={mount:'wall',basin:'岩板台下盆',front:'双抽',mirror:'双门镜柜'};
+
+const state = {modules:[],selectedId:null,dims:true};
+let uid=1, unit='mm', history=[], hi=-1, currentView='persp';
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- three setup ---------- */
+let renderer,scene,camera,controls,root,raycaster,floorPlane,gridMesh;
+const matCache={},texCache={},pbrCache={},variantCache={};
+const HD_TEXTURES=!(window.matchMedia&&matchMedia('(max-width:900px)').matches);
+const assetTex={};
+function loadAssetTex(k){
+  if(assetTex[k])return assetTex[k];
+  const e=assetTex[k]={},loader=new THREE.TextureLoader();
+  for(const ch of ['albedo','normal','roughness','ao']){
+    loader.load('assets/textures/'+k+'_'+ch+'.png',t=>{
+      t.wrapS=t.wrapT=THREE.RepeatWrapping;
+      t.colorSpace=ch==='albedo'?THREE.SRGBColorSpace:THREE.NoColorSpace;
+      e[ch]=t;applyAssetTex(k);
+    },undefined,()=>{});
+  }
+  return e;
+}
+function applyAssetTex(k){
+  const e=assetTex[k];if(!e)return;
+  for(const m of [...Object.values(matCache),...Object.values(variantCache)]){
+    if(!m.userData||m.userData.texKey!==k)continue;
+    if(e.albedo&&!m.userData.tint)m.map=e.albedo;
+    if(e.normal)m.normalMap=e.normal;
+    if(e.roughness)m.roughnessMap=e.roughness;
+    if(e.ao)m.aoMap=e.ao;
+    m.needsUpdate=true;
+  }
+}
+let _activeTune=null;
+function texFor(k){
+  if(texCache[k])return texCache[k];
+  const m=MATERIALS[k]||MATERIALS.white;
+  const c=document.createElement('canvas');c.width=c.height=256;
+  const ctx=c.getContext('2d'),col='#'+m.c.toString(16).padStart(6,'0');
+  ctx.fillStyle=col;ctx.fillRect(0,0,256,256);
+  if(k==='oak'||k==='walnut'||k==='brass'){
+    ctx.strokeStyle=k==='walnut'?'rgba(35,18,8,.28)':k==='brass'?'rgba(70,50,15,.22)':'rgba(95,60,28,.20)';
+    for(let i=0;i<70;i++){ctx.globalAlpha=.25+Math.random()*.5;ctx.lineWidth=Math.random()*2+.3;ctx.beginPath();let y=Math.random()*256;ctx.moveTo(0,y);for(let x=0;x<=256;x+=14)ctx.lineTo(x,y+Math.sin(x/28+i)*3+(Math.random()-.5)*2);ctx.stroke();}
+    ctx.globalAlpha=1;
+  }else if(k==='stone'||k==='marble'||k==='terrazzo'){
+    if(k==='terrazzo'){
+      for(let i=0;i<240;i++){ctx.fillStyle=`rgba(${90+Math.random()*120|0},${90+Math.random()*120|0},${90+Math.random()*120|0},.35)`;ctx.beginPath();ctx.ellipse(Math.random()*256,Math.random()*256,2+Math.random()*6,1+Math.random()*4,Math.random()*3,0,7);ctx.fill();}
+    }
+    ctx.strokeStyle=k==='marble'?'rgba(110,110,125,.28)':'rgba(130,130,135,.20)';
+    for(let i=0;i<22;i++){ctx.lineWidth=Math.random()*3+.5;ctx.beginPath();let y=Math.random()*256;ctx.moveTo(0,y);for(let x=0;x<=256;x+=12){y+=(Math.random()-.5)*13;ctx.lineTo(x,y);}ctx.stroke();}
+  }else{
+    for(let i=0;i<1600;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.055})`;ctx.fillRect(Math.random()*256,Math.random()*256,1,1);}
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;
+  texCache[k]=t;return t;
+}
+const grayCache={};
+function grayTexFor(k){
+  if(grayCache[k])return grayCache[k];
+  const src=texFor(k).image,c=document.createElement('canvas');c.width=src.width;c.height=src.height;
+  const ctx=c.getContext('2d');ctx.drawImage(src,0,0);
+  const d=ctx.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){const l=a[i]*.299+a[i+1]*.587+a[i+2]*.114;a[i]=a[i+1]=a[i+2]=l;}
+  ctx.putImageData(d,0,0);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;
+  grayCache[k]=t;return t;
+}
+function pbrFor(k){
+  if(pbrCache[k])return pbrCache[k];
+  const img=texFor(k).image,w=img.width,h=img.height,src=img.getContext('2d').getImageData(0,0,w,h).data;
+  const lum=(x,y)=>{x=(x+w)%w;y=(y+h)%h;const i=(y*w+x)*4;return (src[i]*.299+src[i+1]*.587+src[i+2]*.114)/255;};
+  const nc=document.createElement('canvas'),rc=document.createElement('canvas');nc.width=rc.width=w;nc.height=rc.height=h;
+  const nctx=nc.getContext('2d'),rctx=rc.getContext('2d'),nd=nctx.createImageData(w,h),rd=rctx.createImageData(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const dx=lum(x+1,y)-lum(x-1,y),dy=lum(x,y+1)-lum(x,y-1),i=(y*w+x)*4,s=1.4;
+    let nx=-dx*s,ny=-dy*s,nz=1;const len=Math.hypot(nx,ny,nz);nx/=len;ny/=len;nz/=len;
+    nd.data[i]=(nx*.5+.5)*255;nd.data[i+1]=(ny*.5+.5)*255;nd.data[i+2]=(nz*.5+.5)*255;nd.data[i+3]=255;
+    const rv=Math.max(.2,Math.min(1,lum(x,y)*.55+.35))*255;rd.data[i]=rd.data[i+1]=rd.data[i+2]=rv;rd.data[i+3]=255;
+  }
+  nctx.putImageData(nd,0,0);rctx.putImageData(rd,0,0);
+  const nt=new THREE.CanvasTexture(nc),rt=new THREE.CanvasTexture(rc);
+  nt.colorSpace=rt.colorSpace=THREE.NoColorSpace;
+  return pbrCache[k]={normalMap:nt,roughnessMap:rt};
+}
+function mat(k,tint){
+  if(k==='mirrorG'){
+    // 原来用 metalness .75 的物理材质，但场景没有 envMap——金属没东西可反射
+    // 就渲染成近黑，灯带打上去也看不出来。图册里的镜面是明亮的银灰渐变，
+    // 这里用一张程序化的镜面渐变贴图直接模拟，零外部资产、不依赖灯光。
+    if(!matCache.mirrorG){
+      const c=document.createElement('canvas');c.width=16;c.height=256;
+      const x=c.getContext('2d');
+      const g=x.createLinearGradient(0,0,0,256);
+      g.addColorStop(0,'#e3eaec');g.addColorStop(.28,'#d2dcde');
+      g.addColorStop(.62,'#b8c4c8');g.addColorStop(1,'#9dabaf');
+      x.fillStyle=g;x.fillRect(0,0,16,256);
+      // 一条柔和的竖向高光，像室内环境在镜面上的反射
+      const h=x.createLinearGradient(0,0,16,0);
+      h.addColorStop(0,'rgba(255,255,255,0)');h.addColorStop(.45,'rgba(255,255,255,.20)');
+      h.addColorStop(.65,'rgba(255,255,255,.06)');h.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=h;x.fillRect(0,0,16,256);
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+      matCache.mirrorG=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide});
+    }
+    return matCache.mirrorG;
+  }
+  if(k==='chrome'){return matCache.chrome||(matCache.chrome=new THREE.MeshPhysicalMaterial({color:0xc9ced2,metalness:.9,roughness:.18}));}
+  if(k==='dark'){return matCache.dark||(matCache.dark=new THREE.MeshPhysicalMaterial({color:0x3a3f44,roughness:.6}));}
+  if(k==='basin'){return matCache.basin||(matCache.basin=new THREE.MeshPhysicalMaterial({color:0xf7f7f4,roughness:.3,clearcoat:.5,side:THREE.DoubleSide}));}
+  const key=k+'|'+JSON.stringify(_activeTune||{})+'|'+(tint||'');
+  if(variantCache[key])return variantCache[key];
+  const m=MATERIALS[k]||MATERIALS.white,pbr=pbrFor(k),t=_activeTune||{};
+  const mm=new THREE.MeshPhysicalMaterial({
+    color:tint?new THREE.Color(tint):0xffffff,map:tint?grayTexFor(k):texFor(k),normalMap:pbr.normalMap,normalScale:new THREE.Vector2(.6,.6),roughnessMap:pbr.roughnessMap,
+    roughness:t.r!==undefined?t.r:m.r,metalness:t.m!==undefined?t.m:(m.m||0),clearcoat:t.cc!==undefined?t.cc:(m.cc||0),clearcoatRoughness:.25
+  });
+  mm.userData.texKey=k;
+  mm.userData.tint=tint||null;
+  variantCache[key]=mm;
+  if(HD_TEXTURES)loadAssetTex(k);
+  return mm;
+}
+function rbox(w,h,d,r=4){return new RoundedBoxGeometry(Math.max(w,1),Math.max(h,1),Math.max(d,1),3,Math.min(r,Math.min(w,h,d)/2.2));}
+function mesh(geo,m,x,y,z,parent){if(geo.attributes.uv&&!geo.attributes.uv2)geo.setAttribute('uv2',geo.attributes.uv);const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+// 圆角矩形轮廓：台面外形和盆孔共用一套，孔与盆才能严丝合缝。
+// 原来盆孔是正圆、盆体是圆柱体——俯视看着像带辐射纹的圆盘，
+// 但实物一体盆/台上盆都是圆角矩形。
+function roundRect(out,w,d,r,cx,cy){
+  const x=w/2,y=d/2;
+  out.moveTo(cx-x+r,cy-y);out.lineTo(cx+x-r,cy-y);out.absarc(cx+x-r,cy-y+r,r,-Math.PI/2,0,false);
+  out.lineTo(cx+x,cy+y-r);out.absarc(cx+x-r,cy+y-r,r,0,Math.PI/2,false);
+  out.lineTo(cx-x+r,cy+y);out.absarc(cx-x+r,cy+y-r,r,Math.PI/2,Math.PI,false);
+  out.lineTo(cx-x,cy-y+r);out.absarc(cx-x+r,cy-y+r,r,Math.PI,1.5*Math.PI,false);
+  return out;
+}
+function basinHoles(p){
+  if(p.basin==='none')return [];
+  const M=cabinetMetrics(p),n=p.basinCount||1,out=[];
+  for(let i=0;i<n;i++)out.push({
+    x:n===1?0:(i===0?-p.width*.24:p.width*.24),z:0,
+    shape:M.basinShape,w:M.basinR*2,d:M.basinD*2,r:M.basinCorner
+  });
+  out.push({x:0,z:-(p.depth*.31+60),r:14}); // 龙头孔保持圆孔
+  return out;
+}
+function cutCounter(W,D,th,holes){
+  const s=roundRect(new THREE.Shape(),W,D,6,0,0);
+  for(const o of holes){
+    if(o.shape==='round'){
+      const path=new THREE.Path();path.absarc(o.x,-o.z,o.w/2,0,Math.PI*2,true);s.holes.push(path);
+    }else if(o.shape==='oval'){
+      const path=new THREE.Path();path.absellipse(o.x,-o.z,o.w/2,o.d/2,0,Math.PI*2,true);s.holes.push(path);
+    }else if(o.shape){
+      s.holes.push(roundRect(new THREE.Path(),o.w,o.d,o.r,o.x,-o.z));
+    }else{
+      const path=new THREE.Path();path.absarc(o.x,-o.z,o.r,0,Math.PI*2,true);s.holes.push(path);
+    }
+  }
+  const g=new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelSize:1.5,bevelThickness:1.5,bevelSegments:2,curveSegments:24});
+  g.rotateX(-Math.PI/2);g.translate(0,-th/2,0);
+  return g;
+}
+
+const PANEL_T=18;
+// 台下盆的形状和尺寸由客户选择，但要按柜体和盆数量夹紧，
+// 免得填一个超大的盆穿出台面或两个盆重叠。geometry/BOM/标注都从这里取。
+function basinMetrics(p){
+  const n=p.basinCount||1,vessel=p.basin==='vessel';
+  let shape=p.basinShape||'roundRect';
+  // 形状按盆型收敛：台上盆只有方/圆，台下盆四种。切换盆型时旧值可能不合法。
+  if(vessel&&!['square','round'].includes(shape))shape='round';
+  if(!vessel&&!['roundRect','square','round','oval'].includes(shape))shape='roundRect';
+  const maxW=(p.width-100)/n-20,maxD=p.depth-90;
+  let w=Math.max(220,Math.min(p.basinW||430,maxW));
+  let d=Math.max(180,Math.min(p.basinD||300,maxD));
+  let r;
+  if(shape==='round'){w=d=Math.min(w,d);r=w/2;}
+  else if(shape==='square'){w=d=Math.min(w,d);r=Math.min(vessel?24:30,w*.14);}
+  else if(shape==='oval')r=Math.min(w,d)/2;
+  else r=Math.min(40,Math.min(w,d)*.14);
+  return {basinShape:shape,basinR:w/2,basinD:d/2,basinCorner:r};
+}
+// single source of truth: geometry and BOM both derive from these params
+function cabinetMetrics(p){
+  const T=PANEL_T,gD=8,gDoor=6,n=Math.max(1,p.drawerCount||0),nd=Math.max(1,p.doorCount||0);
+  const faceW=p.width-2*T;
+  // split front: door on the left, drawers on the right (avoids z-fighting of stacked door+drawer)
+  const split=p.frontLayout==='split'&&p.doorCount>0&&p.drawerCount>0;
+  const doorShare=split?Math.min(.7,Math.max(.3,p.doorShare||.45)):1;
+  const doorZone=faceW*doorShare,drawerZone=faceW-doorZone;
+  const doorW=split?doorZone-gDoor*2:(faceW-gDoor*(nd+1))/nd;
+  const drawerW=split?drawerZone-gD*2:faceW;
+  const drawerX=split?doorZone+(drawerZone-drawerW)/2:0;
+  const doorX=split?-(faceW-doorZone)/2+(doorZone-doorW)/2:null;
+  // sub-mother drawers: two drawers of unequal height (top = drawerSplit share)
+  const drawerHs=[];
+  if(p.drawerCount===2&&p.drawerSplit&&Math.abs(p.drawerSplit-.5)>.01){
+    const total=p.height-gD*3,upper=total*Math.min(.75,Math.max(.25,p.drawerSplit));
+    drawerHs.push(upper,total-upper);
+  }else{const dh=(p.height-gD*(n+1))/n;for(let i=0;i<n;i++)drawerHs.push(dh);}
+  return {T,gD,gDoor,drawerH:drawerHs[0],drawerHs,drawerW,drawerX,doorW,doorX,doorShare,split,
+    doorSide:p.doorSide||'left',
+    counterW:p.width+40,counterD:p.depth+20,
+    ...basinMetrics(p),feetH:20};
+}
+// 台下盆实体：形状跟着客户选的走，和台面开孔用同一份 basinShape
+function basinSolid(shape,w,d,h,r){
+  if(shape==='round')return new THREE.CylinderGeometry(w/2,w/2,h,40);
+  if(shape==='oval'){const g=new THREE.CylinderGeometry(w/2,w/2,h,40);g.scale(1,1,d/w);return g;}
+  return rbox(w,h,d,r);
+}
+function flutes(pv,w,h,tint){
+  const n=Math.max(3,Math.min(12,Math.round(w/60))),step=w/(n+1),c=mat(tint||'graphite');
+  for(let i=1;i<=n;i++)mesh(rbox(6,h-24,4,2),c,-w/2+step*i,0,8,pv);
+}
+function doorFrame(pv,w,h,tint){
+  const inset=Math.min(28,w*.1,h*.1),fw=8,c=mat(tint||'graphite');
+  mesh(rbox(w-2*inset,h-2*inset,3,2),c,0,0,7.6,pv);
+  mesh(rbox(w,fw,10,2),c,0,h/2-fw/2,8,pv);mesh(rbox(w,fw,10,2),c,0,-h/2+fw/2,8,pv);
+  mesh(rbox(fw,h-2*fw,10,2),c,-w/2+fw/2,0,8,pv);mesh(rbox(fw,h-2*fw,10,2),c,w/2-fw/2,0,8,pv);
+}
+function underGlow(g,W,D,fy,cx){
+  mesh(rbox(W-60,10,14,2),ledCore(),cx||0,fy-6,D/2-30,g);
+  const l=new THREE.PointLight(0xfff0d0,120000,700,2);l.position.set(cx||0,fy-20,D/2-30);g.add(l);
+}
+function buildVanity(p,g){
+  const W=p.width,D=p.depth,H=p.height;
+  const fy=p.mount==='wall'?(p.topHeight||850)-H:0;
+  // 中轴线 = 总宽/台面/镜柜的 x=0。柜体本体退到梳妆区反侧（下方留空放腿），
+  // 门/抽屉跟着柜体走，绝不允许飘在柜体外面。
+  const desk=p.deskSide||'none',dshare=Math.max(.2,Math.min(.4,p.deskShare||.28));
+  const dw=desk==='none'?0:W*dshare,bodyW=W-dw;
+  const bodyCX=desk==='left'?dw/2:(desk==='right'?-dw/2:0);
+  const pBody={...p,width:bodyW},M=cabinetMetrics(pBody),T=M.T;
+  const full=cabinetMetrics(p);
+  mesh(rbox(bodyW,H,D,5),mat(p.material,p.tint),bodyCX,fy+H/2,0,g);
+  if(p.floatLight)underGlow(g,bodyW,D,fy,bodyCX);
+  const fz=D/2+7,fronts=[];
+  if(p.drawerCount>0){
+    const n=p.drawerCount,gap=M.gD,travel=Math.min(D*.55,300);
+    let cursor=fy+gap;
+    for(let i=0;i<n;i++){
+      const dh=M.drawerHs[i]||M.drawerH,y=cursor+dh/2;cursor+=dh+gap;
+      const pv=new THREE.Group();pv.position.set(M.drawerX+bodyCX,y,fz);g.add(pv);
+      mesh(rbox(M.drawerW,dh,14,4),mat(p.material,p.tint),0,0,0,pv);if(p.panelStyle==='framed')doorFrame(pv,M.drawerW,dh,p.material);if(p.panelStyle==='fluted')flutes(pv,M.drawerW,dh,p.material);
+      if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(M.drawerW*.35,180),12),mat('chrome'),0,0,13,pv).rotation.z=Math.PI/2;
+      else if(p.handle==='recessed'){const g45=mesh(rbox(Math.min(M.drawerW*.45,200),14,3,2),mat('dark'),0,dh/2-10,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
+      else if(p.handle==='knob'){const k=mesh(new THREE.CylinderGeometry(12,12,16,16),mat(p.hardware||'chrome'),0,0,14,pv);k.rotation.x=Math.PI/2;}
+      pv.position.z=fz+(p.open?travel:0);
+      fronts.push({pv,type:'drawer',base:fz,travel});
+    }
+  }
+  if(p.doorCount>0){
+    const n=p.doorCount,gap=M.gDoor,dw=M.doorW;
+    const baseX=(M.split?M.doorX:-(bodyW-2*T)/2+gap)+bodyCX;
+    for(let i=0;i<n;i++){
+      const x=baseX+dw/2+i*(dw+gap),y=fy+H/2;
+      // angle 符号要和合页侧一致：hinge=-1（左侧合页、门往 +x 伸）时用负角，
+// 门才会朝观察者（+z）打开。写成 -hinge 会让两扇门都往柜体里转。
+// 合页在外侧：左门铰最左边、右门铰最右边，从两边往外开。
+// 原来 i%2?-1:1 把合页放到了中间接缝，变成「从中间往两边翻」，
+// 现实柜门不是这么装的。n=1 时仍按 doorSide 指定单边。
+const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?1:-1),hx=x+hinge*dw/2,angle=hinge*1.1;
+      const pv=new THREE.Group();pv.position.set(hx,y,fz);g.add(pv);
+      mesh(rbox(dw,H-2*T,14,4),mat(p.material,p.tint),x-hx,0,0,pv);if(p.panelStyle==='framed')doorFrame(pv,dw,H-2*T,p.material);if(p.panelStyle==='fluted')flutes(pv,dw,H-2*T,p.material);
+      const hxr=x-hx+hinge*-dw*.32;
+      if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(dw*.4,120),12),mat('chrome'),hxr,0,13,pv).rotation.z=Math.PI/2;
+      else if(p.handle==='recessed'){const g45=mesh(rbox(14,Math.min(H*.5,220),3,2),mat('dark'),hxr,0,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
+      else if(p.handle==='knob'){const k=mesh(new THREE.CylinderGeometry(12,12,16,16),mat(p.hardware||'chrome'),hxr,0,14,pv);k.rotation.x=Math.PI/2;}
+      pv.rotation.y=p.open?angle:0;
+      fronts.push({pv,type:'door',angle});
+    }
+  }
+  g.userData.fronts=fronts;
+  const ctY=fy+H+13,bn=p.basinCount||1;
+  const cw=full.counterW,cx=0;
+  mesh(cutCounter(cw,full.counterD,26,basinHoles(pBody).map(h=>({...h,x:h.x+bodyCX}))),mat(p.countertop,p.counterTint),cx,ctY,0,g);
+  if(dw>0){const dx=desk==='left'?-(cw/2-dw/2):(cw/2-dw/2);mesh(rbox(dw,2,full.counterD,2),mat(p.deskTop||p.countertop,p.deskTint),dx,ctY+14,0,g);}
+  // 挡水条：实物台面后沿都有，原来漏了，侧视能明显看出是一块平板
+  mesh(rbox(cw,80,18,3),mat(p.countertop,p.counterTint),cx,ctY+53,-full.counterD/2+9,g);
+  const bx=i=>bodyCX+(bn===1?0:(i===0?-bodyW*.24:bodyW*.24));
+  const bw=M.basinR*2,bd=M.basinD*2,br=M.basinCorner;
+  if(p.basin==='integrated'){
+    for(let i=0;i<bn;i++){
+      // 台下盆：形状与尺寸是客户选的，台面孔、盆体、内腔三者共用同一份
+      const shape=M.basinShape;
+      mesh(basinSolid(shape,bw,bd,22,br),mat('basin'),bx(i),ctY-8,0,g);
+      const inner=matCache.basinInner||(matCache.basinInner=new THREE.MeshBasicMaterial({color:0xd7dcda,side:THREE.DoubleSide}));
+      mesh(basinSolid(shape,Math.max(80,bw-26),Math.max(80,bd-26),2,Math.max(8,br-8)),inner,bx(i),ctY+4,0,g);
+      mesh(new THREE.CylinderGeometry(9,9,3,16),mat('chrome'),bx(i),ctY+7,0,g);
+    }
+  }else if(p.basin==='vessel'){
+    for(let i=0;i<bn;i++){
+      mesh(basinSolid(M.basinShape,bw,bd,120,br),mat('basin'),bx(i),ctY+73,0,g);
+      mesh(new THREE.CylinderGeometry(9,9,4,16),mat('chrome'),bx(i),ctY+136,0,g);
+    }
+  }
+  if(p.basin!=='none'){ // faucet only when there is a basin hole to mount it in
+    const fzF=-(D*.31+60);
+    // 双盆可以选双龙头，各盆一个；单龙头仍在中间（图册两种都有）
+    const fx=(p.faucetCount==='two'&&bn===2)?[bx(0),bx(1)]:[0];
+    for(const x of fx){
+      // 龙头：底座 + 立柱 + 前伸的出水颈 + 向下的出水嘴 + 手柄。
+      mesh(new THREE.CylinderGeometry(26,30,14,20),mat('chrome'),x,ctY+7,fzF,g);
+      mesh(new THREE.CylinderGeometry(12,12,120,16),mat('chrome'),x,ctY+72,fzF,g);
+      const neck=mesh(new THREE.CylinderGeometry(11,11,90,16),mat('chrome'),x,ctY+130,fzF+38,g);
+      neck.rotation.x=Math.PI/2;
+      mesh(new THREE.CylinderGeometry(10,10,36,16),mat('chrome'),x,ctY+112,fzF+78,g);
+      mesh(rbox(14,10,54,3),mat('chrome'),x,ctY+145,fzF+8,g);
+    }
+  }
+  if(p.mount==='floor'){
+    for(const sx of [-1,1])for(const sz of [-1,1])mesh(rbox(24,M.feetH,24,2),mat('dark'),sx*(W/2-40),M.feetH/2,sz*(D/2-40),g);
+  }
+}
+// 结构图表达，不是效果图：灯条是一条看得清的实体构件，标出位置、宽度、类型。
+// 不做光晕、渐隐、加色混合——那些只会让图纸变糊，而且开门后一片光浮在空中。
+// 颜色用中性白（接近产品资料的 5000K），外加深灰细边，白柜上也看得清。
+//
+// 按灯型区分安装位置（用户按实物确认）：
+//   顶灯条 / 层板灯 → 柜体型材，固定，门打开时留在原位
+//   双侧灯 / 前发光 / 环形 / 背光 → 贴在门片或镜片上，开门时跟着门走
+function ledCore(){return matCache.ledCore||(matCache.ledCore=new THREE.MeshBasicMaterial({color:0xf2f7f7,side:THREE.DoubleSide}));}
+function ledEdge(){return matCache.ledEdge||(matCache.ledEdge=new THREE.MeshBasicMaterial({color:0x77868b,side:THREE.DoubleSide}));}
+function ledBar(g,w,vertical,x,y,z,lw){
+  const core=lw||10,edge=core+4;
+  const a=new THREE.Mesh(vertical?rbox(edge,w+8,2,2):rbox(w+8,edge,2,2),ledEdge());
+  a.position.set(x,y,z);g.add(a);
+  const b=new THREE.Mesh(vertical?rbox(core,w,4,1):rbox(w,core,4,1),ledCore());
+  b.position.set(x,y,z+2);g.add(b);
+}
+// 柜体上的灯：顶灯条。门开时它留在柜体上。
+function addCabinetLight(g,W,H,y,z,lw){
+  ledBar(g,W-24,false,0,y+H/2-16,z+4,lw);
+}
+// 镜片（无门）：灯直接贴在镜片本体上
+function addLightStyle(g,W,H,y,z,D,style,shape,lw){
+  if(!style||style==='none')return;
+  if(style==='top')ledBar(g,W-24,false,0,y+H/2-16,z+4,lw);
+  else if(style==='front')ledBar(g,W*.8,false,0,y-H/2+16,z+4,lw);
+  else if(style==='sides'){
+    ledBar(g,H-40,true,-W/2+12,y,z+4,lw);
+    ledBar(g,H-40,true,W/2-12,y,z+4,lw);
+  }
+  else if(style==='ringRect'){
+    for(const y2 of [H/2-12,-H/2+12])mesh(rbox(W-24,lw||10,4,2),ledCore(),0,y2,z+6,g);
+    for(const x2 of [-W/2+12,W/2-12])mesh(rbox(lw||10,H-24,4,2),ledCore(),x2,y,z+6,g);
+  }
+  else if(style==='ring'){
+    const r=Math.min(W,H)*.3;
+    const o=new THREE.Mesh(new THREE.TorusGeometry(r,lw||10,8,48),ledCore());
+    o.position.set(0,y,z+8);g.add(o);
+  }
+  else if(style==='back'){
+    const s=lensShape(shape||'rect',W+24,H+24);
+    const o=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:3,bevelEnabled:false,curveSegments:32}),ledEdge());
+    o.position.set(0,y,-D/2-8);g.add(o);
+  }
+}
+// 门片上的灯：坐标相对门轴 group pv；cx 是门中心相对 pv 的 x。
+// side=-1 最左门（贴左边缘）、+1 最右门（贴右边缘）、0 单门（两侧都贴）。
+function addDoorLight(pv,dw,H,cx,style,lw,side){
+  if(!style||style==='none'||style==='top')return;
+  const w=lw||10;
+  if(style==='sides'){
+    if(side<=0)ledBar(pv,H-40,true,cx-dw/2+14,0,7,w);
+    if(side>=0)ledBar(pv,H-40,true,cx+dw/2-14,0,7,w);
+  }
+  else if(style==='front')ledBar(pv,dw*.8,false,cx,-H/2+16,7,w);
+  else if(style==='ring'){
+    const r=Math.min(dw,H)*.3;
+    const o=new THREE.Mesh(new THREE.TorusGeometry(r,w,8,48),ledCore());
+    o.position.set(cx,0,9);pv.add(o);
+  }
+  else if(style==='back'){
+    const o=new THREE.Mesh(rbox(dw-12,H-12,w/2,1),ledEdge());
+    o.position.set(cx,0,-5);pv.add(o);
+  }
+}
+function buildMirror(p,g){
+  const W=p.width,H=p.height,D=p.depth,y=(p.bottomHeight||1080)+H/2;
+  // 柜体必须居中建模（-D/2..+D/2），和侧柜/镜片一致。
+  // 原来放在 -D/2（跨 -D..0），但门片/层板/灯条都按「前面在 +D/2」摆，
+  // 于是门片浮在柜体前 D/2≈75mm，俯视能明显看到中间一段空白。
+  // 镜柜是空心壳体，不是实心块——开门后能看到内部收纳分隔
+  const T=10;
+  mesh(rbox(W,H,T,2),mat(p.material,p.tint),0,y,-D/2+T/2,g);
+  mesh(rbox(T,H,D,2),mat(p.material,p.tint),-W/2+T/2,y,0,g);
+  mesh(rbox(T,H,D,2),mat(p.material,p.tint),W/2-T/2,y,0,g);
+  mesh(rbox(W,T,D,2),mat(p.material,p.tint),0,y+H/2-T/2,0,g);
+  mesh(rbox(W,T,D,2),mat(p.material,p.tint),0,y-H/2+T/2,0,g);
+  const n=p.doors,gap=5,fronts=[];
+  // 图册里镜柜形式：全包镜门 / 单侧开放格 / 双侧开放格 /
+  // 中间开放格+两侧镜门（恒洁 BC6680S）/ 全开放层架。
+  const oSide=p.openSide||'none',both=oSide==='both',center=oSide==='center';
+  const share=Math.max(.15,Math.min(.4,p.openShare||.25));
+  const openW=oSide==='none'?0:Math.min(W*share,center?W-320:(both?(W-280)/2:W-300));
+  const doorW=center?(W-openW-12)/2:W-(both?2*openW:openW)-(oSide==='none'?0:(both?12:6));
+  const doorCX=oSide==='none'?0:(both?0:(oSide==='left'?(openW+6)/2:-(openW+6)/2));
+  // 中间开放格时门分成左右两区，各占一半门数
+  const zones=center
+    ?[{cx:-(openW+12)/2-doorW/2,cnt:Math.ceil(n/2)},{cx:(openW+12)/2+doorW/2,cnt:Math.floor(n/2)}]
+    :[{cx:doorCX,cnt:n}];
+  const addDoors=(zc,cnt)=>{
+    const inner=doorW-16-gap*(cnt+1);
+    const widths=[];
+    if(cnt===2){const r=Math.min(.75,Math.max(.25,p.doorSplit||.5));widths.push(inner*r,inner*(1-r));}
+    else for(let i=0;i<cnt;i++)widths.push(cnt?inner/cnt:0);
+    let cursor=-(doorW-16)/2+gap;
+    for(let i=0;i<cnt;i++){
+      const dw=widths[i],x=zc+cursor+dw/2;cursor+=dw+gap;
+      // 合页在外侧，从两边往外开
+      const hinge=i%2?1:-1,hx=x+hinge*dw/2,angle=hinge*1.1;
+      const pv=new THREE.Group();pv.position.set(hx,y,D/2+2);g.add(pv);
+      mesh(rbox(dw,H-16,6,3),mat('mirrorG'),x-hx,0,0,pv);
+      const s=cnt===1?0:(i===0?-1:(i===cnt-1?1:0));
+      if(p.led)addDoorLight(pv,dw,H,x-hx,p.lightStyle||'top',p.ledWidth,s);
+      pv.rotation.y=p.open?angle:0;
+      fronts.push({pv,type:'door',angle});
+    }
+  };
+  for(const z of zones)if(z.cnt>0&&doorW>120)addDoors(z.cx,z.cnt);
+  // 镜门背后的收纳分隔：每个门区各三块层板 + 一道竖隔，下大上小三档
+  if(n>0&&doorW>120){
+    const id=D-30;
+    for(const z of zones)if(z.cnt>0){
+      for(const f of [.32,.58,.80]){
+        const sy=y-H/2+f*(H-20);
+        mesh(rbox(doorW-28,10,id,2),mat(p.material,p.tint),z.cx,sy,0,g);
+      }
+      mesh(rbox(8,H*.34,id,2),mat(p.material,p.tint),z.cx,y+H*.2,0,g);
+    }
+  }
+  // 开放格：全开放占满柜宽；其余按左/右/两侧/中间摆
+  if(oSide!=='none'||(p.open&&!n)){
+    const full=oSide==='none',ow=full?W-30:openW-16;
+    const centers=full?[0]:(both?[-W/2+openW/2,W/2-openW/2]:(center?[0]:[oSide==='left'?-W/2+openW/2:W/2-openW/2]));
+    const sd=Math.min(D*.6,60);
+    for(const ocx of centers)for(const f of [.22,.48,.72]){
+      const sy=y-H/2+f*(H-20);
+      mesh(rbox(ow,12,sd,2),mat(p.material),ocx,sy,D/2-sd/2,g);
+      if(p.led)ledBar(g,ow-10,false,ocx,sy-9,D/2-8,p.ledWidth);
+    }
+    if(!full){ // 开放格与镜门之间的竖隔板
+      const divs=both?[-W/2+openW+3,W/2-openW-3]:(center?[-openW/2-3,openW/2+3]:[oSide==='left'?-W/2+openW+3:W/2-openW-3]);
+      for(const dx of divs)mesh(rbox(8,H-16,D,2),mat(p.material),dx,y,0,g);
+    }
+  }
+  // 底部开放置物台：图册里 091/060/041/046 等很多型号都有
+  if(p.bottomShelf){
+    mesh(rbox(W-20,12,D*.5,2),mat(p.material,p.tint),0,y-H/2-10,D*.3,g);
+    mesh(rbox(W-20,26,8,2),mat(p.material,p.tint),0,y-H/2+2,D*.55,g);
+  }
+  // 智能镜：镜面上一块显示区 + 圆形触控钮。只画构件，不画 UI 内容。
+  if(p.smartMirror){
+    mesh(rbox(110,42,3,2),mat('dark'),-W/2+80,y-H/2+70,D/2+8,g);
+    mesh(new THREE.CylinderGeometry(9,9,3,20),mat('dark'),W/2-40,y-H/2+62,D/2+8,g).rotation.x=Math.PI/2;
+  }
+  g.userData.fronts=fronts;
+  // 顶灯条嵌在柜体顶边，门开时留在原位；其余灯型已挂在门片上
+  if(p.led&&(p.lightStyle||'top')==='top')addCabinetLight(g,W,H,y,D/2,p.ledWidth);
+}
+function lensShape(kind,W,H){
+  const s=new THREE.Shape(),w=W/2,h=H/2;
+  if(kind==='circle'){
+    s.absarc(0,0,Math.min(w,h),0,Math.PI*2,false);
+  }else if(kind==='ellipse'){
+    s.absellipse(0,0,w,h,0,Math.PI*2,false,0);
+  }else if(kind==='capsule'){
+    const r=Math.min(w,h/2),st=h-r;
+    s.moveTo(-w,-st);s.lineTo(w,-st);
+    s.absarc(w,0,r,-Math.PI/2,Math.PI/2,false);
+    s.lineTo(-w,st);
+    s.absarc(-w,0,r,Math.PI/2,Math.PI*1.5,false);
+  }else if(kind==='notched'){
+    const c=Math.min(70,w*.18,h*.18),r=10;
+    s.moveTo(-w+c+r,-h);s.lineTo(w-c-r,-h);s.quadraticCurveTo(w-c,-h,w-c,-h+c);
+    s.lineTo(w-c,h-c-r);s.quadraticCurveTo(w-c,h-c,w-c-r,h-c);
+    s.lineTo(-w+c+r,h-c);s.quadraticCurveTo(-w+c,h-c,-w+c,h-c-r);
+    s.lineTo(-w+c,-h+c+r);s.quadraticCurveTo(-w+c,-h+c,-w+c-r,-h+c);
+    s.lineTo(-w+c+r,-h);
+  }else if(kind==='arch'){
+    const r=w;
+    s.moveTo(-w,-h);s.lineTo(w,-h);s.lineTo(w,h-r);
+    s.absarc(0,h-r,r,0,Math.PI,false);
+    s.lineTo(-w,-h);
+  }else{
+    const r=Math.min(28,w*.25,h*.25);
+    s.moveTo(-w+r,-h);s.lineTo(w-r,-h);s.quadraticCurveTo(w,-h,w,-h+r);
+    s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);
+    s.lineTo(-w+r,h);s.quadraticCurveTo(-w,h,-w,h-r);
+    s.lineTo(-w,-h+r);s.quadraticCurveTo(-w,-h,-w+r,-h);
+  }
+  return s;
+}
+function buildLensPanel(p,W,H,D,y,kind,host){
+  const geo=new THREE.ExtrudeGeometry(lensShape(kind,W,H),{depth:D,bevelEnabled:true,bevelThickness:1.5,bevelSize:1.5,bevelSegments:2,curveSegments:36});
+  mesh(geo,mat('mirrorG'),0,y,-D/2,host);
+  const fgeo=new THREE.ExtrudeGeometry(lensShape(kind,W+18,H+18),{depth:D*.55,bevelEnabled:false,curveSegments:36});
+  mesh(fgeo,mat(p.frame||'graphite'),0,y,-D/2-3,host);
+  if(p.led)addLightStyle(host,W,H,y,D/2,D,p.lightStyle||'top',kind,p.ledWidth);
+  if(p.defog){
+    const fg=new THREE.ExtrudeGeometry(lensShape(kind,W-8,H-8),{depth:1,bevelEnabled:false,curveSegments:36});
+    mesh(fg,new THREE.MeshBasicMaterial({color:0xffe9c4,transparent:true,opacity:.06,depthWrite:false}),0,y,D/2+1.5,host);
+    mesh(new THREE.SphereGeometry(4,10,10),ledBasic(),W/2-22,y-H/2+22,D/2+6,host);
+  }
+}
+function buildLens(p,g){
+  const W=p.width,H=p.height,D=p.depth||30,y=(p.bottomHeight||1000)+H/2,kind=p.shape||'rect';
+  const flip=Math.max(0,Math.min(75,p.flip||0));
+  if(flip>0){
+    const pv=new THREE.Group();pv.position.set(0,p.bottomHeight||1000,-D/2);
+    pv.rotation.x=-flip*Math.PI/180;g.add(pv);
+    buildLensPanel(p,W,H,D,H/2,kind,pv);
+  }else buildLensPanel(p,W,H,D,y,kind,g);
+  g.userData.fronts=[];
+}
+function buildShelf(p,g){
+  const W=p.width,H=p.height,D=p.depth,T=18,y=H/2;
+  const half=p.openMode==='half',splitY=half?H*(p.openFrom||.45):0;
+  if(p.open&&!half)mesh(rbox(W,H,10,2),mat(p.material),0,y,-D/2,g);
+  else if(half)mesh(rbox(W,splitY,10,2),mat(p.material),0,splitY/2,-D/2,g);
+  else mesh(rbox(W,H,10,2),mat(p.material),0,y,-D/2,g);
+  mesh(rbox(T,H,D,2),mat(p.material),-W/2+T/2,y,0,g);
+  mesh(rbox(T,H,D,2),mat(p.material),W/2-T/2,y,0,g);
+  mesh(rbox(W,T,D,2),mat(p.material),0,T/2,0,g);
+  mesh(rbox(W,T,D,2),mat(p.material),0,H-T/2,0,g);
+  const n=p.shelves||0;
+  for(let i=1;i<=n;i++){
+    const sy=T+(H-2*T)*i/(n+1);
+    mesh(rbox(W-2*T,14,D-10,2),mat(p.material),0,sy,0,g);
+  }
+  if(half){
+    const oh=H-splitY,os=Math.max(1,n||3);
+    for(let i=0;i<os;i++){const sy=splitY+oh*(i+.5)/os;mesh(rbox(W-2*T,14,D-10,2),mat(p.material),0,sy,0,g);}
+    mesh(rbox(W-2*T,H-splitY-2*T,14,4),mat(p.material),0,(splitY+H)/2,D/2-7,g);
+  }
+  if(p.open&&!half){for(let i=0;i<n;i++){
+    const sy=T+(H-2*T)*i/(n+1)+(H-2*T)/(n+1)/2;
+    mesh(rbox(W-2*T-10,(H-2*T)/(n+1)-10,8,3),mat('mirrorG'),0,sy,D/2-4,g);
+  }}
+}
+function buildModule(m){
+  const g=new THREE.Group();g.userData.moduleId=m.id;
+  _activeTune=m.params.tune||null;
+  if(m.type==='vanity')buildVanity(m.params,g);
+  else if(m.type==='mirror')buildMirror(m.params,g);
+  else if(m.type==='lens')buildLens(m.params,g);
+  else buildShelf(m.params,g);
+  _activeTune=null;
+  g.position.set(m.pos.x,0,m.pos.z);
+  g.rotation.y=(m.params.rot||0)*Math.PI/180;
+  return g;
+}
+// axis-aligned footprint (rotation only 0/90/180/270)
+function footprint(m){const r=((m.params.rot||0)%360+360)%360;return (r===90||r===270)?{w:m.params.depth,d:m.params.width}:{w:m.params.width,d:m.params.depth};}
+function disposeGroup(g){
+  const cached=[...Object.values(matCache),...Object.values(variantCache)];
+  g.traverse(o=>{
+    if(o.geometry)o.geometry.dispose();
+    if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)if(!cached.includes(m))m.dispose();}
+  });
+}
+function rebuildAll(){
+  for(const c of [...root.children]){root.remove(c);disposeGroup(c);}
+  for(const m of state.modules)root.add(buildModule(m));
+  updateSelection();
+}
+function rebuildModule(m){
+  const i=root.children.findIndex(c=>c.userData.moduleId===m.id);
+  if(i<0)return;
+  const old=root.children[i],fresh=buildModule(m);
+  root.remove(old);disposeGroup(old);root.add(fresh);
+  updateSelection();
+}
+const cycle=(list,cur)=>list[(Math.max(0,list.indexOf(cur))+1)%list.length];
+function ctxActions(m){
+  if(m.type==='vanity')return [
+    {t:'换门抽',a:'front'},{t:'层高比例',a:'split'},{t:'换拉手',a:'handle'},{t:m.params.open?'关门':'开门',a:'open'}];
+  if(m.type==='mirror')return [
+    {t:`门 ${m.params.doors}`,a:'doors'},{t:'灯光',a:'light'},{t:m.params.open?'关门':'开门',a:'open'}];
+  if(m.type==='lens')return [
+    {t:'形状',a:'shape'},{t:'灯光',a:'light'},{t:m.params.defog?'关除雾':'除雾',a:'defog'}];
+  if(m.type==='shelf')return [
+    {t:`层板 ${m.params.shelves}`,a:'shelves'},{t:m.params.open?'关开放':'开放',a:'open'}];
+  return [];
+}
+function renderCtxBar(){
+  const bar=$('#ctxbar'),m=state.modules.find(x=>x.id===state.selectedId);
+  if(!m||mode!=='design'){bar.classList.remove('show');return;}
+  bar.innerHTML=ctxActions(m).map(x=>`<button data-a="${x.a}">${x.t}</button>`).join('');
+  bar.classList.add('show');
+  bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const p=m.params;
+    switch(b.dataset.a){
+      case 'front': if(p.drawerCount>0){setParam('drawerCount',0);setParam('doorCount',2);}else{setParam('doorCount',0);setParam('drawerCount',2);}break;
+      case 'split': setParam('drawerSplit',p.drawerSplit>0.5?0.4:0.6);break;
+      case 'handle': setParam('handle',cycle(['recessed','bar','knob','none'],p.handle));break;
+      case 'doors': setParam('doors',(p.doors+1)%4);break;
+      case 'light': {const v=cycle(['top','back','ring','sides','front','none'],p.lightStyle);setParam('lightStyle',v);setParam('led',v!=='none');break;}
+      case 'shape': setParam('shape',cycle(['rect','circle','ellipse','capsule','arch'],p.shape));break;
+      case 'defog': setParam('defog',!p.defog);break;
+      case 'shelves': setParam('shelves',(p.shelves+1)%7);break;
+      case 'open': toggleFronts();break;
+    }
+    pushHistory();renderProps();renderCtxBar();toast('已调整');
+  });
+}
+function updateSelection(){
+  // ponytail: no selection box — sets are drawn as whole suites; the right-side
+  // properties panel and badge already show which component is active.
+  updateDimensions();
+  updateCollisions();
+  renderCtxBar();
+}
+/* ---------- overlap detection ---------- */
+let collisionGroup=null;
+function moduleRect(m){const f=footprint(m);return {x1:m.pos.x-f.w/2,x2:m.pos.x+f.w/2,z1:m.pos.z-f.d/2,z2:m.pos.z+f.d/2};}
+// ponytail: a suite is stacked vertically (mirror above vanity) — 2D overlap alone
+// is a false alarm. Share one y-range with the dimension code so they never drift.
+function moduleYRange(m){
+  const p=m.params;
+  if(m.type==='vanity'){
+    const lo=p.mount==='wall'?(p.topHeight||850)-p.height:0;
+    return {y1:lo,y2:lo+p.height+26};
+  }
+  if(m.type==='mirror'){
+    const lo=p.bottomHeight||1080;
+    return {y1:lo,y2:lo+p.height};
+  }
+  if(m.type==='lens'){
+    const lo=p.bottomHeight||1000;
+    return {y1:lo,y2:lo+p.height};
+  }
+  return {y1:0,y2:p.height};
+}
+function collisionIds(){
+  const ids=new Set();
+  for(let i=0;i<state.modules.length;i++)for(let j=i+1;j<state.modules.length;j++){
+    const a=moduleRect(state.modules[i]),b=moduleRect(state.modules[j]);
+    const ay=moduleYRange(state.modules[i]),by=moduleYRange(state.modules[j]);
+    const ox=Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1);
+    const oz=Math.min(a.z2,b.z2)-Math.max(a.z1,b.z1);
+    const oy=Math.min(ay.y2,by.y2)-Math.max(ay.y1,by.y1);
+    if(ox>10&&oz>10&&oy>10){ids.add(state.modules[i].id);ids.add(state.modules[j].id);}
+  }
+  return ids;
+}
+function updateCollisions(){
+  if(collisionGroup){scene.remove(collisionGroup);collisionGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});collisionGroup=null;}
+  if(!scene||!root)return;
+  const ids=collisionIds(),g=new THREE.Group();
+  for(const id of ids){const c=root.children.find(x=>x.userData.moduleId===id);if(c)g.add(new THREE.BoxHelper(c,0xc0392b));}
+  collisionGroup=g;scene.add(g);
+  const warn=$('#warn');
+  if(warn){warn.style.display=ids.size?'block':'none';warn.textContent=ids.size?`⚠ ${ids.size} ${lang==='zh'?'个组件':'component'+(ids.size>1?'s':'')}${lang==='zh'?'':' '}${T('overlap')}`:'';}
+}
+/* ---------- dimension annotations (SketchUp-style) ---------- */
+let dimGroup=null;
+const fmtDim=v=>unit==='in'?(v/25.4).toFixed(2)+' in':Math.round(v)+' mm';
+// ponytail: SketchUp-style dimensions — arrow heads, text directly on the line,
+// transparent labels (white halo for legibility), and a fuller set of measures.
+function updateDimensions(){
+  if(dimGroup){scene.remove(dimGroup);dimGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});dimGroup=null;}
+  if((state.dims===false&&mode!=='dim')||!root||!scene)return;
+  const m=state.modules.find(x=>x.id===state.selectedId);if(!m)return;
+  const p=m.params,ox=m.pos.x,oz=m.pos.z,M=cabinetMetrics(p),W=p.width,D=p.depth;
+  const {y1:lo,y2:hi}=moduleYRange(m);
+  const bodyH=p.height;
+  const g=new THREE.Group(),OFF=150,ZF=oz+D/2+OFF,COL=0x18796e;
+  const V=a=>new THREE.Vector3(a[0],a[1],a[2]);
+  const line=(a,b)=>g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:COL})));
+  // solid triangular arrowhead (SketchUp style), facing the camera so it stays readable
+  const arrow=(tip,dir,perp,sz)=>{
+    const d=dir.clone().normalize(),pp=perp.clone().normalize().multiplyScalar(sz*.38),ds=d.multiplyScalar(sz);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute([...tip.toArray(),...(tip.clone().add(ds).add(pp)).toArray(),...(tip.clone().add(ds).sub(pp)).toArray()],3));
+    geo.computeVertexNormals();
+    g.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:COL,side:THREE.DoubleSide,depthTest:false})));
+  };
+  const label=(str,x,y,z,sc)=>{
+    const c=document.createElement('canvas');c.width=512;c.height=80;
+    const ctx=c.getContext('2d');ctx.font='700 44px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(str,256,42);
+    ctx.fillStyle='#141414';ctx.fillText(str,256,42);
+    const t=new THREE.CanvasTexture(c);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));
+    sp.position.set(x,y,z);sp.scale.set(sc||320,(sc||320)/6.4,1);g.add(sp);
+  };
+  const dim=(a,b,perp,str,textOff)=>{
+    const av=V(a),bv=V(b),pp=V(perp).normalize();
+    line(av,bv);
+    const dir=bv.clone().sub(av);
+    arrow(av,dir,pp,30);arrow(bv,dir.clone().negate(),pp,30);
+    const mid=av.clone().add(bv).multiplyScalar(.5).add(pp.clone().multiplyScalar(textOff||56));
+    label(str,mid.x,mid.y,mid.z);
+  };
+  const leader=(from,to,str)=>{
+    const a=V(from),b=V(to),e=b.clone().add(new THREE.Vector3(60,0,0));
+    line(a,b);line(b,e);
+    label(str,e.x+100,e.y+18,e.z,240);
+  };
+  if(m.type==='vanity'){
+    dim([ox-(W+40)/2,hi+OFF,ZF],[ox+(W+40)/2,hi+OFF,ZF],[0,1,0],fmtDim(W+40));
+    dim([ox-W/2,hi+OFF/2,ZF],[ox+W/2,hi+OFF/2,ZF],[0,1,0],fmtDim(W));
+    dim([ox-W/2-OFF,lo,oz+D/2],[ox-W/2-OFF,lo+bodyH,oz+D/2],[-1,0,0],fmtDim(bodyH));
+    dim([ox+W/2+OFF,lo+20,oz-D/2],[ox+W/2+OFF,lo+20,oz+D/2],[0,1,0],fmtDim(D));
+    dim([ox-W/2-2*OFF,0,oz+D/2],[ox-W/2-2*OFF,hi,oz+D/2],[-1,0,0],fmtDim(hi));
+    if(p.drawerCount>0){const dw=Math.round(W-2*M.T);dim([ox-dw/2,lo-70,ZF],[ox+dw/2,lo-70,ZF],[0,1,0],fmtDim(dw)+' / 抽屉');}
+    if(p.basin!=='none'){
+      const r=Math.round(M.basinR),bn=p.basinCount||1;
+      for(let i=0;i<bn;i++){
+        const bx=ox+(bn===1?0:(i===0?-W*.24:W*.24));
+        leader([bx,hi-6,oz],[bx+(i?70:-70),hi+70,ZF],O(M.basinShape)+' '+fmtDim(r*2)+'×'+fmtDim(Math.round(M.basinD)*2));
+      }
+    }
+  }else if(m.type==='mirror'){
+    dim([ox-W/2,hi+OFF,ZF],[ox+W/2,hi+OFF,ZF],[0,1,0],fmtDim(W));
+    dim([ox-W/2-OFF,lo,oz+D/2],[ox-W/2-OFF,hi,oz+D/2],[-1,0,0],fmtDim(p.height));
+    dim([ox+W/2+OFF,lo+20,oz-D/2],[ox+W/2+OFF,lo+20,oz+D/2],[0,1,0],fmtDim(D));
+    leader([ox,hi-20,oz],[ox+100,hi+60,ZF],p.doors+' 门');
+  }else{
+    dim([ox-W/2,hi+OFF,ZF],[ox+W/2,hi+OFF,ZF],[0,1,0],fmtDim(W));
+    dim([ox-W/2-OFF,lo,oz+D/2],[ox-W/2-OFF,hi,oz+D/2],[-1,0,0],fmtDim(p.height));
+    dim([ox+W/2+OFF,lo+20,oz-D/2],[ox+W/2+OFF,lo+20,oz+D/2],[0,1,0],fmtDim(D));
+    if(p.shelves>0)leader([ox,lo+p.height/2,oz],[ox+120,lo+p.height/2+60,ZF],fmtDim(p.height/(p.shelves+1))+' 层距');
+    if(m.type==='lens')leader([ox,hi-20,oz],[ox+100,hi+60,ZF],OPT_ZH[p.shape]||p.shape);
+  }
+  dimGroup=g;g.visible=mode!=='render';scene.add(g);
+}
+
+/* ---------- state helpers ---------- */
+const PROJECTS_KEY='vanitylab-projects';
+let projects=[],currentPid=null,pidSeq=1;
+const newPid=()=>'p'+Date.now().toString(36)+(pidSeq++);
+// ponytail: never let a quota error or corrupt blob take down the whole app
+function safeSet(key,value){try{localStorage.setItem(key,value);}catch(e){console.warn('storage write failed',e);}}
+function normalizeModule(m){
+  if(!m||!DEFAULTS[m.type]||!Array.isArray(m.params?Object.keys(m.params):[]))return null;
+  const out={id:Number.isFinite(m.id)?m.id:uid++,type:m.type,params:{...clone(DEFAULTS[m.type]),...m.params},pos:{x:Number(m.pos?.x)||0,z:Number(m.pos?.z)||0}};
+  // ponytail: imported files get clamped to the published size ranges — no废图 from bad JSON.
+  for(const k in out.params){
+    const f=(SCHEMAS[m.type]||[]).find(x=>x.k===k);
+    if(f&&!f.t&&Number.isFinite(out.params[k]))out.params[k]=Math.max(f.min,Math.min(f.max,out.params[k]));
+  }
+  out.pos.z=clampZ(out,out.pos.z);
+  return out;
+}
+function sanitizeModules(arr){return (Array.isArray(arr)?arr:[]).map(normalizeModule).filter(Boolean);}
+function saveProjects(){safeSet(PROJECTS_KEY,JSON.stringify(projects));}
+function loadProjects(){
+  try{const raw=JSON.parse(localStorage.getItem(PROJECTS_KEY));projects=Array.isArray(raw)?raw:[];}catch(e){projects=[];}
+  // 全中文界面：迁移旧版英文项目名 + 结构校验，丢掉损坏方案
+  const before=projects.length;
+  projects=projects.filter(p=>p&&typeof p==='object'&&Array.isArray(p.data?.modules)).map(p=>({...p,data:{...p.data,modules:sanitizeModules(p.data.modules)}}));
+  let renamed=projects.length!==before;
+  projects.forEach(p=>{
+    if(p.name==='My Design'){p.name='我的设计';renamed=true;}
+    else if(typeof p.name==='string'&&p.name.startsWith('Untitled ')){p.name=p.name.replace('Untitled ','未命名方案 ');renamed=true;}
+  });
+  if(renamed)saveProjects();
+  if(!projects.length){
+    const raw=localStorage.getItem('vanitylab');let d={modules:[],selectedId:null,dims:true};
+    if(raw){try{const s=JSON.parse(raw);d={modules:s.modules||[],selectedId:s.selectedId||null,dims:s.dims!==false};}catch(e){}}
+    projects=[{id:newPid(),name:lang==='zh'?'我的设计':'My Design',data:d}];saveProjects();
+  }
+}
+function save(){
+  const p=projects.find(x=>x.id===currentPid);if(p)p.data=clone(state);
+  saveProjects();safeSet('vanitylab',JSON.stringify(state));
+}
+function renderProjectUI(){
+  const sel=$('#projectSel');if(!sel)return;
+  sel.innerHTML=projects.map(p=>`<option value="${p.id}" ${p.id===currentPid?'selected':''}>${p.name.replace(/</g,'&lt;')}</option>`).join('');
+}
+function activateProject(id){
+  save();const p=projects.find(x=>x.id===id);if(!p)return;
+  currentPid=id;state.modules=clone(p.data.modules||[]);state.selectedId=p.data.selectedId||null;state.dims=p.data.dims!==false;
+  uid=Math.max(1,...state.modules.map(m=>m.id+1));
+  history=[clone(state)];hi=0;
+  rebuildAll();setView(currentView);renderProjectUI();renderProps();renderBOM();updateBadge();updateHistoryBtns();
+}
+function pushHistory(){history=history.slice(0,hi+1);history.push(clone(state));hi=history.length-1;save();updateHistoryBtns();}
+function commit(){pushHistory();rebuildAll();renderBOM();renderProps();updateBadge();}
+function restore(){rebuildAll();renderProps();renderBOM();updateBadge();}
+function undo(){if(hi>0){hi--;Object.assign(state,clone(history[hi]));restore();updateHistoryBtns();}}
+function redo(){if(hi<history.length-1){hi++;Object.assign(state,clone(history[hi]));restore();updateHistoryBtns();}}
+function updateHistoryBtns(){$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=history.length-1;}
+function addModule(type,preset={},x=null,z=0){
+  const m={id:uid++,type,params:{...clone(DEFAULTS[type]),...preset},pos:{x:x===null?autoX():x,z:0}};
+  m.pos.z=clampZ(m,z);
+  if(x!==null){m.pos.x=Math.round(x/50)*50;m.pos.z=clampZ(m,Math.round(z/50)*50);}
+  state.modules.push(m);state.selectedId=m.id;commit();if(x===null)setView(currentView);return m;
+}
+function autoX(){
+  if(!state.modules.length)return 0;
+  const last=state.modules[state.modules.length-1];
+  return last.pos.x+Math.round((footprint(last).w||400)/50)*50+100;
+}
+// Live update: no DOM rebuild, no history entry. Cheap enough to run on every input event.
+// ponytail: catalog shows mirror width ≈ carcass width (median 0.96) and sits ~230 mm above the top.
+const mirrorWidthFor=w=>Math.max(250,Math.min(1800,Math.round(w/10)*10));
+const mirrorBottomFor=t=>Math.max(800,Math.min(1800,Math.round((t+230)/10)*10));
+function followMirror(k,v){
+  for(const mm of state.modules){
+    if(mm.type!=='mirror'&&mm.type!=='lens')continue;
+    let n=null;
+    if(k==='width'&&!mm.params.wLock)n=mm.type==='lens'?Math.max(300,Math.min(1200,mirrorWidthFor(v))):mirrorWidthFor(v);
+    if(k==='topHeight'&&!mm.params.bLock)n=mirrorBottomFor(v);
+    if(n!==null&&mm.params[k==='width'?'width':'bottomHeight']!==n){
+      mm.params[k==='width'?'width':'bottomHeight']=n;rebuildModule(mm);
+    }
+  }
+  renderBOM();updateBadge();save();
+}
+function setParam(k,v){
+  const m=state.modules.find(x=>x.id===state.selectedId);if(!m)return;
+  const sf=(SCHEMAS[m.type]||[]).find(x=>x.k===k);
+  if(sf&&!sf.t&&Number.isFinite(v))v=Math.max(sf.min,Math.min(sf.max,v));
+  if(k.startsWith('tune.')){
+    m.params.tune=m.params.tune||{};m.params.tune[k.slice(5)]=v;
+    rebuildModule(m);save();return;
+  }
+  m.params[k]=v;
+  // 盆型切换时把形状收敛到该盆型允许的选项，并立刻重绘属性面板
+  if(m.type==='vanity'&&k==='basin'){
+    const sh=m.params.basinShape;
+    if(v==='vessel'&&!['square','round'].includes(sh))m.params.basinShape='round';
+    if(v==='integrated'&&!['roundRect','square','round','oval'].includes(sh))m.params.basinShape='roundRect';
+    renderProps();
+  }
+  if((m.type==='mirror'||m.type==='lens')&&k==='width')m.params.wLock=true;
+  if((m.type==='mirror'||m.type==='lens')&&k==='bottomHeight')m.params.bLock=true;
+  if(k==='material'||k==='countertop'){
+    const d=MATERIALS[v]||MATERIALS.white;
+    m.params.tune={r:d.r,m:d.m||0,cc:d.cc||0};
+  }
+  if(k==='drawerCount'&&v>0)m.params.doorCount=0;
+  if(k==='doorCount'&&v>0)m.params.drawerCount=0;
+  if(m.type==='vanity'&&(k==='width'||k==='topHeight'))followMirror(k,v);
+  m.pos.z=clampZ(m,m.pos.z);
+  rebuildModule(m);renderBOM();updateBadge();save();
+}
+function setPos(axis,v){
+  const m=state.modules.find(x=>x.id===state.selectedId);if(!m)return;
+  m.pos[axis]=axis==='x'?Math.round(v/10)*10:clampZ(m,Math.round(v/10)*10);
+  rebuildModule(m);renderBOM();updateBadge();save();
+}
+function setRot(v){
+  const m=state.modules.find(x=>x.id===state.selectedId);if(!m)return;
+  m.params.rot=(+v+360)%360;
+  rebuildModule(m);renderBOM();updateBadge();save();
+}
+
+/* ---------- UI: library ---------- */
+const svgIcon=body=>'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>';
+const ICONS={
+ cabinet:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M2 7h12M8 7v7"/>'),
+ front:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M2 6h12M2 10h12"/>'),
+ mirror:svgIcon('<rect x="3" y="2" width="10" height="12" rx="4"/><path d="M8 2v12"/>'),
+ handle:svgIcon('<rect x="2" y="5" width="12" height="6" rx="3"/><path d="M5 8h6"/>'),
+ cab1:svgIcon('<rect x="2" y="6" width="12" height="8" rx="1"/><ellipse cx="8" cy="4.6" rx="4.4" ry="1.7"/><path d="M2 9.5h12"/>'),
+ cab2:svgIcon('<rect x="1.5" y="6" width="13" height="8" rx="1"/><ellipse cx="5" cy="4.6" rx="2.7" ry="1.5"/><ellipse cx="11" cy="4.6" rx="2.7" ry="1.5"/><path d="M1.5 9.5h13"/>'),
+ floor:svgIcon('<rect x="2" y="3" width="12" height="9" rx="1"/><path d="M4.5 12v2.5M11.5 12v2.5"/>'),
+ narrow:svgIcon('<rect x="5" y="4" width="6" height="10" rx="1"/><path d="M5 8h6"/>'),
+ alloy:svgIcon('<rect x="2" y="4" width="12" height="10" rx="1"/><path d="M2 8h12M5 4v10M11 4v10"/>'),
+ oneTwo:svgIcon('<rect x="2" y="3" width="12" height="11" rx="1"/><path d="M6.5 3v11M2 9h4.5"/>'),
+ drawers:svgIcon('<rect x="2" y="2.5" width="12" height="11" rx="1"/><path d="M2 6h12M2 9.5h12"/>'),
+ doors:svgIcon('<rect x="2" y="2.5" width="12" height="11" rx="1"/><path d="M8 2.5v11"/>'),
+ open:svgIcon('<path d="M2.5 2.5h11v11h-11z"/><path d="M2.5 6.2h11M2.5 9.8h11"/>'),
+ tall:svgIcon('<rect x="4" y="1.5" width="8" height="13" rx="1"/><path d="M4 5h8M4 8.5h8M4 12h8"/>'),
+ leftSide:svgIcon('<rect x="1.5" y="2" width="6" height="12" rx="1"/><path d="M1.5 6h6M1.5 10h6"/><path d="M9.5 8h4M11.5 6l2 2-2 2"/>'),
+ rightSide:svgIcon('<rect x="8.5" y="2" width="6" height="12" rx="1"/><path d="M8.5 6h6M8.5 10h6"/><path d="M2.5 8h4M4.5 6l-2 2 2 2"/>'),
+ mir2eq:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M8 2v12"/>'),
+ mir2uneq:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M10.4 2v12"/>'),
+ mir1:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/>'),
+ mir3:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6.7 2v12M10.3 2v12"/>'),
+ mirOpen:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M2 6h12M2 10h12"/>'),
+ mirOpenL:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 2v12M6 6h8M6 10h8"/>'),
+ mirOpenR:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M10 2v12M2 6h8M2 10h8"/>'),
+ mirOpenB:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M5 2v12M11 2v12M5 6h6M5 10h6"/>'),
+ mirCenter:svgIcon('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 2v12M10 2v12M6 6h4M6 10h4"/>'),
+ mirBottom:svgIcon('<rect x="2" y="1" width="12" height="10" rx="1"/><path d="M1 12h14v3H1z"/>'),
+ mirSmart:svgIcon('<rect x="2" y="2" width="12" height="11" rx="1"/><rect x="4" y="9" width="5" height="2"/><circle cx="11" cy="10" r="1"/>'),
+ mirLed:svgIcon('<rect x="3" y="2.5" width="10" height="9.5" rx="1"/><path d="M3 13.5h10"/>'),
+ lensRect:svgIcon('<rect x="2" y="3" width="12" height="10" rx="2"/>'),
+ lensCircle:svgIcon('<circle cx="8" cy="8" r="6"/>'),
+ lensOval:svgIcon('<ellipse cx="8" cy="8" rx="4.6" ry="6.4"/>'),
+ lensCapsule:svgIcon('<rect x="4.5" y="1.5" width="7" height="13" rx="3.5"/>'),
+ lensArch:svgIcon('<path d="M3 14V7.5a5 5 0 0 1 10 0V14z"/>'),
+ bar:svgIcon('<path d="M4 5.5v5M12 5.5v5M4 8h8"/>'),
+ recessed:svgIcon('<rect x="2" y="4" width="12" height="8" rx="1"/><path d="M6 6.5h4M6 9.5h4"/>'),
+ knob:svgIcon('<circle cx="8" cy="8" r="3.2"/>'),
+ none:svgIcon('<rect x="2" y="4" width="12" height="8" rx="1"/><path d="M4.5 4.5l7 7"/>'),
+ lightNone:svgIcon('<circle cx="8" cy="8" r="6"/><path d="M5 11L11 5"/>'),
+ lightTop:svgIcon('<rect x="3" y="4" width="10" height="8" rx="1"/><path d="M5 2.5h6"/>'),
+ lightBack:svgIcon('<rect x="3" y="3" width="10" height="10" rx="1"/><path d="M1.5 5v6M14.5 5v6"/>'),
+ lightRing:svgIcon('<circle cx="8" cy="8" r="5.2"/><circle cx="8" cy="8" r="3.4"/>'),
+ lightSides:svgIcon('<rect x="5" y="3" width="6" height="10" rx="1"/><path d="M3 5v6M13 5v6"/>'),
+ lightFront:svgIcon('<rect x="3" y="3" width="10" height="8" rx="1"/><path d="M5 13h6"/>')
+};
+const iconFor=g=>g.startsWith('Lighting')?ICONS.lightTop:g.startsWith('Cabinets')?ICONS.cabinet:g.startsWith('Fronts')?ICONS.front:g.startsWith('Mirror')?ICONS.mirror:g.startsWith('Lens')?ICONS.mirror:ICONS.handle;
+const it_g=g=>lang==='zh'?(GROUP_ZH[g.g]||g.g):g.g;
+function renderLibrary(){
+  const q=($('#search').value||'').toLowerCase();let html='';
+  const nameOf=it=>lang==='zh'?(TILE_ZH[it.l]||it.l):it.l;
+  const descOf=it=>lang==='zh'?(TILE_DESC_ZH[it.s]||it.s):it.s;
+  for(const grp of TILES){
+    const items=grp.items.filter(i=>nameOf(i).toLowerCase().includes(q)||it_g(grp).toLowerCase().includes(q));
+    if(!items.length)continue;
+    html+=`<details class="grp"${q?' open':''}><summary>${it_g(grp)}</summary>`;
+    for(const it of items){
+      html+=`<div class="tile" draggable="true" data-g="${grp.g}" data-i="${grp.items.indexOf(it)}"><i>${ICONS[it.ic]||iconFor(grp.g)}</i><div><b>${nameOf(it)}</b><small>${descOf(it)}</small></div></div>`;
+    }
+    html+='</details>';
+  }
+  $('#library').innerHTML=html;
+  document.querySelectorAll('.tile').forEach(t=>{
+    t.addEventListener('click',()=>applyTile(JSON.parse(JSON.stringify(TILES.find(g=>g.g===t.dataset.g).items[+t.dataset.i]))));
+    t.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',JSON.stringify({g:t.dataset.g,i:+t.dataset.i}));});
+  });
+}
+function loadTemplates(){try{const a=JSON.parse(localStorage.getItem('vanitylab-templates'));return Array.isArray(a)?a:[];}catch(e){return [];}}
+function renderBrandTabs(){
+  const tabs=[...BRANDS.map(b=>({id:b.id,n:BRAND_ZH[b.id]||b.n})),{id:'mine',n:T('mine')}];
+  const box=$('#brandTabs');
+  box.innerHTML=tabs.map(t=>`<button data-b="${t.id}" class="${activeBrand===t.id?'on':''}">${t.n}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{activeBrand=b.dataset.b;renderBrandTabs();renderBrandPresets();});
+}
+function renderBrandPresets(){
+  const list=activeBrand==='mine'?loadTemplates():BRANDS.find(b=>b.id===activeBrand).presets;
+  const box=$('#brandPresets');
+  box.innerHTML=list.map((p,i)=>`<div class="bcard" data-p="${i}"><b>${(PRESET_NAME_ZH[p.n]||PRESET_ZH(p.n)).replace(/</g,'&lt;')}</b><small>${PRESET_ZH(p.d||p.items.map(x=>x.t).join(' + ')).replace(/</g,'&lt;')}</small></div>`).join('')||`<div class="empty">${T('noTpl')}</div>`;
+  box.querySelectorAll('.bcard').forEach(c=>c.onclick=()=>applyPreset(list[+c.dataset.p]));
+  if(activeBrand==='mine'){
+    const b=document.createElement('button');b.className='btn';b.id='saveTpl';b.style.width='100%';b.style.marginTop='4px';b.textContent=T('saveTpl');
+    b.onclick=()=>{
+      const n=prompt(lang==='zh'?'模板名称：':'Template name:',lang==='zh'?'我的模板':'My Template');if(!n)return;
+      const arr=loadTemplates();arr.push({n,d:state.modules.length+' 个组件',items:state.modules.map(m=>({t:m.type,x:m.pos.x,z:m.pos.z,p:clone(m.params)}))});
+      localStorage.setItem('vanitylab-templates',JSON.stringify(arr));renderBrandPresets();toast('Template saved');
+    };
+    box.appendChild(b);
+  }
+}
+function modulesFromPreset(p){
+  return p.items.map(it=>{
+    const mm={id:uid++,type:it.t,params:{...clone(DEFAULTS[it.t]),...it.p},pos:{x:it.x||0,z:0}};
+    mm.pos.z=clampZ(mm,it.z||0);
+    return mm;
+  });
+}
+function applyPreset(p){
+  state.modules=modulesFromPreset(p);
+  state.selectedId=state.modules[0]?.id||null;
+  commit();setView(currentView);toast((PRESET_NAME_ZH[p.n]||p.n)+' loaded');
+}
+function wizardModules(){
+  const width=Math.max(450,Math.min(1800,Math.round((+$('#qWidth').value||900)/10)*10));
+  const floor=WIZ.mount==='floor';
+  const two=WIZ.basin==='双盆'&&width>=1000;
+  const basin=WIZ.basin==='岩板台上盆'?'vessel':'integrated';
+  const countertop=WIZ.basin==='陶瓷台下盆'?'white':'stone';
+  let drawerCount=0,doorCount=0,frontLayout='stack';
+  if(WIZ.front==='双抽')drawerCount=2;
+  else if(WIZ.front==='双门')doorCount=2;
+  else if(WIZ.front==='一门双抽'){drawerCount=2;doorCount=1;frontLayout='split';}
+  else drawerCount=3;
+  const v={id:uid++,type:'vanity',params:{...clone(DEFAULTS.vanity),width,depth:520,height:floor?620:600,mount:floor?'floor':'wall',topHeight:850,basin,basinCount:two?2:1,drawerCount,doorCount,frontLayout,handle:WIZ.front==='双门'?'bar':'recessed',material:'white',countertop},pos:{x:0,z:0}};
+  v.pos.z=clampZ(v,0);
+  const out=[v];
+  if(WIZ.mirror==='双门镜柜'||WIZ.mirror==='单门镜柜'){
+    const m={id:uid++,type:'mirror',params:{...clone(DEFAULTS.mirror),width:mirrorWidthFor(width),doors:WIZ.mirror==='双门镜柜'?2:1,led:true,lightStyle:'top',bottomHeight:mirrorBottomFor(850),material:'white'},pos:{x:0,z:0}};
+    m.pos.z=clampZ(m,0);out.push(m);
+  }else if(WIZ.mirror==='圆镜'){
+    const lw=Math.max(300,Math.min(1200,Math.round(width*.7/10)*10));
+    const l={id:uid++,type:'lens',params:{...clone(DEFAULTS.lens),shape:'circle',width:lw,height:lw,frame:'graphite',led:true,lightStyle:'ring',defog:true,bottomHeight:mirrorBottomFor(850)},pos:{x:0,z:0}};
+    l.pos.z=clampZ(l,0);out.push(l);
+  }
+  if(WIZ.mount==='shelf'){
+    const s={id:uid++,type:'shelf',params:{...clone(DEFAULTS.shelf),width:350,height:1600,depth:350,shelves:4,open:true,material:'oak'},pos:{x:Math.round((width/2+200)/50)*50,z:0}};
+    s.pos.z=clampZ(s,0);out.push(s);
+  }
+  return out;
+}
+function applyWizard(){
+  state.modules=wizardModules();state.selectedId=state.modules[0]?.id||null;
+  commit();setView(currentView);hideStart();toast('方案已生成');
+}
+function wireWizard(){
+  document.querySelectorAll('.opts').forEach(box=>box.addEventListener('click',e=>{
+    const b=e.target.closest('.opt');if(!b)return;
+    WIZ[box.dataset.q]=b.dataset.v;
+    box.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
+  }));
+  $('#widthChips').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    $('#qWidth').value=b.dataset.w;
+    $('#widthChips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  $('#qWidth').addEventListener('input',()=>{
+    const v=+$('#qWidth').value;
+    $('#widthChips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.w===v));
+  });
+  $('#wizGen').onclick=applyWizard;
+}
+const GUIDE=[
+  {t:'1/3 · 改尺寸',d:'右侧属性面板改宽度、高度，或直接在 3D 里拖动组件。'},
+  {t:'2/3 · 换样式',d:'选中部件后，画布下方快捷条可换门抽、灯光、拉手。'},
+  {t:'3/3 · 出图',d:'点右上角「导出 → 客户确认单」，一页 A4 直接发客户。'}
+];
+let guideStep=0;
+function renderGuide(){
+  const g=GUIDE[guideStep];$('#guideTitle').textContent=g.t;$('#guideText').textContent=g.d;
+  $('#guideNext').textContent=guideStep===GUIDE.length-1?'完成':'下一步';
+}
+function showGuide(){if(localStorage.getItem('vanitylab-guided'))return;$('#guide').hidden=false;guideStep=0;renderGuide();}
+function closeGuide(){$('#guide').hidden=true;safeSet('vanitylab-guided','1');}
+function wireGuide(){
+  $('#guideNext').onclick=()=>{if(guideStep===GUIDE.length-1)closeGuide();else{guideStep++;renderGuide();}};
+  $('#guideSkip').onclick=closeGuide;
+}
+function showStart(){$('#start').hidden=false;}
+function hideStart(){$('#start').hidden=true;showGuide();}
+// ponytail: one component per slot — picking another tile of the same type replaces
+// the current selection (keeping its position) instead of stacking a second copy.
+function placeTileComponent(it,x,z){
+  const cur=state.modules.find(m=>m.id===state.selectedId);
+  if(cur&&cur.type===it.t){
+    cur.params={...clone(DEFAULTS[it.t]),...it.p};
+    if(x!==undefined){cur.pos.x=Math.round(x/50)*50;cur.pos.z=clampZ(cur,Math.round(z/50)*50);}
+    else cur.pos.z=clampZ(cur,cur.pos.z);
+    commit();setView(currentView);toast((TILE_ZH[it.l]||it.l)+' 已替换');return;
+  }
+  if(x!==undefined){addModule(it.t,it.p,x,z);toast((TILE_ZH[it.l]||it.l)+' placed · snapped to grid');}
+  else{addModule(it.t,it.p);toast((TILE_ZH[it.l]||it.l)+' added');}
+}
+function applyTile(it){
+  if(it.a==='light'){
+    const m=state.modules.find(x=>x.id===state.selectedId);
+    if(!m||(m.type!=='lens'&&m.type!=='mirror')){toast('请先选择镜片或镜柜');return;}
+    m.params.lightStyle=it.v;
+    m.params.led=(it.v!=='none');
+    commit();toast((TILE_ZH[it.l]||it.l)+' 已应用');return;
+  }
+  if(it.a==='handle'){
+    const m=state.modules.find(x=>x.id===state.selectedId);
+    if(m&&m.params.handle!==undefined){setParam('handle',it.v);toast('Handle updated');}
+    else toast('Select a vanity first');return;
+  }
+  placeTileComponent(it);
+}
+let toastT;
+function toast(msg){const b=$('#badge');b.textContent=trMsg(msg);clearTimeout(toastT);toastT=setTimeout(updateBadge,1400);}
+function updateBadge(){const m=state.modules.find(x=>x.id===state.selectedId);const u=unit==='in'?' in':' mm',f=v=>unit==='in'?(v/25.4).toFixed(1):Math.round(v);$('#badge').textContent=m?`${T(m.type)} · ${f(m.params.width)}×${f(m.params.depth)}×${f(m.params.height)}${u}`:T('noSel');updateIssues();renderCtxBar();}
+function validate(m){
+  const p=m.params,out=[];
+  if(m.type==='vanity'){
+    const M=cabinetMetrics(p),T=M.T,gD=M.gD;
+    if(p.drawerCount>0){const w=M.drawerW;if(w<120)out.push({msg:`Drawer face ${Math.round(w)} mm < 120 mm minimum`,z:`抽屉面板 ${Math.round(w)} mm 小于最小 120 mm`,fix:{frontLayout:'stack',drawerCount:Math.max(0,Math.floor((p.width-2*T)/(120+gD))-1)}});}
+    if(p.doorCount>0){const w=M.doorW;if(w<180)out.push({msg:`Door leaf ${Math.round(w)} mm < 180 mm minimum`,z:`门板宽 ${Math.round(w)} mm 小于最小 180 mm`,fix:{frontLayout:'stack',doorCount:Math.max(0,Math.floor((p.width-2*T)/(180+M.gDoor))-1)}});}
+    if(p.drawerCount===2&&p.drawerSplit&&Math.abs(p.drawerSplit-.5)>.01&&Math.min(...M.drawerHs)<80)out.push({msg:'Sub-mother drawer too short',z:'子母抽有一格高度不足 80 mm',fix:{drawerSplit:0.5}});
+    if(p.basin!=='none'){
+      const r=M.basinR,n=p.basinCount||1;
+      if(2*r>p.width-40)out.push({msg:'Basin exceeds countertop width',z:'盆体超出台面宽度',fix:{basin:'none'}});
+      if(n===2&&p.width*.48<2*r+40)out.push({msg:'Two basins overlap',z:'双盆相互重叠',fix:{basinCount:1}});
+      const fz=-(p.depth*.31+60);
+      if(Math.abs(fz)+14>p.depth/2+10)out.push({msg:'Faucet hole outside countertop',z:'龙头孔超出台面范围',fix:{depth:Math.ceil((Math.abs(fz)+24)*2/10)*10}});
+    }
+    if(p.mount==='wall'&&p.topHeight-p.height<100)out.push({msg:'Carcass bottom below 100 mm',z:'柜体底部离地不足 100 mm',fix:{topHeight:p.height+100}});
+    if((p.basinCount||1)===2&&p.width<1000)out.push({msg:'Double basin needs 1000 mm minimum',z:'双盆柜体宽度需 ≥ 1000 mm，否则两个盆会重叠',fix:{basinCount:1}});
+    if(p.width<=350&&p.height>1500)out.push({msg:'Narrow carcass height max 1500 mm',z:'窄柜（长 ≤ 350 mm）高度上限 1500 mm',fix:{height:1500}});
+    if(p.height<=350&&p.width>1500)out.push({msg:'Low carcass width max 1500 mm',z:'矮柜（高 ≤ 350 mm）宽度上限 1500 mm',fix:{width:1500}});
+    if(p.depth<400)out.push({msg:'Depth below 400 mm',z:'柜体深度建议 ≥ 400 mm，太浅放不下标准盆',fix:{depth:400}});
+  }
+  if(m.type==='mirror'&&p.bottomHeight<800)out.push({msg:'Mirror cabinet mounted too low',z:'镜柜安装高度过低',fix:{bottomHeight:820}});
+  if((m.type==='mirror'||m.type==='lens')&&p.doors>0&&p.width/p.doors<180)out.push({msg:'Mirror door too narrow',z:'镜门过窄，单扇门建议 ≥ 180 mm',fix:{doors:Math.max(1,Math.floor(p.width/180))}});
+  if((m.type==='mirror'||m.type==='lens'||m.type==='shelf')&&p.width<=350&&p.height>1500)out.push({msg:'Narrow unit height max 1500 mm',z:'窄柜（长 ≤ 350 mm）高度上限 1500 mm',fix:{height:1500}});
+  if((m.type==='mirror'||m.type==='lens')&&p.height<=350&&p.width>1500)out.push({msg:'Low unit width max 1500 mm',z:'矮柜（高 ≤ 350 mm）宽度上限 1500 mm',fix:{width:1500}});
+  if(m.type==='mirror'&&p.depth<100)out.push({msg:'Mirror depth below 100 mm',z:'镜柜深度建议 ≥ 100 mm，放不下收纳',fix:{depth:100}});
+  if(m.type==='lens'&&p.height<p.width*.5)out.push({msg:'Lens too flat',z:'镜片高度过矮，建议不低于宽度的一半',fix:{height:Math.round(p.width*.6)}});
+  if(m.type==='shelf'&&p.height/(p.shelves+1)<150)out.push({msg:'Shelf spacing < 150 mm',z:'层板间距小于 150 mm，拿取不便',fix:{shelves:Math.max(0,Math.floor(p.height/150)-1)}});
+  return out;
+}
+function updateIssues(){
+  const box=$('#issues');if(!box)return;
+  const m=state.modules.find(x=>x.id===state.selectedId),list=m?validate(m):[];
+  if(!list.length){box.style.display='none';box.innerHTML='';return;}
+  box.style.display='block';
+  box.innerHTML=`<b>⚠ ${list.length} ${T(list.length>1?'constraints':'constraint')}</b>`+list.map((v,i)=>`<div class="issue">${lang==='zh'?(v.z||v.msg):v.msg} <button data-fix="${i}">${T('fix')}</button></div>`).join('');
+  box.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{
+    const v=list[+b.dataset.fix];for(const k in v.fix)m.params[k]=v.fix[k];commit();toast('Auto-fixed');
+  });
+}
+
+/* ---------- UI: properties ---------- */
+const disp=v=>unit==='in'?+(v/25.4).toFixed(2):Math.round(v);
+const inp=v=>unit==='in'?Math.round(v*25.4):Math.round(v);
+const STYLE_PACKS=[
+  {n:'奶油白 + 原木',d:'哑光白柜体 · 原木台面 · 隐形拉手',v:{material:'white',countertop:'oak',handle:'recessed'}},
+  {n:'高级灰 + 大理石',d:'石墨灰柜体 · 大理石台面 · 长拉手',v:{material:'graphite',countertop:'marble',handle:'bar'}},
+  {n:'极简岩板黑',d:'黑柜体 · 岩板台面 · 无拉手',v:{material:'black',countertop:'stone',handle:'none'}},
+  {n:'鼠尾草绿',d:'鼠尾草绿柜体 · 纯白台面 · 圆拉手',v:{material:'sage',countertop:'white',handle:'knob'}}
+];
+const COMMON_KEYS={
+  vanity:['width','depth','height','basin','basinShape','basinW','basinD','basinCount','faucetCount','drawerCount','doorCount','mount','material'],
+  mirror:['width','height','doors','doorSplit','openSide','openShare','bottomShelf','smartMirror','led','lightStyle','material'],
+  shelf:['width','height','shelves','open'],
+  lens:['shape','width','height','led','lightStyle']
+};
+function renderProps(){
+  const m=state.modules.find(x=>x.id===state.selectedId),box=$('#props');
+  if(!m){
+    $('#propsHint').style.display='none';
+    box.innerHTML=`<div class="sect" style="margin-top:0">整套风格搭配</div><div id="stylePacks">${STYLE_PACKS.map((s,i)=>`<div class="bcard" data-style="${i}"><b>${s.n}</b><small>${s.d}</small></div>`).join('')}</div>`;
+    box.querySelectorAll('[data-style]').forEach(el=>el.onclick=()=>{
+      const v=STYLE_PACKS[+el.dataset.style].v;
+      for(const mm of state.modules){
+        if(mm.params.material!==undefined){mm.params.material=v.material;const d=MATERIALS[v.material]||MATERIALS.white;mm.params.tune={r:d.r,m:d.m||0,cc:d.cc||0};}
+        if(mm.params.countertop!==undefined)mm.params.countertop=v.countertop;
+        if(mm.params.handle!==undefined)mm.params.handle=v.handle;
+      }
+      commit();toast('风格已应用');
+    });
+    return;
+  }
+  $('#propsHint').style.display='none';
+  const advOpen=!!box.querySelector('#advProps')?.open;
+  let h=`<div class="sect" style="margin-top:0">${T(m.type)} · #${m.id}</div>`;
+  const fieldHtml=f=>{
+    const v=m.params[f.k],lab=L(f.k,f.l);
+    if(f.t==='select'&&(f.k==='material'||f.k==='countertop')){
+      const tintKey=f.k==='material'?'tint':'counterTint';
+      return `<div class="field"><label>${lab}</label><div class="swatches">${f.o.map(o=>`<button class="sw ${o===v?'on':''}" data-sw="${f.k}" data-v="${o}" title="${lang==='zh'?(MAT_ZH[o]||o):(MATERIALS[o]?.n||o)}" style="background-image:url(${texFor(o).image.toDataURL()})"></button>`).join('')}</div>
+      <div class="row" style="margin-top:7px;align-items:center"><input type="color" data-tint="${tintKey}" value="${m.params[tintKey]||'#ffffff'}" title="${T('customColor')}" style="width:38px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:none"><span style="font-size:11px;color:var(--muted)">${T('customColor')}</span>${m.params[tintKey]?`<button class="btn" data-cleartint="${tintKey}" style="margin-left:auto;padding:3px 7px">${T('reset')}</button>`:''}</div></div>`;
+    }
+    if(f.t==='select'){
+      const os=typeof f.o==='function'?f.o(m.params):f.o;
+      return `<div class="field"><label>${lab}</label><select data-k="${f.k}">${os.map(o=>`<option value="${o}" ${o===v?'selected':''}>${O(o)}</option>`).join('')}</select></div>`;
+    }
+    if(f.t==='bool')return `<div class="field"><label class="chk"><input type="checkbox" data-k="${f.k}" ${v?'checked':''}> ${lab}</label></div>`;
+    const dv=f.raw?v:disp(v),suf=f.raw?'':unit;
+    const nStep=f.raw?f.step:(unit==='in'?+(f.step/25.4).toFixed(3):f.step);
+    return `<div class="field"><label>${lab}<b>${dv} ${suf}</b></label><div class="row"><input type="range" data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"><input type="number" data-num="${f.k}" value="${dv}" step="${nStep}"></div></div>`;
+  };
+  const common=COMMON_KEYS[m.type]||[];
+  // f.show 用来按当前参数显隐字段：例如台下盆形状/尺寸只在盆型=台下盆时出现
+  const visible=f=>!f.show||f.show(m.params);
+  for(const f of SCHEMAS[m.type])if(common.includes(f.k)&&visible(f))h+=fieldHtml(f);
+  h+=`<details class="grp" id="advProps"${advOpen?' open':''}><summary>${T('advanced')}</summary>`;
+  for(const f of SCHEMAS[m.type])if(!common.includes(f.k)&&visible(f))h+=fieldHtml(f);
+  if(m.type==='mirror'||m.type==='lens')h+=`<button class="btn" id="relink" style="width:100%;margin:6px 0">恢复跟随主柜</button>`;
+  const tune=m.params.tune||{},def=MATERIALS[m.params.material]||MATERIALS.white;
+  const tuneSlider=(k,l,v)=>`<div class="field"><label>${l}<b>${(+v).toFixed(2)}</b></label><div class="row"><input type="range" data-k="${k}" min="0" max="1" step="0.05" value="${v}"><input type="number" data-num="${k}" value="${(+v).toFixed(2)}" step="0.05"></div></div>`;
+  h+=`<details class="grp"><summary>${T('pbr')}</summary>${tuneSlider('tune.r',T('roughness'),tune.r??def.r)}${tuneSlider('tune.m',T('metalness'),tune.m??(def.m||0))}${tuneSlider('tune.cc',T('clearcoat'),tune.cc??(def.cc||0))}</details>`;
+  h+=`<details class="grp"><summary>${T('placement')}</summary>
+  <div class="row">
+    <div class="field" style="flex:1"><label>X<b>${m.pos.x}</b></label><input type="number" data-pos="x" value="${m.pos.x}" step="10"></div>
+    <div class="field" style="flex:1"><label>Z<b>${m.pos.z}</b></label><input type="number" data-pos="z" value="${m.pos.z}" step="10"></div>
+  </div>
+  <div class="field"><label>${T('rotation')}</label><div class="seg" id="rotSeg">${[0,90,180,270].map(r=>`<button data-r="${r}" ${r===(m.params.rot||0)?'class="on"':''}>${r}°</button>`).join('')}</div></div>
+  ${m.params.open!==undefined?`<button class="btn" id="openFronts" style="width:100%;margin-bottom:6px">${m.params.open?T('closeFronts'):T('openFronts')}</button>`:''}
+  </details></details>
+  <button class="btn btn-del" id="del">${T('delComp')}</button>`;
+  box.innerHTML=h;
+  const sync=(k,v)=>{
+    const s=box.querySelector(`[data-k="${k}"]`),n=box.querySelector(`[data-num="${k}"]`),b=s?.closest('.field')?.querySelector('label b');
+    if(s&&s.type!=='checkbox'&&s.tagName!=='SELECT')s.value=v;
+    if(k.startsWith('tune.')){if(n)n.value=(+v).toFixed(2);if(b)b.textContent=(+v).toFixed(2);return;}
+    if(n)n.value=f_raw(k)?v:disp(v);
+    if(b)b.textContent=(f_raw(k)?v:disp(v))+(f_raw(k)?'':' '+unit);
+  };
+  box.querySelectorAll('[data-sw]').forEach(el=>{el.onclick=()=>{
+    const k=el.dataset.sw;setParam(k,el.dataset.v);
+    const ck=k==='material'?'tint':'counterTint';
+    if(state.modules.find(x=>x.id===state.selectedId)?.params[ck])setParam(ck,null);
+    pushHistory();renderProps();
+  };});
+  box.querySelectorAll('[data-tint]').forEach(el=>{
+    const k=el.dataset.tint;
+    el.oninput=()=>setParam(k,el.value);
+    el.onchange=()=>{pushHistory();renderProps();};
+  });
+  box.querySelectorAll('[data-cleartint]').forEach(el=>el.onclick=()=>{setParam(el.dataset.cleartint,null);pushHistory();renderProps();});
+  box.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    if(el.type==='checkbox')el.onchange=()=>{setParam(k,el.checked);pushHistory();};
+    else if(el.tagName==='SELECT')el.onchange=()=>{setParam(k,el.value);pushHistory();};
+    else{
+      el.oninput=()=>{const v=+el.value;setParam(k,v);sync(k,v);
+        if(k==='drawerCount'&&v>0)sync('doorCount',0);
+        if(k==='doorCount'&&v>0)sync('drawerCount',0);};
+      el.onchange=()=>pushHistory(); // one history entry per gesture, not per pixel
+    }
+  });
+  box.querySelectorAll('[data-num]').forEach(el=>{el.onchange=()=>{
+    const k=el.dataset.num;let v=+el.value;
+    if(k.startsWith('tune.')){v=Math.max(0,Math.min(1,v));setParam(k,v);sync(k,v);pushHistory();return;}
+    if(!f_raw(k))v=Math.max(1,inp(v));
+    setParam(k,v);sync(k,v);pushHistory();
+    if(k==='drawerCount'&&v>0)sync('doorCount',0);
+    if(k==='doorCount'&&v>0)sync('drawerCount',0);
+  };});
+  box.querySelectorAll('[data-pos]').forEach(el=>{el.onchange=()=>{
+    const axis=el.dataset.pos;setPos(axis,+el.value);pushHistory();
+    const cur=state.modules.find(x=>x.id===state.selectedId);
+    el.value=cur?cur.pos[axis]:0;
+    const b=el.closest('.field').querySelector('label b');if(b)b.textContent=el.value;
+  };});
+  box.querySelectorAll('#rotSeg button').forEach(b=>b.onclick=()=>{
+    setRot(b.dataset.r);pushHistory();
+    box.querySelectorAll('#rotSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  if($('#openFronts'))$('#openFronts').onclick=toggleFronts;
+  if($('#relink'))$('#relink').onclick=()=>{
+    const v=state.modules.find(x=>x.type==='vanity');
+    m.params.wLock=false;m.params.bLock=false;
+    if(v){m.params.width=m.type==='lens'?Math.max(300,Math.min(1200,mirrorWidthFor(v.params.width))):mirrorWidthFor(v.params.width);m.params.bottomHeight=mirrorBottomFor(v.params.topHeight);}
+    commit();toast('已恢复跟随主柜');
+  };
+  $('#del').onclick=()=>{state.modules=state.modules.filter(x=>x.id!==state.selectedId);state.selectedId=null;commit();};
+}
+const f_raw=k=>{for(const t in SCHEMAS){const f=SCHEMAS[t].find(f=>f.k===k);if(f)return !!f.raw;}return false;};
+
+// pure compiler: params -> panel list. No Three.js, no DOM. Quote/BOM and geometry share cabinetMetrics().
+function compilePanels(){
+  const rows=[];
+  for(const m of state.modules){
+    const p=m.params,M=cabinetMetrics(p);
+    if(m.type==='vanity'){
+      rows.push({part:'Carcass',size:`${p.width}×${p.height}×${p.depth}`,qty:1});
+      if(p.drawerCount>0){
+        // sub-mother drawers: one row per distinct height so the BOM reflects the model
+        const groups={};
+        for(let i=0;i<p.drawerCount;i++){const h=Math.round(M.drawerHs[i]||M.drawerH);groups[h]=(groups[h]||0)+1;}
+        for(const h in groups)rows.push({part:'Drawer fronts',size:`${Math.round(M.drawerW)}×${h}×18`,qty:groups[h]});
+      }
+      if(p.doorCount>0)rows.push({part:'Door fronts',size:`${Math.round(M.doorW)}×${p.height-2*M.T}×18`,qty:p.doorCount});
+      rows.push({part:'Countertop',size:`${M.counterW}×26×${M.counterD}`,qty:1});
+      const bn=p.basinCount||1,r=Math.round(M.basinR);
+      const bd=Math.round(M.basinD)*2;
+      if(p.basin==='integrated')rows.push({part:'Integrated basin',size:`${O(M.basinShape)} ${r*2}×${bd}`,qty:bn});
+      else if(p.basin==='vessel')rows.push({part:'Vessel basin',size:`${O(M.basinShape)} ${r*2}×${bd}`,qty:bn});
+      if(p.basin!=='none')rows.push({part:'Countertop cut-outs',size:`${O(M.basinShape)} ${r*2}×${bd} × ${bn} + 龙头孔 Ø28`,qty:1});
+      rows.push({part:'Backsplash',size:`${M.counterW}×80×18`,qty:1});
+      if(p.mount==='floor')rows.push({part:'Support feet',size:`24×${M.feetH}×24`,qty:4});
+      if(p.handle&&p.handle!=='none')rows.push({part:'Handles',size:({recessed:'隐形拉手',bar:'明装长拉手',knob:'圆形拉手'})[p.handle]||p.handle,qty:p.drawerCount+p.doorCount});
+    }else if(m.type==='mirror'){
+      rows.push({part:'Mirror cabinet',size:`${p.width}×${p.height}×${p.depth}`,qty:1});
+      // same widths as buildMirror (doorSplit for 2 doors), and never emit a qty=0 / Infinity row
+      const n=p.doors||0,gap=5,inner=p.width-16-gap*(n+1),widths=[];
+      if(n===2){const r=Math.min(.75,Math.max(.25,p.doorSplit||.5));widths.push(inner*r,inner*(1-r));}
+      else for(let i=0;i<n;i++)widths.push(n?inner/n:0);
+      for(const w of widths)if(w>0)rows.push({part:'Mirror doors',size:`${Math.round(w)}×${p.height-16}×6`,qty:1});
+      if(p.led&&p.lightStyle&&p.lightStyle!=='none')rows.push({part:'LED lighting',size:(({top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光'})[p.lightStyle]||p.lightStyle)+` · 宽 ${p.ledWidth||10} mm`,qty:1});
+    }else if(m.type==='lens'){
+      rows.push({part:'Mirror sheet',size:`${p.width}×${p.height}×${p.depth} · ${({rect:'方形',circle:'圆形',ellipse:'椭圆形',capsule:'跑道形',arch:'异形拱门'})[p.shape]||p.shape}`,qty:1});
+      rows.push({part:'Mirror frame',size:`${p.width+18}×${p.height+18}`,qty:1});
+      if(p.led&&p.lightStyle&&p.lightStyle!=='none')rows.push({part:'LED lighting',size:(({top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光'})[p.lightStyle]||p.lightStyle)+` · 宽 ${p.ledWidth||10} mm`,qty:1});
+      if(p.defog)rows.push({part:'Defog film',size:'除雾膜',qty:1});
+    }else{
+      rows.push({part:'Side panels',size:`18×${p.height}×${p.depth}`,qty:2});
+      if(p.shelves>0)rows.push({part:'Shelves',size:`${p.width-36}×14×${p.depth-10}`,qty:p.shelves});
+      rows.push({part:'Top / bottom',size:`${p.width}×18×${p.depth}`,qty:2});
+      if(!p.open)rows.push({part:'Back panel',size:`${p.width-36}×${p.height-36}×10`,qty:1});
+    }
+  }
+  return rows;
+}
+const BOM_ZH={'Carcass':'柜体','Drawer fronts':'抽屉面板','Door fronts':'门板','Countertop':'台面','Backsplash':'挡水条','Integrated basin':'台下盆','Vessel basin':'台上盆','Countertop cut-outs':'台面开孔','Support feet':'支撑脚','Mirror cabinet':'镜柜','Mirror doors':'镜门','Mirror sheet':'镜片','Mirror frame':'镜片边框','LED lighting':'灯光','Defog film':'除雾膜','Handles':'拉手','Back panel':'背板','Side panels':'侧板','Shelves':'层板','Top / bottom':'顶板 / 底板'};
+const bomName=p=>lang==='zh'?(BOM_ZH[p]||p):p;
+function renderBOM(){
+  const rows=compilePanels();
+  $('#bomTable tbody').innerHTML=rows.length?rows.map(r=>`<tr><td>${bomName(r.part)}</td><td>${r.size}</td><td>${r.qty}</td></tr>`).join(''):`<tr><td colspan="3" style="color:var(--muted)">${lang==='zh'?'暂无组件':'No components'}</td></tr>`;
+  return rows.map(r=>[r.part,r.size,r.qty]);
+}
+
+/* ---------- camera / scene ---------- */
+function setView(v){
+  currentView=v;
+  const box=new THREE.Box3().setFromObject(root);
+  if(dimGroup)box.union(new THREE.Box3().setFromObject(dimGroup));
+  const c=box.isEmpty()?new THREE.Vector3(0,700,0):box.getCenter(new THREE.Vector3());
+  const size=box.isEmpty()?new THREE.Vector3(900,800,500):box.getSize(new THREE.Vector3());
+  const max=Math.max(size.x,size.y,size.z,700);
+  const dist=max*1.9;
+  const dir={persp:[0.85,0.62,1.25],front:[0,0.12,1],side:[1,0.12,0],top:[0,1,0.001]}[v];
+  camera.position.copy(c).addScaledVector(new THREE.Vector3(...dir).normalize(),dist);
+  controls.target.copy(c);controls.update();
+  document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+}
+function init(){
+  const W=viewport.clientWidth,H=viewport.clientHeight;
+  scene=new THREE.Scene();
+  // 侧视时墙板是侧向的，那一大片没有几何体；不设背景色就会露出 WebGL
+  // 默认的黑色清屏，导购切视角会看到半屏黑。给一个和墙/地面同调的浅灰。
+  scene.background=new THREE.Color(0xe9eef0);
+  camera=new THREE.PerspectiveCamera(45,W/H,1,12000);
+  renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  viewport.insertBefore(renderer.domElement,loading);
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,720,0);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xc8ced4,1.5));
+  const dl=new THREE.DirectionalLight(0xffffff,2.1);dl.position.set(900,1800,1200);dl.castShadow=true;
+  dl.shadow.mapSize.set(2048,2048);dl.shadow.camera.left=-2500;dl.shadow.camera.right=2500;dl.shadow.camera.top=2500;dl.shadow.camera.bottom=-2500;scene.add(dl);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),new THREE.MeshStandardMaterial({color:0xe8ecee,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(8000,4000),new THREE.MeshStandardMaterial({color:0xf4f6f7,roughness:1}));wall.position.set(0,2000,-D_WALL);wall.receiveShadow=true;scene.add(wall);
+  gridMesh=new THREE.GridHelper(8000,80,0xc9d2d6,0xdde3e6);gridMesh.position.y=1;scene.add(gridMesh);
+  root=new THREE.Group();scene.add(root);
+  raycaster=new THREE.Raycaster();floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+  loading.style.display='none';
+  new ResizeObserver(()=>{const w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}).observe(viewport);
+  renderer.domElement.addEventListener('pointerdown',onDown);
+  renderer.domElement.addEventListener('pointermove',onMove);
+  renderer.domElement.addEventListener('dblclick',e=>{const id=pick(e);if(id!=null){state.selectedId=id;updateSelection();renderProps();updateBadge();toggleFronts();}});
+  renderer.domElement.addEventListener('drop',onDrop);
+  renderer.domElement.addEventListener('dragover',e=>e.preventDefault());
+  (function loop(){requestAnimationFrame(loop);animateFronts();controls.update();renderer.render(scene,camera);})();
+}
+const D_WALL=300;
+// ponytail: installation constraints — wall is a real plane at z=-D_WALL, not empty space.
+// Each type's back face sits at a different local offset, so anchorZ is type-aware.
+function wallMounted(m){return m.type==='mirror'||m.type==='lens'||(m.type==='vanity'&&m.params.mount==='wall');}
+function backExtent(m){
+  const d=footprint(m).d;
+  if(m.type==='mirror')return d/2;             // mirror body centred at 0 -> back at -d/2
+  if(m.type==='lens')return d/2;               // extruded sheet centred on local z=0
+  if(m.type==='vanity')return (d+20)/2;        // countertop overhang is the deepest part
+  return d/2;                                  // shelf carcass centred
+}
+function anchorZ(m){return -D_WALL+backExtent(m);}
+function clampZ(m,z){return wallMounted(m)?anchorZ(m):Math.max(anchorZ(m),z);}
+// ponytail: centre alignment guide — snap moving module's centre to another's centre.
+const SNAP_CENTER=40; // mm tolerance
+let centerGuide=null;
+function snapCenterX(m,x){
+  let best=null,bd=SNAP_CENTER;
+  for(const o of state.modules){
+    if(o.id===m.id)continue;
+    const d=Math.abs(x-o.pos.x);
+    if(d<bd){bd=d;best=o.pos.x;}
+  }
+  return best; // null = no snap
+}
+function updateCenterGuide(x){
+  if(!scene)return;
+  if(!centerGuide){
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,2400,0)]);
+    centerGuide=new THREE.Line(g,new THREE.LineDashedMaterial({color:0x1f7a6f,dashSize:24,gapSize:16,linewidth:1}));
+    centerGuide.computeLineDistances();scene.add(centerGuide);
+  }
+  if(x===null){centerGuide.visible=false;return;}
+  centerGuide.visible=true;
+  centerGuide.position.set(x,0,0);
+}
+
+function animateFronts(){
+  for(const g of root.children){
+    const m=state.modules.find(x=>x.id===g.userData.moduleId);
+    if(!m||!g.userData.fronts)continue;
+    for(const f of g.userData.fronts){
+      if(f.type==='drawer'){
+        const target=f.base+(m.params.open?f.travel:0);
+        f.pv.position.z+=(target-f.pv.position.z)*.16;
+      }else{
+        const target=m.params.open?f.angle:0;
+        f.pv.rotation.y+=(target-f.pv.rotation.y)*.16;
+      }
+    }
+  }
+}
+function toggleFronts(){
+  const m=state.modules.find(x=>x.id===state.selectedId);if(!m||m.params.open===undefined)return;
+  m.params.open=m.params.open?0:1;save();renderProps();toast(m.params.open?'Fronts opened':'Fronts closed');
+}
+function ndc(e){const r=renderer.domElement.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);}
+function pick(e){
+  raycaster.setFromCamera(ndc(e),camera);
+  const hits=raycaster.intersectObjects(root.children,true);
+  if(hits.length){let o=hits[0].object;while(o&&!o.userData.moduleId)o=o.parent;return o?o.userData.moduleId:null;}
+  return null;
+}
+let downPt=null,drag=null;
+function onDown(e){
+  downPt={x:e.clientX,y:e.clientY};
+  const id=pick(e);
+  if(id!=null&&e.button===0){
+    state.selectedId=id;updateSelection();renderProps();updateBadge();
+    if(window.innerWidth<=900&&id!=null)setPanels(2);
+    raycaster.setFromCamera(ndc(e),camera);const pt=new THREE.Vector3();
+    if(raycaster.ray.intersectPlane(floorPlane,pt)){
+      const m=state.modules.find(x=>x.id===id);
+      drag={id,ox:m.pos.x-pt.x,oz:m.pos.z-pt.z,moved:false};
+      controls.enabled=false;renderer.domElement.style.cursor='grabbing';
+    }
+  }
+}
+function onMove(e){
+  if(!drag)return;
+  raycaster.setFromCamera(ndc(e),camera);const pt=new THREE.Vector3();
+  if(!raycaster.ray.intersectPlane(floorPlane,pt))return;
+  const m=state.modules.find(x=>x.id===drag.id);if(!m)return;
+  let nx=Math.round((pt.x+drag.ox)/10)*10;
+  const snapped=snapCenterX(m,nx);
+  if(snapped!==null)nx=snapped;
+  updateCenterGuide(snapped);
+  const nz=clampZ(m,Math.round((pt.z+drag.oz)/10)*10);
+  if(nx!==m.pos.x||nz!==m.pos.z){
+    m.pos.x=nx;m.pos.z=nz;drag.moved=true;
+    rebuildModule(m);renderBOM();updateBadge();save();
+    const fx=document.querySelector('[data-pos="x"]'),fz=document.querySelector('[data-pos="z"]');
+    if(fx)fx.value=nx;if(fz)fz.value=nz;
+  }
+}
+function onUp(e){
+  renderer.domElement.style.cursor='';
+  if(drag){const moved=drag.moved;drag=null;controls.enabled=true;downPt=null;updateCenterGuide(null);if(moved)pushHistory();return;}
+  if(!downPt)return;const d=Math.hypot(e.clientX-downPt.x,e.clientY-downPt.y);downPt=null;if(d>4)return;
+  const id=pick(e);state.selectedId=id;updateSelection();renderProps();updateBadge();
+}
+function snapDrop(x,z,W,D){
+  let sx=Math.round(x/50)*50;
+  for(const o of state.modules){
+    const f=footprint(o),ow=f.w||400;
+    let best=null,bd=120;
+    for(const c of [o.pos.x-ow/2-W/2,o.pos.x+ow/2+W/2,o.pos.x]){
+      const d=Math.abs(sx-c);if(d<bd){bd=d;best=c;}
+    }
+    if(best!==null){sx=best;break;}
+  }
+  return {x:sx,z:Math.round(z/50)*50}; // z is clamped to wall in addModule
+}
+function onDrop(e){
+  e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(!raw)return;
+  const {g,i}=JSON.parse(raw);const it=TILES.find(x=>x.g===g).items[i];
+  raycaster.setFromCamera(ndc(e),camera);const pt=new THREE.Vector3();
+  if(raycaster.ray.intersectPlane(floorPlane,pt)&&!it.a){
+    const W=(it.p&&it.p.width)||DEFAULTS[it.t].width;
+    const D=(it.p&&it.p.depth)||DEFAULTS[it.t].depth;
+    const s=snapDrop(pt.x,pt.z,W,D);
+    placeTileComponent(it,s.x,s.z);
+  }
+  else if(it.a)applyTile(it);
+}
+
+/* ---------- customer confirmation sheet ---------- */
+// ponytail: reuse the live renderer for drawing views — no SVG/PDF library needed.
+function snapshotViews(){
+  const savedView=currentView;
+  const savedPos=camera.position.clone(),savedTarget=controls.target.clone();
+  const shots={};
+  for(const v of ['persp','front','side','top']){
+    setView(v);
+    renderer.render(scene,camera);
+    shots[v]=renderer.domElement.toDataURL('image/png');
+  }
+  camera.position.copy(savedPos);controls.target.copy(savedTarget);controls.update();
+  currentView=savedView;
+  document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===savedView));
+  renderer.render(scene,camera);
+  return shots;
+}
+function openConfirmSheet(){
+  const shots=snapshotViews();
+  const name=((projects.find(x=>x.id===currentPid)?.name)||'VanityLab').replace(/</g,'&lt;');
+  const v=state.modules.find(m=>m.type==='vanity');
+  const basin=v?((v.params.basin==='none')?'无盆':`${v.params.basinCount||1} 盆 · ${O(v.params.basin)}`):'—';
+  const dims=v?`${v.params.width} × ${v.params.depth} × ${v.params.height} mm`:'—';
+  const mount=v?O(v.params.mount):'—';
+  const top=v?`${v.params.topHeight} mm`:'—';
+  const rows=compilePanels();
+  const bomRows=rows.map(r=>`<tr><td>${bomName(r.part)}</td><td>${r.size}</td><td>${r.qty}</td></tr>`).join('')||'<tr><td colspan="3">暂无组件</td></tr>';
+  const html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${name} · 客户确认单</title>
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}body{margin:0 auto;max-width:186mm;font:12px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#222}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}h1{font-size:18px;margin:0}
+button{border:1px solid #1f7a6f;background:#1f7a6f;color:#fff;border-radius:6px;padding:6px 14px;cursor:pointer;font-size:12px}
+.meta{display:flex;gap:24px;flex-wrap:wrap;border-top:2px solid #222;border-bottom:1px solid #bbb;padding:7px 0;margin-bottom:10px}
+.meta b{font-weight:600}.hero{width:100%;max-height:80mm;object-fit:contain;border:1px solid #ddd}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+figure{margin:0;border:1px solid #ddd;padding:4px;text-align:center}figure img{width:100%;height:42mm;object-fit:contain}
+figcaption{font-size:10px;color:#666;margin-top:2px}
+h2{font-size:13px;margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left}
+th{background:#f2f5f5;font-weight:600}.sign{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.sign div{border-top:1px solid #444;padding-top:5px;font-size:11px;color:#444}
+@media print{.bar button{display:none}body{max-width:none}}
+</style></head><body>
+<div class="bar"><h1>${name} · 客户确认单</h1><button onclick="window.print()">打印 / 存为 PDF</button></div>
+<div class="meta"><span><b>尺寸：</b>${dims}</span><span><b>台面离地：</b>${top}</span><span><b>安装：</b>${mount}</span><span><b>台盆：</b>${basin}</span><span><b>日期：</b>${new Date().toLocaleDateString('zh-CN')}</span></div>
+<img class="hero" src="${shots.persp}" alt="效果图">
+<div class="views">
+<figure><img src="${shots.front}" alt="正视图"><figcaption>正视图</figcaption></figure>
+<figure><img src="${shots.side}" alt="侧视图"><figcaption>侧视图</figcaption></figure>
+<figure><img src="${shots.top}" alt="俯视图"><figcaption>俯视图</figcaption></figure>
+</div>
+<h2>物料清单</h2><table><thead><tr><th>部件</th><th>尺寸 (mm)</th><th>数量</th></tr></thead><tbody>${bomRows}</tbody></table>
+<div class="sign"><div>客户签字：____________________</div><div>日期：____年__月__日</div><div>联系电话：____________________</div><div>门店确认：____________________</div></div>
+</body></html>`;
+  const w=window.open('','_blank');
+  if(w){w.document.open();w.document.write(html);w.document.close();toast('Confirm sheet ready');return;}
+  // 弹窗被拦是常事（PWA / 手机浏览器 / 内置浏览器都会拦），
+  // 不能只弹一句「请允许弹窗」就让用户没法出图。用应用内全屏预览兜底。
+  let ov=document.getElementById('sheetOverlay');
+  if(!ov){
+    ov=document.createElement('div');ov.id='sheetOverlay';
+    ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column';
+    ov.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #ddd"><b style="font-size:13px">客户确认单</b><button id="sheetPrint" style="border:1px solid #1f7a6f;background:#1f7a6f;color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px">打印 / 存为 PDF</button><button id="sheetClose" style="border:1px solid #bbb;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px">关闭</button></div><iframe id="sheetFrame" style="flex:1;border:0;width:100%"></iframe>';
+    document.body.appendChild(ov);
+    ov.querySelector('#sheetClose').onclick=()=>ov.remove();
+    ov.querySelector('#sheetPrint').onclick=()=>{try{ov.querySelector('#sheetFrame').contentWindow.print();}catch(e){toast('请在预览里打印');}};
+  }
+  ov.querySelector('#sheetFrame').srcdoc=html;
+  toast('客户确认单已生成（应用内预览）');
+}
+
+/* ---------- wire UI ---------- */
+function setLang(l){
+  lang=l;localStorage.setItem('vanitylab-lang',l);
+  document.documentElement.lang=l==='zh'?'zh-CN':'en';
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));
+  $('#search').placeholder=T('search');
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  renderLibrary();renderBrandTabs();renderBrandPresets();renderProps();renderBOM();updateBadge();updateCollisions();
+}
+$('#langSeg').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l);};
+$('#search').oninput=renderLibrary;
+$('#units').onclick=e=>{const b=e.target.closest('button');if(!b)return;unit=b.dataset.u;document.querySelectorAll('#units button').forEach(x=>x.classList.toggle('on',x===b));renderProps();updateDimensions();updateBadge();};
+$('#dims').onclick=()=>{state.dims=state.dims===false;save();setMode(mode);updateDimensions();};
+$('#views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v);};
+$('#fit').onclick=()=>setView(currentView);
+$('#projectSel').onchange=e=>activateProject(e.target.value);
+$('#newProj').onclick=()=>{const p={id:newPid(),name:(lang==='zh'?'未命名方案 ':'Untitled ')+(projects.length+1),data:{modules:[],selectedId:null,dims:true}};projects.push(p);saveProjects();activateProject(p.id);toast('New project created');};
+$('#saveAs').onclick=()=>{const n=prompt(lang==='zh'?'另存为：':'Save current design as:',(projects.find(x=>x.id===currentPid)?.name||(lang==='zh'?'设计':'Design'))+(lang==='zh'?' 副本':' copy'));if(!n)return;const p={id:newPid(),name:n,data:clone(state)};projects.push(p);saveProjects();activateProject(p.id);toast('Saved as "'+n+'"');};
+$('#renameProj').onclick=()=>{const p=projects.find(x=>x.id===currentPid);if(!p)return;const n=prompt(lang==='zh'?'重命名方案：':'Rename project:',p.name);if(!n)return;p.name=n;saveProjects();renderProjectUI();};
+$('#delProj').onclick=()=>{if(projects.length<2){toast('Cannot delete the only project');return;}const p=projects.find(x=>x.id===currentPid);if(!confirm(lang==='zh'?`删除方案“${p.name}”？`:`Delete "${p.name}"?`))return;projects=projects.filter(x=>x.id!==currentPid);saveProjects();activateProject(projects[0].id);toast('Project deleted');};
+$('#saveJson').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=(projects.find(x=>x.id===currentPid)?.name||'vanitylab')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('方案已保存');};
+$('#loadJson').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onerror=()=>toast('文件读取失败');
+r.onload=()=>{try{const s=JSON.parse(r.result);if(!Array.isArray(s.modules))throw new Error('invalid project');const mods=sanitizeModules(s.modules);if(!mods.length)throw new Error('no valid modules');state.modules=mods;state.selectedId=null;if(typeof s.dims==='boolean')state.dims=s.dims;uid=Math.max(1,...mods.map(m=>m.id+1));commit();setView(currentView);toast('方案已载入');}catch(err){toast('无效的方案文件：'+err.message);}};r.readAsText(f);e.target.value='';};
+$('#clearAll').onclick=()=>{if(!confirm(lang==='zh'?'清空当前设计的所有组件？（Ctrl+Z 可撤销）':'Clear all components in this design? (Ctrl+Z to undo)'))return;state.modules=[];state.selectedId=null;commit();toast('Design cleared');};
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+$('#sheet').onclick=openConfirmSheet;
+$('#png').onclick=()=>{
+  const scale=2,W=viewport.clientWidth,H=viewport.clientHeight;
+  const oldS=renderer.getSize(new THREE.Vector2()),oldPR=renderer.getPixelRatio();
+  renderer.setPixelRatio(Math.min(devicePixelRatio*scale,3));renderer.setSize(W,H,false);
+  renderer.render(scene,camera);
+  const a=document.createElement('a');a.download=(projects.find(x=>x.id===currentPid)?.name||'vanitylab')+'.png';a.href=renderer.domElement.toDataURL('image/png');a.click();
+  renderer.setPixelRatio(oldPR);renderer.setSize(oldS.x,oldS.y,false);renderer.render(scene,camera);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('PNG 已导出');
+};
+$('#glb').onclick=()=>{new GLTFExporter().parse(root,buf=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'model/gltf-binary'}));a.download=(projects.find(x=>x.id===currentPid)?.name||'vanitylab')+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('GLB 已导出');},err=>toast('GLB export failed: '+err.message),{binary:true});};
+$('#bom').onclick=()=>{const rows=renderBOM();const head=unit==='in'?'部件,尺寸(inch),数量\n':'部件,尺寸(mm),数量\n';const csv='\uFEFF'+head+rows.map(r=>`"${r[0]}","${r[1]}",${r[2]}`).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=(projects.find(x=>x.id===currentPid)?.name||'vanitylab')+'-BOM.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('BOM CSV 已导出');};
+let panelState=0; // 0 none · 1 library · 2 properties
+function setPanels(s){
+  panelState=s;
+  $('#left').classList.toggle('show',s===1);
+  $('#right').classList.toggle('show',s===2);
+  $('#scrim').classList.toggle('show',s!==0);
+}
+$('#mToggle').onclick=()=>setPanels((panelState+1)%3);
+$('#scrim').onclick=()=>setPanels(0);
+$('#sceneBtn').onclick=showStart;
+$('#startClose').onclick=hideStart;
+function deleteSelected(){if(state.selectedId==null)return;state.modules=state.modules.filter(x=>x.id!==state.selectedId);state.selectedId=null;commit();}
+function duplicateSelected(){const m=state.modules.find(x=>x.id===state.selectedId);if(!m)return;const n={...clone(m),id:uid++,pos:{x:m.pos.x+footprint(m).w/2+300,z:m.pos.z}};state.modules.push(n);state.selectedId=n.id;commit();setView(currentView);}
+document.addEventListener('keydown',e=>{
+  const tag=document.activeElement?.tagName;
+  if(tag==='INPUT'||tag==='SELECT')return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateSelected();}
+  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSelected();}
+  if(e.key==='Escape'){state.selectedId=null;updateSelection();renderProps();updateBadge();}
+});
+window.addEventListener('pointerup',onUp);
+
+let mode='design';
+function setMode(v){
+  mode=v;
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===v));
+  document.body.classList.toggle('mode-render',v==='render');
+  const dimOn=v==='dim'?true:(v==='render'?false:state.dims!==false);
+  if(dimGroup)dimGroup.visible=dimOn;
+  $('#dims').classList.toggle('on',dimOn);
+  if(gridMesh)gridMesh.visible=v!=='render';
+  $('#ctxbar').classList.toggle('show',v==='design'&&!!state.selectedId);
+  updateDimensions();
+}
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
+
+/* ---------- boot ---------- */
+try{
+  loadProjects();currentPid=projects[0].id;
+  const d=projects[0].data;
+  state.modules=clone(d.modules||[]);state.selectedId=d.selectedId||null;state.dims=d.dims!==false;
+  const fresh=!state.modules.length;
+  if(fresh){state.modules=wizardModules();state.selectedId=state.modules[0]?.id||null;}
+  uid=Math.max(1,...state.modules.map(m=>m.id+1));
+  history=[clone(state)];hi=0;
+  $('#dims').classList.toggle('on',state.dims!==false);init();rebuildAll();setView('persp');renderLibrary();renderBrandTabs();renderBrandPresets();renderProjectUI();renderProps();renderBOM();updateHistoryBtns();updateBadge();setLang(lang);wireWizard();wireGuide();setMode('design');
+  if(fresh)showStart();
+}catch(err){loading.classList.add('err');loading.textContent='加载失败：'+err.message;console.error(err);}
+window.__axisTest=()=>{const m=state.modules.find(x=>x.type==='vanity');const g=root.children.find(c=>c.userData.moduleId===m.id);const box=new THREE.Box3().setFromObject(g);const body=g.children.find(c=>c.isMesh);return {pos:m.pos,desk:m.params.deskSide,boxCenter:box.getCenter(new THREE.Vector3()).x,firstMeshX:body?body.position.x:null,childCount:g.children.length};};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

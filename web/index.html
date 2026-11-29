@@ -768,25 +768,29 @@ function doorFrame(pv,w,h,tint){
   mesh(rbox(w,fw,10,2),c,0,h/2-fw/2,8,pv);mesh(rbox(w,fw,10,2),c,0,-h/2+fw/2,8,pv);
   mesh(rbox(fw,h-2*fw,10,2),c,-w/2+fw/2,0,8,pv);mesh(rbox(fw,h-2*fw,10,2),c,w/2-fw/2,0,8,pv);
 }
-function underGlow(g,W,D,fy){
-  mesh(rbox(W-60,10,14,2),ledCore(),0,fy-6,D/2-30,g);
-  const l=new THREE.PointLight(0xfff0d0,120000,700,2);l.position.set(0,fy-20,D/2-30);g.add(l);
+function underGlow(g,W,D,fy,cx){
+  mesh(rbox(W-60,10,14,2),ledCore(),cx||0,fy-6,D/2-30,g);
+  const l=new THREE.PointLight(0xfff0d0,120000,700,2);l.position.set(cx||0,fy-20,D/2-30);g.add(l);
 }
 function buildVanity(p,g){
-  const W=p.width,D=p.depth,H=p.height,M=cabinetMetrics(p),T=M.T;
+  const W=p.width,D=p.depth,H=p.height;
   const fy=p.mount==='wall'?(p.topHeight||850)-H:0;
+  // 中轴线 = 总宽/台面/镜柜的 x=0。柜体本体退到梳妆区反侧（下方留空放腿），
+  // 门/抽屉跟着柜体走，绝不允许飘在柜体外面。
   const desk=p.deskSide||'none',dshare=Math.max(.2,Math.min(.4,p.deskShare||.28));
   const dw=desk==='none'?0:W*dshare,bodyW=W-dw;
   const bodyCX=desk==='left'?dw/2:(desk==='right'?-dw/2:0);
-  if(bodyW>40)mesh(rbox(bodyW,H,D,5),mat(p.material,p.tint),bodyCX,fy+H/2,0,g);
-  if(p.floatLight)underGlow(g,W,D,fy);
+  const pBody={...p,width:bodyW},M=cabinetMetrics(pBody),T=M.T;
+  const full=cabinetMetrics(p);
+  mesh(rbox(bodyW,H,D,5),mat(p.material,p.tint),bodyCX,fy+H/2,0,g);
+  if(p.floatLight)underGlow(g,bodyW,D,fy,bodyCX);
   const fz=D/2+7,fronts=[];
   if(p.drawerCount>0){
     const n=p.drawerCount,gap=M.gD,travel=Math.min(D*.55,300);
     let cursor=fy+gap;
     for(let i=0;i<n;i++){
       const dh=M.drawerHs[i]||M.drawerH,y=cursor+dh/2;cursor+=dh+gap;
-      const pv=new THREE.Group();pv.position.set(M.drawerX,y,fz);g.add(pv);
+      const pv=new THREE.Group();pv.position.set(M.drawerX+bodyCX,y,fz);g.add(pv);
       mesh(rbox(M.drawerW,dh,14,4),mat(p.material,p.tint),0,0,0,pv);if(p.panelStyle==='framed')doorFrame(pv,M.drawerW,dh,p.material);if(p.panelStyle==='fluted')flutes(pv,M.drawerW,dh,p.material);
       if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(M.drawerW*.35,180),12),mat('chrome'),0,0,13,pv).rotation.z=Math.PI/2;
       else if(p.handle==='recessed'){const g45=mesh(rbox(Math.min(M.drawerW*.45,200),14,3,2),mat('dark'),0,dh/2-10,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
@@ -797,7 +801,7 @@ function buildVanity(p,g){
   }
   if(p.doorCount>0){
     const n=p.doorCount,gap=M.gDoor,dw=M.doorW;
-    const baseX=M.split?M.doorX:-(W-2*T)/2+gap;
+    const baseX=(M.split?M.doorX:-(bodyW-2*T)/2+gap)+bodyCX;
     for(let i=0;i<n;i++){
       const x=baseX+dw/2+i*(dw+gap),y=fy+H/2;
       // angle 符号要和合页侧一致：hinge=-1（左侧合页、门往 +x 伸）时用负角，
@@ -818,12 +822,12 @@ const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?1:-1),hx=x+hinge*dw/2,angle=h
   }
   g.userData.fronts=fronts;
   const ctY=fy+H+13,bn=p.basinCount||1;
-  const cw=M.counterW+dw,cx=desk==='left'?-dw/2:(desk==='right'?dw/2:0);
-  mesh(cutCounter(cw,M.counterD,26,basinHoles(p)),mat(p.countertop,p.counterTint),cx,ctY,0,g);
-  if(dw>0&&p.deskTop&&p.deskTop!==p.countertop){const dx=desk==='left'?-W/2-dw/2:W/2+dw/2;mesh(rbox(dw+4,26,M.counterD,5),mat(p.deskTop),dx,ctY,0,g);}
+  const cw=full.counterW,cx=0;
+  mesh(cutCounter(cw,full.counterD,26,basinHoles(pBody).map(h=>({...h,x:h.x+bodyCX}))),mat(p.countertop,p.counterTint),cx,ctY,0,g);
+  if(dw>0){const dx=desk==='left'?-(cw/2-dw/2):(cw/2-dw/2);mesh(rbox(dw,2,full.counterD,2),mat(p.deskTop||p.countertop,p.deskTint),dx,ctY+14,0,g);}
   // 挡水条：实物台面后沿都有，原来漏了，侧视能明显看出是一块平板
-  mesh(rbox(cw,80,18,3),mat(p.countertop,p.counterTint),cx,ctY+53,-M.counterD/2+9,g);
-  const bx=i=>bn===1?0:(i===0?-W*.24:W*.24);
+  mesh(rbox(cw,80,18,3),mat(p.countertop,p.counterTint),cx,ctY+53,-full.counterD/2+9,g);
+  const bx=i=>bodyCX+(bn===1?0:(i===0?-bodyW*.24:bodyW*.24));
   const bw=M.basinR*2,bd=M.basinD*2,br=M.basinCorner;
   if(p.basin==='integrated'){
     for(let i=0;i<bn;i++){
