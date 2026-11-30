@@ -368,6 +368,18 @@
 - 修合并 tile 时漏的两个逗号（导致 SyntaxError 整页白屏）
 - 验证：50 tiles、archLeft/dropPanel 生效、0 JS 错误
 
+### 阶段 51：界面打磨（design-taste / redesign skill）— complete（待推送）
+- 用 redesign-existing-projects skill 审计：字号过小、顶栏无分组、层级弱、按钮无反馈、卡片平淡、缺 focus ring
+- 按 skill Fix Priority 重写整块 CSS：
+  字体链加 PingFang SC/YaHei；基础 13→14px、按钮/分组标题/卡片字号全面上调；
+  统一青绿单强调色 + 同色系阴影/圆角分级；
+  按钮/分段/卡片补 hover+active+focus-visible，
+  顶栏加阴影、三栏 244/1fr/288、侧栏滚动条细化；
+  视口浮层（badge/hint/warn/issues/ctxbar）统一毛玻璃+阴影；
+  属性输入 focus 用 3px soft ring；分组标题下划线分隔。
+- 顺手修标注文字重叠：台面宽/柜体宽/抽屉宽三层文字错开（textOff 110/-60/-60）
+- 浏览器截图确认：导航弹窗、主界面、标注三层分离均清晰，0 JS 错误
+
 ## 工作规范（用户要求，2026-11-18）
 - **每次改完功能/做完修改后：先记录台账，再关闭所有旧版本浏览器标签页，只留最新一个**
 - 旧标签页不保留，避免混淆
