@@ -359,6 +359,15 @@
 - 验证：note 添加/删除/3D 引线/确认单、48 tiles、0 JS 错误
 - 未做（按用户此前"先不做"决定）：波浪/玻璃门、金属脚饰条、纸巾孔/风筒架/插座等配件级几何（走文字说明）
 
+### 阶段 50：图册尺寸规格表 + 剩余高频柜型 — complete（待推送）
+- 1) 用 Ghostscript 渲桌面 PDF 图册，提取五金/台下盆/台上盆真实尺寸，填进 handleHole/handleLen/basinDepth/drainOffset
+- 2) 补拱形开放格、下翻面板（findings 高频缺口、纯几何）
+- 图册用 Ghostscript 渲图：维玛五金价格表（扶手 600–800mm）、浪鲸小画册（41–88 页品类分布），互换性结论写进 findings.md（现有参数可填，handleLen 上限 400→800）
+- 拱形开放格：openSide 新增 archLeft/archRight，开放格顶用 arch Shape 做拱形框、层板重排；新 tile「拱形开放格镜柜」
+- 下翻面板：vanity 新增 dropPanel，上沿面板向前下翻（开门动画联动）；新 tile「下翻面板浴室柜」
+- 修合并 tile 时漏的两个逗号（导致 SyntaxError 整页白屏）
+- 验证：50 tiles、archLeft/dropPanel 生效、0 JS 错误
+
 ## 工作规范（用户要求，2026-11-18）
 - **每次改完功能/做完修改后：先记录台账，再关闭所有旧版本浏览器标签页，只留最新一个**
 - 旧标签页不保留，避免混淆
