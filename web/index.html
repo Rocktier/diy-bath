@@ -856,7 +856,15 @@ function buildVanity(p,g){
   // 中轴线是底线：单柜的柜体、门、抽屉、台面、盆、龙头全部以 x=0 为中心。
   // 梳妆区用独立侧边柜实现，绝不把主柜推偏。
   const M=cabinetMetrics(p),T=M.T;
-  mesh(rbox(W,H,D,5),mat(p.material,p.tint),0,fy+H/2,0,g);
+  // 抽屉柜用板式围框，不再是一整块实心；打开抽屉才看得到内部盒体和导轨
+  if(p.drawerCount>0){
+    const pm=mat(p.material,p.tint);
+    mesh(rbox(W-2*T,H,T,1),pm,0,fy+H/2,-D/2+T/2,g);
+    mesh(rbox(W,T,D,1),pm,0,fy+H-T/2,0,g);
+    mesh(rbox(W,T,D,1),pm,0,fy+T/2,0,g);
+    mesh(rbox(T,H-2*T,D,1),pm,-W/2+T/2,fy+H/2,0,g);
+    mesh(rbox(T,H-2*T,D,1),pm,W/2-T/2,fy+H/2,0,g);
+  }else mesh(rbox(W,H,D,5),mat(p.material,p.tint),0,fy+H/2,0,g);
   if(p.floatLight)underGlow(g,W,D,fy,0);
   const fz=D/2+7,fronts=[];
   if(p.drawerCount>0){
@@ -866,6 +874,19 @@ function buildVanity(p,g){
       const dh=M.drawerHs[i]||M.drawerH,y=cursor+dh/2;cursor+=dh+gap;
       const pv=new THREE.Group();pv.position.set(M.drawerX,y,fz);g.add(pv);
       mesh(rbox(M.drawerW,dh,14,4),mat(p.material,p.tint),0,0,0,pv);if(p.panelStyle==='framed')doorFrame(pv,M.drawerW,dh,p.material);if(p.panelStyle==='fluted')flutes(pv,M.drawerW,dh,p.material);
+      // 抽屉本体：侧板 / 底板 / 后板，随面板一起抽出
+      const bw=Math.max(80,M.drawerW-2*T-10),bd=Math.max(80,D-2*T-40),bz=-bd/2-4,bm=mat(p.material,p.tint);
+      mesh(rbox(8,dh-8,bd,1),bm,-bw/2+4,0,bz,pv);
+      mesh(rbox(8,dh-8,bd,1),bm,bw/2-4,0,bz,pv);
+      mesh(rbox(bw,8,bd,1),bm,0,-dh/2+8,bz,pv);
+      mesh(rbox(bw,dh-8,8,1),bm,0,0,-bd,pv);
+      // 导轨：柜体固定轨 + 抽屉随动轨（三节轨示意）
+      const rm=mat(p.hardware==='brass'?'brass':'dark');
+      const rz0=-D/2+T+8,rz1=D/2-10,rl=rz1-rz0,rc=(rz0+rz1)/2;
+      for(const s of [-1,1]){
+        mesh(rbox(6,10,rl,1),rm,M.drawerX+s*(bw/2+3),y-dh/2+16,rc,g);
+        mesh(rbox(5,8,bd,1),rm,s*(bw/2+3),-dh/2+16,bz,pv);
+      }
       if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(p.handleLen||128,M.drawerW*.6),12),mat(p.hardware||'chrome'),0,0,13,pv).rotation.z=Math.PI/2;
       else if(p.handle==='recessed'){const g45=mesh(rbox(Math.min(p.handleHole||96,M.drawerW*.5),14,3,2),mat(p.hardware==='brass'?'brass':'dark'),0,dh/2-10,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
       else if(p.handle==='knob'){const k=mesh(new THREE.CylinderGeometry(12,12,16,16),mat(p.hardware||'chrome'),0,0,14,pv);k.rotation.x=Math.PI/2;}
@@ -1892,7 +1913,12 @@ function compilePanels(){
         // sub-mother drawers: one row per distinct height so the BOM reflects the model
         const groups={};
         for(let i=0;i<p.drawerCount;i++){const h=Math.round(M.drawerHs[i]||M.drawerH);groups[h]=(groups[h]||0)+1;}
-        for(const h in groups)rows.push({part:'Drawer fronts',size:`${Math.round(M.drawerW)}×${h}×18`,qty:groups[h]});
+        const bw=Math.max(80,Math.round(M.drawerW)-2*M.T-10),bd=Math.max(80,p.depth-2*M.T-40);
+        for(const h in groups){
+          rows.push({part:'Drawer fronts',size:`${Math.round(M.drawerW)}×${h}×18`,qty:groups[h]});
+          rows.push({part:'Drawer boxes',size:`${bw}×${h-8}×${bd}`,qty:groups[h]});
+          rows.push({part:'Drawer slides',size:`${bd} mm / 对`,qty:groups[h]});
+        }
       }
       if(p.doorCount>0)rows.push({part:'Door fronts',size:`${Math.round(M.doorW)}×${p.height-2*M.T}×18`,qty:p.doorCount});
       rows.push({part:'Countertop',size:`${M.counterW}×26×${M.counterD}`,qty:1});
@@ -1926,7 +1952,7 @@ function compilePanels(){
   }
   return rows;
 }
-const BOM_ZH={'Carcass':'柜体','Drawer fronts':'抽屉面板','Door fronts':'门板','Countertop':'台面','Backsplash':'挡水条','Integrated basin':'台下盆','Vessel basin':'台上盆','Countertop cut-outs':'台面开孔','Support feet':'支撑脚','Mirror cabinet':'镜柜','Mirror doors':'镜门','Mirror sheet':'镜片','Mirror frame':'镜片边框','LED lighting':'灯光','Defog film':'除雾膜','Handles':'拉手','Back panel':'背板','Side panels':'侧板','Shelves':'层板','Top / bottom':'顶板 / 底板'};
+const BOM_ZH={'Carcass':'柜体','Drawer fronts':'抽屉面板','Drawer boxes':'抽屉盒体','Drawer slides':'抽屉导轨','Door fronts':'门板','Countertop':'台面','Backsplash':'挡水条','Integrated basin':'台下盆','Vessel basin':'台上盆','Countertop cut-outs':'台面开孔','Support feet':'支撑脚','Mirror cabinet':'镜柜','Mirror doors':'镜门','Mirror sheet':'镜片','Mirror frame':'镜片边框','LED lighting':'灯光','Defog film':'除雾膜','Handles':'拉手','Back panel':'背板','Side panels':'侧板','Shelves':'层板','Top / bottom':'顶板 / 底板'};
 const bomName=p=>lang==='zh'?(BOM_ZH[p]||p):p;
 function renderBOM(){
   const rows=compilePanels();
