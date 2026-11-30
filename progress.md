@@ -368,7 +368,7 @@
 - 修合并 tile 时漏的两个逗号（导致 SyntaxError 整页白屏）
 - 验证：50 tiles、archLeft/dropPanel 生效、0 JS 错误
 
-### 阶段 51：界面打磨（design-taste / redesign skill）— complete（待推送）
+### 阶段 51：界面打磨（design-taste / redesign skill）— complete（commit 7b3bf03，已推送）
 - 用 redesign-existing-projects skill 审计：字号过小、顶栏无分组、层级弱、按钮无反馈、卡片平淡、缺 focus ring
 - 按 skill Fix Priority 重写整块 CSS：
   字体链加 PingFang SC/YaHei；基础 13→14px、按钮/分组标题/卡片字号全面上调；
@@ -379,6 +379,16 @@
   属性输入 focus 用 3px soft ring；分组标题下划线分隔。
 - 顺手修标注文字重叠：台面宽/柜体宽/抽屉宽三层文字错开（textOff 110/-60/-60）
 - 浏览器截图确认：导航弹窗、主界面、标注三层分离均清晰，0 JS 错误
+
+### 阶段 52：标注 SketchUp 化（贴近物体 / 细线 / 清晰字）— complete（待推送）
+- 用户反馈：标注线伸太远、线太粗、字看不清；参考两张 SketchUp 图（细灰线、字压在线上、引线说明无框）
+- 标注体系重调：
+    OFF 150→90、标注线色 0x18796e→0x5b8c86（避开黑色拉手）、箭头 30→18 / 宽 .38→.26；
+    文字 44px/700→58px/600、白描边 7→5px、填充改深墨 #16282a；sprite 320→380mm、引线 180→360mm；
+    textOff 默认 56→22 并收紧各标注偏移；台盆引线终点抬高 70→125 避开台面宽标注
+- 修真 bug：`mat(p.hardware==='brass'?mat('brass'):mat('dark'))` 把材质对象回传 mat()，
+    导致贴图路径拼成 `assets/textures/[object Object]_*.png` 四处 404；改为传字符串键。
+- 验证：canvas 截图确认线细字清、标注贴物；浏览器控制台 0 错误；临时 `window.__snap` 钩子与 `index.html.bak` 已清除。
 
 ## 工作规范（用户要求，2026-11-18）
 - **每次改完功能/做完修改后：先记录台账，再关闭所有旧版本浏览器标签页，只留最新一个**

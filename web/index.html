@@ -867,7 +867,7 @@ function buildVanity(p,g){
       const pv=new THREE.Group();pv.position.set(M.drawerX,y,fz);g.add(pv);
       mesh(rbox(M.drawerW,dh,14,4),mat(p.material,p.tint),0,0,0,pv);if(p.panelStyle==='framed')doorFrame(pv,M.drawerW,dh,p.material);if(p.panelStyle==='fluted')flutes(pv,M.drawerW,dh,p.material);
       if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(p.handleLen||128,M.drawerW*.6),12),mat(p.hardware||'chrome'),0,0,13,pv).rotation.z=Math.PI/2;
-      else if(p.handle==='recessed'){const g45=mesh(rbox(Math.min(p.handleHole||96,M.drawerW*.5),14,3,2),mat(p.hardware==='brass'?mat('brass'):mat('dark')),0,dh/2-10,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
+      else if(p.handle==='recessed'){const g45=mesh(rbox(Math.min(p.handleHole||96,M.drawerW*.5),14,3,2),mat(p.hardware==='brass'?'brass':'dark'),0,dh/2-10,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
       else if(p.handle==='knob'){const k=mesh(new THREE.CylinderGeometry(12,12,16,16),mat(p.hardware||'chrome'),0,0,14,pv);k.rotation.x=Math.PI/2;}
       pv.position.z=fz+(p.open?travel:0);
       fronts.push({pv,type:'drawer',base:fz,travel});
@@ -888,7 +888,7 @@ const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?1:-1),hx=x+hinge*dw/2,angle=h
       mesh(rbox(dw,H-2*T,14,4),mat(p.material,p.tint),x-hx,0,0,pv);if(p.panelStyle==='framed')doorFrame(pv,dw,H-2*T,p.material);if(p.panelStyle==='fluted')flutes(pv,dw,H-2*T,p.material);
       const hxr=x-hx+hinge*-dw*.32;
       if(p.handle==='bar')mesh(new THREE.CylinderGeometry(5,5,Math.min(p.handleLen||128,dw*.6),12),mat(p.hardware||'chrome'),hxr,0,13,pv).rotation.z=Math.PI/2;
-      else if(p.handle==='recessed'){const g45=mesh(rbox(14,Math.min(p.handleHole||96,H*.5),3,2),mat(p.hardware==='brass'?mat('brass'):mat('dark')),hxr,0,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
+      else if(p.handle==='recessed'){const g45=mesh(rbox(14,Math.min(p.handleHole||96,H*.5),3,2),mat(p.hardware==='brass'?'brass':'dark'),hxr,0,8,pv);if(p.grip45)g45.rotation.z=Math.PI/4;}
       else if(p.handle==='knob'){const k=mesh(new THREE.CylinderGeometry(12,12,16,16),mat(p.hardware||'chrome'),hxr,0,14,pv);k.rotation.x=Math.PI/2;}
       pv.rotation.y=p.open?angle:0;
       fronts.push({pv,type:'door',angle});
@@ -1307,12 +1307,12 @@ function updateDimensions(){
   const p=m.params,ox=m.pos.x,oz=m.pos.z,M=cabinetMetrics(p),W=p.width,D=p.depth;
   const {y1:lo,y2:hi}=moduleYRange(m);
   const bodyH=p.height;
-  const g=new THREE.Group(),OFF=150,ZF=oz+D/2+OFF,COL=0x18796e;
+  const g=new THREE.Group(),OFF=90,ZF=oz+D/2+OFF,COL=0x5b8c86;
   const V=a=>new THREE.Vector3(a[0],a[1],a[2]);
   const line=(a,b)=>g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:COL})));
   // solid triangular arrowhead (SketchUp style), facing the camera so it stays readable
   const arrow=(tip,dir,perp,sz)=>{
-    const d=dir.clone().normalize(),pp=perp.clone().normalize().multiplyScalar(sz*.38),ds=d.multiplyScalar(sz);
+    const d=dir.clone().normalize(),pp=perp.clone().normalize().multiplyScalar(sz*.26),ds=d.multiplyScalar(sz);
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute([...tip.toArray(),...(tip.clone().add(ds).add(pp)).toArray(),...(tip.clone().add(ds).sub(pp)).toArray()],3));
     geo.computeVertexNormals();
@@ -1320,38 +1320,38 @@ function updateDimensions(){
   };
   const label=(str,x,y,z,sc)=>{
     const c=document.createElement('canvas');c.width=512;c.height=80;
-    const ctx=c.getContext('2d');ctx.font='700 44px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(str,256,42);
-    ctx.fillStyle='#141414';ctx.fillText(str,256,42);
+    const ctx=c.getContext('2d');ctx.font='600 58px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.92)';ctx.strokeText(str,256,42);
+    ctx.fillStyle='#16282a';ctx.fillText(str,256,42);
     const t=new THREE.CanvasTexture(c);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));
-    sp.position.set(x,y,z);sp.scale.set(sc||320,(sc||320)/6.4,1);g.add(sp);
+    sp.position.set(x,y,z);sp.scale.set(sc||380,(sc||380)/6.4,1);g.add(sp);
   };
   const dim=(a,b,perp,str,textOff)=>{
     const av=V(a),bv=V(b),pp=V(perp).normalize();
     line(av,bv);
     const dir=bv.clone().sub(av);
-    arrow(av,dir,pp,30);arrow(bv,dir.clone().negate(),pp,30);
-    const mid=av.clone().add(bv).multiplyScalar(.5).add(pp.clone().multiplyScalar(textOff||56));
+    arrow(av,dir,pp,18);arrow(bv,dir.clone().negate(),pp,18);
+    const mid=av.clone().add(bv).multiplyScalar(.5).add(pp.clone().multiplyScalar(textOff===undefined?22:textOff));
     label(str,mid.x,mid.y,mid.z);
   };
   const leader=(from,to,str)=>{
     const a=V(from),b=V(to),e=b.clone().add(new THREE.Vector3(60,0,0));
     line(a,b);line(b,e);
-    label(str,e.x+100,e.y+18,e.z,240);
+    label(str,e.x+70,e.y+12,e.z,360);
   };
   if(m.type==='vanity'){
-    dim([ox-(W+40)/2,hi+OFF+90,ZF],[ox+(W+40)/2,hi+OFF+90,ZF],[0,1,0],fmtDim(W+40),110);
-    dim([ox-W/2,hi+OFF-20,ZF],[ox+W/2,hi+OFF-20,ZF],[0,1,0],fmtDim(W),-60);
+    dim([ox-(W+40)/2,hi+OFF+55,ZF],[ox+(W+40)/2,hi+OFF+55,ZF],[0,1,0],fmtDim(W+40),60);
+    dim([ox-W/2,hi+OFF-12,ZF],[ox+W/2,hi+OFF-12,ZF],[0,1,0],fmtDim(W),-40);
     dim([ox-W/2-OFF,lo,oz+D/2],[ox-W/2-OFF,lo+bodyH,oz+D/2],[-1,0,0],fmtDim(bodyH));
     dim([ox+W/2+OFF,lo+20,oz-D/2],[ox+W/2+OFF,lo+20,oz+D/2],[0,1,0],fmtDim(D));
     dim([ox-W/2-2*OFF,0,oz+D/2],[ox-W/2-2*OFF,hi,oz+D/2],[-1,0,0],fmtDim(hi));
-    if(p.drawerCount>0){const dw=Math.round(M.drawerW),dx=ox+M.drawerX;dim([dx-dw/2,lo-110,ZF],[dx+dw/2,lo-110,ZF],[0,1,0],fmtDim(dw)+' / 抽屉',-60);}
+    if(p.drawerCount>0){const dw=Math.round(M.drawerW),dx=ox+M.drawerX;dim([dx-dw/2,lo-80,ZF],[dx+dw/2,lo-80,ZF],[0,1,0],fmtDim(dw)+' / 抽屉',-40);}
     if(p.basin!=='none'){
       const r=Math.round(M.basinR),bn=p.basinCount||1;
       for(let i=0;i<bn;i++){
         const bx=ox+(bn===1?0:(i===0?-W*.24:W*.24));
-        leader([bx,hi-6,oz],[bx+(i?70:-70),hi+70,ZF],O(M.basinShape)+' '+fmtDim(r*2)+'×'+fmtDim(Math.round(M.basinD)*2));
+        leader([bx,hi-6,oz],[bx+(i?70:-70),hi+125,ZF],O(M.basinShape)+' '+fmtDim(r*2)+'×'+fmtDim(Math.round(M.basinD)*2));
       }
     }
   }else if(m.type==='mirror'){
