@@ -83,6 +83,8 @@ canvas{display:block;width:100%;height:100%}
 .ctxbar button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 11px;font-size:12px;cursor:pointer;color:var(--text)}
 .ctxbar button:hover{border-color:var(--accent);background:var(--soft)}
 body.mode-render #warn,body.mode-render #issues,body.mode-render #ctxbar,body.mode-render .hint{display:none!important}
+#bgSeg[hidden]{display:none}
+body.mode-render #bgSeg{display:flex}
 
 /* 新手引导 */
 .guide{position:absolute;left:16px;bottom:60px;width:280px;background:#fff;border:1px solid var(--accent);border-radius:11px;padding:14px;z-index:6;box-shadow:0 8px 26px rgba(21,46,44,.16)}
@@ -157,9 +159,13 @@ tbody tr:hover{background:var(--bg)}
 .wiz{display:grid;grid-template-columns:1fr 1fr;gap:16px 26px}
 .q>label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px}
 .opts{display:flex;flex-wrap:wrap;gap:7px}
-.opt{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 13px;font:inherit;font-size:13px;color:var(--text);cursor:pointer;transition:all .18s}
+.opt{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 13px;font:inherit;font-size:13px;color:var(--text);cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:6px}
 .opt:hover{border-color:var(--accent);background:var(--soft)}
 .opt.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.opt svg{width:15px;height:15px;flex:0 0 auto}
+.opt[data-rec]::after{content:'荐';font-size:9px;color:#b8860b;border:1px solid #e8d08a;border-radius:4px;padding:0 3px}
+.opt.on[data-rec]::after{color:#fff;border-color:rgba(255,255,255,.6)}
+.menu.hi>summary{background:#fff3d6;border-color:#d9a400;box-shadow:0 0 0 3px rgba(217,164,0,.16)}
 
 .widthRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .widthRow input{width:120px}
@@ -210,6 +216,7 @@ tbody tr:hover{background:var(--bg)}
   <button class="btn" id="mToggle" data-i18n="panels">面板</button>
   <div class="seg" id="modes"><button data-m="design" class="on">设计</button><button data-m="dim">标注</button><button data-m="render">效果图</button></div>
   <div class="seg" id="views"><button data-v="persp" class="on">3D</button><button data-v="front">正面</button><button data-v="side">侧面</button><button data-v="top">俯视</button></div>
+  <div class="seg" id="bgSeg" hidden><button data-b="white" class="on">白墙</button><button data-b="grey">浅灰</button><button data-b="wood">木色</button></div>
   <button class="btn" id="fit" data-i18n="fit">适应视图</button>
   <div class="seg" id="units"><button data-u="mm" class="on">mm</button><button data-u="in">英寸</button></div>
   <button class="btn on" id="dims" data-i18n="dims">标注</button>
@@ -270,20 +277,20 @@ tbody tr:hover{background:var(--bg)}
     <p>选几项、填一个宽度，立即出图。细节进去再拖、再改数值。</p>
     <div class="wiz">
       <div class="q"><label>1 · 柜体怎么装</label><div class="opts" data-q="mount">
-        <button class="opt on" data-v="wall">挂墙</button><button class="opt" data-v="floor">落地</button><button class="opt" data-v="shelf">带侧柜</button>
+        <button class="opt on" data-v="wall" data-rec>挂墙</button><button class="opt" data-v="floor">落地</button><button class="opt" data-v="shelf">带侧柜</button>
       </div></div>
       <div class="q"><label>2 · 主柜多长（mm）</label><div class="widthRow">
         <input type="number" id="qWidth" value="900" min="450" max="1800" step="10">
-        <div class="chips" id="widthChips"><button data-w="600">600</button><button data-w="800">800</button><button data-w="900" class="on">900</button><button data-w="1200">1200</button><button data-w="1500">1500</button></div>
+        <div class="chips" id="widthChips"><button data-w="600">600</button><button data-w="800">800</button><button data-w="900" class="on" data-rec>900</button><button data-w="1200">1200</button><button data-w="1500">1500</button></div>
       </div></div>
       <div class="q"><label>3 · 台面与盆</label><div class="opts" data-q="basin">
-        <button class="opt on" data-v="岩板台下盆">岩板台下盆</button><button class="opt" data-v="岩板台上盆">岩板台上盆</button><button class="opt" data-v="陶瓷台下盆">陶瓷台下盆</button><button class="opt" data-v="双盆">双盆</button>
+        <button class="opt on" data-v="岩板台下盆" data-rec>岩板台下盆</button><button class="opt" data-v="岩板台上盆">岩板台上盆</button><button class="opt" data-v="陶瓷台下盆">陶瓷台下盆</button><button class="opt" data-v="双盆">双盆</button>
       </div></div>
       <div class="q"><label>4 · 门抽形式</label><div class="opts" data-q="front">
-        <button class="opt on" data-v="双抽">双抽</button><button class="opt" data-v="双门">双门</button><button class="opt" data-v="一门双抽">一门双抽</button><button class="opt" data-v="三抽">三抽</button>
+        <button class="opt on" data-v="双抽" data-rec>双抽</button><button class="opt" data-v="双门">双门</button><button class="opt" data-v="一门双抽">一门双抽</button><button class="opt" data-v="三抽">三抽</button>
       </div></div>
       <div class="q"><label>5 · 上面配什么</label><div class="opts" data-q="mirror">
-        <button class="opt on" data-v="双门镜柜">双门镜柜</button><button class="opt" data-v="单门镜柜">单门镜柜</button><button class="opt" data-v="圆镜">圆镜</button><button class="opt" data-v="不要">不要</button>
+        <button class="opt on" data-v="双门镜柜" data-rec>双门镜柜</button><button class="opt" data-v="单门镜柜">单门镜柜</button><button class="opt" data-v="圆镜">圆镜</button><button class="opt" data-v="不要">不要</button>
       </div></div>
     </div>
     <div class="startFoot"><button class="btn" id="startClose">先看默认方案</button><button class="btn primary" id="wizGen">生成方案</button></div>
@@ -620,14 +627,14 @@ const BRANDS=[
 ];
 let activeBrand='kohler';
 // ponytail: five coarse choices + one number; fine details stay in the inspector.
-const WIZ={mount:'wall',basin:'岩板台下盆',front:'双抽',mirror:'双门镜柜'};
+const WIZ={mount:'wall',basin:'岩板台下盆',front:'双抽',mirror:'双门镜柜',touched:{}};
 
 const state = {modules:[],selectedId:null,dims:true,notes:[]};
 let uid=1, unit='mm', history=[], hi=-1, currentView='persp';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- three setup ---------- */
-let renderer,scene,camera,controls,root,raycaster,floorPlane,gridMesh;
+let renderer,scene,camera,controls,root,raycaster,floorPlane,gridMesh,wallMesh;
 const matCache={},texCache={},pbrCache={},variantCache={};
 const HD_TEXTURES=!(window.matchMedia&&matchMedia('(max-width:900px)').matches);
 const assetTex={};
@@ -1236,8 +1243,14 @@ function rebuildModule(m){
 }
 const cycle=(list,cur)=>list[(Math.max(0,list.indexOf(cur))+1)%list.length];
 function ctxActions(m){
-  if(m.type==='vanity')return [
-    {t:'换门抽',a:'front'},{t:'层高比例',a:'split'},{t:'换拉手',a:'handle'},{t:m.params.open?'关门':'开门',a:'open'}];
+  if(m.type==='vanity'){
+    const mirrors=state.modules.filter(x=>x.type==='mirror'||x.type==='lens');
+    const synced=mirrors.length>0&&mirrors.every(x=>!x.params.wLock);
+    return [
+      {t:'宽 −50',a:'w-'},{t:'宽 +50',a:'w+'},{t:'换风格',a:'style'},
+      {t:synced?'同步镜柜':'单独镜柜',a:'sync'},
+      {t:'换门抽',a:'front'},{t:m.params.open?'关门':'开门',a:'open'}];
+  }
   if(m.type==='mirror')return [
     {t:`门 ${m.params.doors}`,a:'doors'},{t:'灯光',a:'light'},{t:m.params.open?'关门':'开门',a:'open'}];
   if(m.type==='lens')return [
@@ -1255,6 +1268,20 @@ function renderCtxBar(){
     const p=m.params;
     switch(b.dataset.a){
       case 'front': if(p.drawerCount>0){setParam('drawerCount',0);setParam('doorCount',2);}else{setParam('doorCount',0);setParam('drawerCount',2);}break;
+      case 'w-': setParam('width',p.width-50);break;
+      case 'w+': setParam('width',p.width+50);break;
+      case 'style': state.selectedId=null;renderProps();toast('选一套风格');return;
+      case 'sync': {
+        const ms=state.modules.filter(x=>x.type==='mirror'||x.type==='lens');
+        const off=ms.some(x=>x.params.wLock);
+        for(const x of ms){x.params.wLock=!off;x.params.bLock=!off;}
+        const v=state.modules.find(x=>x.type==='vanity');
+        if(!off&&v)for(const x of ms){
+          x.params.width=x.type==='lens'?Math.max(300,Math.min(1200,mirrorWidthFor(v.params.width))):mirrorWidthFor(v.params.width);
+          x.params.bottomHeight=mirrorBottomFor(v.params.topHeight);
+        }
+        commit();toast(off?'镜柜已恢复同步':'镜柜已单独锁定');return;
+      }
       case 'split': setParam('drawerSplit',p.drawerSplit>0.5?0.4:0.6);break;
       case 'handle': setParam('handle',cycle(['recessed','bar','knob','none'],p.handle));break;
       case 'doors': setParam('doors',(p.doors+1)%4);break;
@@ -1450,7 +1477,11 @@ function commit(){pushHistory();rebuildAll();renderBOM();renderProps();updateBad
 function restore(){rebuildAll();renderProps();renderBOM();updateBadge();}
 function undo(){if(hi>0){hi--;Object.assign(state,clone(history[hi]));restore();updateHistoryBtns();}}
 function redo(){if(hi<history.length-1){hi++;Object.assign(state,clone(history[hi]));restore();updateHistoryBtns();}}
-function updateHistoryBtns(){$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=history.length-1;}
+function updateHistoryBtns(){
+  $('#undo').disabled=hi<=0;$('#redo').disabled=hi>=history.length-1;
+  $('#undo').textContent=hi>0?`${T('undo')} ${hi}`:T('undo');
+  $('#undo').title=hi>0?`可撤销 ${hi} 步`:T('undo');
+}
 function addModule(type,preset={},x=null,z=0){
   const m={id:uid++,type,params:{...clone(DEFAULTS[type]),...preset},pos:{x:x===null?autoX():x,z:0}};
   m.pos.z=clampZ(m,z);
@@ -1648,24 +1679,40 @@ function wizardModules(){
   return out;
 }
 function applyWizard(){
+  const w=+$('#qWidth').value||900;
   state.modules=wizardModules();state.selectedId=state.modules[0]?.id||null;
-  commit();setView(currentView);hideStart();toast('方案已生成');
+  commit();setView(currentView);hideStart();setMode('render');
+  const menu=document.querySelector('.menu');menu.classList.add('hi');setTimeout(()=>menu.classList.remove('hi'),4000);
+  toast(`已生成 ${w} ${WIZ.basin} ${WIZ.front} 方案 · 可导出确认单`);
 }
 function wireWizard(){
   document.querySelectorAll('.opts').forEach(box=>box.addEventListener('click',e=>{
     const b=e.target.closest('.opt');if(!b)return;
-    WIZ[box.dataset.q]=b.dataset.v;
-    box.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
+    selectOpt(box.dataset.q,b.dataset.v,true);
   }));
+  const iconFor={mount:'cabinet',basin:'cab1',front:'drawers',mirror:'mirror'};
+  document.querySelectorAll('.opts').forEach(box=>{
+    const ic=ICONS[iconFor[box.dataset.q]];
+    if(ic)box.querySelectorAll('.opt').forEach(b=>b.insertAdjacentHTML('afterbegin',ic));
+  });
+  const selectOpt=(q,v,touched)=>{
+    WIZ[q]=v;if(touched)WIZ.touched[q]=true;
+    document.querySelector(`.opts[data-q="${q}"]`)?.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  };
+  const applyWidthRecommend=()=>{
+    const w=+$('#qWidth').value||900;
+    if(!WIZ.touched.basin)selectOpt('basin',w>=1200?'双盆':'岩板台下盆');
+    if(!WIZ.touched.front)selectOpt('front',w>=1200?'一门双抽':'双抽');
+    $('#widthChips').querySelectorAll('button').forEach(x=>{
+      x.classList.toggle('on',+x.dataset.w===w);
+      if(+x.dataset.w===(w>=1200?1200:900))x.setAttribute('data-rec','');else x.removeAttribute('data-rec');
+    });
+  };
   $('#widthChips').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
-    $('#qWidth').value=b.dataset.w;
-    $('#widthChips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    $('#qWidth').value=b.dataset.w;applyWidthRecommend();
   });
-  $('#qWidth').addEventListener('input',()=>{
-    const v=+$('#qWidth').value;
-    $('#widthChips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.w===v));
-  });
+  $('#qWidth').addEventListener('input',applyWidthRecommend);
   $('#wizGen').onclick=applyWizard;
 }
 const GUIDE=[
@@ -1767,11 +1814,22 @@ const STYLE_PACKS=[
   {n:'鼠尾草绿',d:'鼠尾草绿柜体 · 纯白台面 · 圆拉手',v:{material:'sage',countertop:'white',handle:'knob'}}
 ];
 const COMMON_KEYS={
-  vanity:['width','depth','height','basin','basinShape','basinW','basinD','basinCount','faucetCount','drawerCount','doorCount','mount','material'],
-  mirror:['width','height','doors','doorSplit','openSide','openShare','bottomShelf','smartMirror','led','lightStyle','material'],
+  vanity:['width','depth','height','basin','drawerCount','doorCount','material'],
+  mirror:['width','height','doors','openSide','led','material'],
   shelf:['width','height','shelves','open'],
   lens:['shape','width','height','led','lightStyle']
 };
+const ADV_GROUP=k=>({
+  width:'尺寸',depth:'尺寸',height:'尺寸',bottomHeight:'尺寸',topHeight:'尺寸',basinW:'尺寸',basinD:'尺寸',
+  basinDepth:'尺寸',doorSplit:'尺寸',drawerSplit:'尺寸',doorShare:'尺寸',handleLen:'尺寸',handleHole:'尺寸',
+  drainOffset:'尺寸',ledWidth:'尺寸',
+  basin:'造型',basinShape:'造型',basinCount:'造型',faucetCount:'造型',drawerCount:'造型',doorCount:'造型',
+  frontLayout:'造型',doorSide:'造型',openSide:'造型',openShare:'造型',bottomShelf:'造型',smartMirror:'造型',
+  shape:'造型',doors:'造型',shelves:'造型',open:'造型',dropPanel:'造型',flip:'造型',floatLight:'造型',
+  panelStyle:'造型',grip45:'造型',openFrom:'造型',openMode:'造型',lightStyle:'造型',
+  handle:'材质',hardware:'材质',material:'材质',countertop:'材质',frame:'材质',led:'材质',defog:'材质',
+  mount:'位置'
+})[k]||'造型';
 function renderProps(){
   const m=state.modules.find(x=>x.id===state.selectedId),box=$('#props');
   if(!m){
@@ -1812,7 +1870,13 @@ function renderProps(){
   const visible=f=>!f.show||f.show(m.params);
   for(const f of SCHEMAS[m.type])if(common.includes(f.k)&&visible(f))h+=fieldHtml(f);
   h+=`<details class="grp" id="advProps"${advOpen?' open':''}><summary>${T('advanced')}</summary>`;
-  for(const f of SCHEMAS[m.type])if(!common.includes(f.k)&&visible(f))h+=fieldHtml(f);
+  let lastGroup='';
+  for(const f of SCHEMAS[m.type]){
+    if(common.includes(f.k)||!visible(f))continue;
+    const g=ADV_GROUP(f.k);
+    if(g!==lastGroup){h+=`<div class="sect" style="margin:10px 0 6px">${g}</div>`;lastGroup=g;}
+    h+=fieldHtml(f);
+  }
   if(m.type==='mirror'||m.type==='lens')h+=`<button class="btn" id="relink" style="width:100%;margin:6px 0">恢复跟随主柜</button>`;
   const tune=m.params.tune||{},def=MATERIALS[m.params.material]||MATERIALS.white;
   const tuneSlider=(k,l,v)=>`<div class="field"><label>${l}<b>${(+v).toFixed(2)}</b></label><div class="row"><input type="range" data-k="${k}" min="0" max="1" step="0.05" value="${v}"><input type="number" data-num="${k}" value="${(+v).toFixed(2)}" step="0.05"></div></div>`;
@@ -1990,7 +2054,7 @@ function init(){
   const dl=new THREE.DirectionalLight(0xffffff,2.1);dl.position.set(900,1800,1200);dl.castShadow=true;
   dl.shadow.mapSize.set(2048,2048);dl.shadow.camera.left=-2500;dl.shadow.camera.right=2500;dl.shadow.camera.top=2500;dl.shadow.camera.bottom=-2500;scene.add(dl);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),new THREE.MeshStandardMaterial({color:0xe8ecee,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-  const wall=new THREE.Mesh(new THREE.PlaneGeometry(8000,4000),new THREE.MeshStandardMaterial({color:0xf4f6f7,roughness:1}));wall.position.set(0,2000,-D_WALL);wall.receiveShadow=true;scene.add(wall);
+  wallMesh=new THREE.Mesh(new THREE.PlaneGeometry(8000,4000),new THREE.MeshStandardMaterial({color:0xf4f6f7,roughness:1}));wallMesh.position.set(0,2000,-D_WALL);wallMesh.receiveShadow=true;scene.add(wallMesh);
   gridMesh=new THREE.GridHelper(8000,80,0xc9d2d6,0xdde3e6);gridMesh.position.y=1;scene.add(gridMesh);
   root=new THREE.Group();scene.add(root);
   raycaster=new THREE.Raycaster();floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
@@ -2148,7 +2212,8 @@ function snapshotViews(){
 }
 function openConfirmSheet(){
   const shots=snapshotViews();
-  const name=((projects.find(x=>x.id===currentPid)?.name)||'VanityLab').replace(/</g,'&lt;');
+  const pname=(projects.find(x=>x.id===currentPid)?.name)||'VanityLab';
+  const name=pname.replace(/</g,'&lt;');
   const v=state.modules.find(m=>m.type==='vanity');
   const basin=v?((v.params.basin==='none')?'无盆':`${v.params.basinCount||1} 盆 · ${O(v.params.basin)}`):'—';
   const dims=v?`${v.params.width} × ${v.params.depth} × ${v.params.height} mm`:'—';
@@ -2173,7 +2238,7 @@ th{background:#f2f5f5;font-weight:600}.sign{display:grid;grid-template-columns:1
 .sign div{border-top:1px solid #444;padding-top:5px;font-size:11px;color:#444}
 @media print{.bar button{display:none}body{max-width:none}}
 </style></head><body>
-<div class="bar"><h1>${name} · 客户确认单</h1><button onclick="window.print()">打印 / 存为 PDF</button></div>
+<div class="bar"><h1>${name} · 客户确认单</h1><div><button onclick="shareImage()">微信分享图</button> <button onclick="window.print()">打印 / 存为 PDF</button></div></div>
 <div class="meta"><span><b>尺寸：</b>${dims}</span><span><b>台面离地：</b>${top}</span><span><b>安装：</b>${mount}</span><span><b>台盆：</b>${basin}</span><span><b>日期：</b>${new Date().toLocaleDateString('zh-CN')}</span></div>
 <img class="hero" src="${shots.persp}" alt="效果图">
 <div class="views">
@@ -2184,6 +2249,28 @@ th{background:#f2f5f5;font-weight:600}.sign{display:grid;grid-template-columns:1
 <h2>物料清单</h2><table><thead><tr><th>部件</th><th>尺寸 (mm)</th><th>数量</th></tr></thead><tbody>${bomRows}</tbody></table>
 <h2>文字说明</h2><div style="font-size:11px;line-height:1.8">${(state.notes||[]).map(n=>'· '+n.text.replace(/</g,'&lt;')).join('<br>')||'无'}</div>
 <div class="sign"><div>客户签字：____________________</div><div>日期：____年__月__日</div><div>联系电话：____________________</div><div>门店确认：____________________</div></div>
+<script>
+function shareImage(){
+  const img=new Image();
+  img.onload=function(){
+    const c=document.createElement('canvas');c.width=750;c.height=1334;
+    const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,750,1334);
+    x.fillStyle='#16282a';x.font='bold 30px sans-serif';x.fillText(${JSON.stringify(pname)}+' · 浴室柜方案',36,58);
+    x.fillStyle='#66737a';x.font='18px sans-serif';x.fillText(${JSON.stringify(dims+' · '+basin+' · '+mount)},36,90);
+    const r=Math.min(678/img.width,620/img.height),w=img.width*r,h=img.height*r;
+    x.drawImage(img,(750-w)/2,112,w,h);
+    x.fillStyle='#16282a';x.font='bold 20px sans-serif';x.fillText('物料清单',36,770);
+    x.font='16px sans-serif';
+    const rows=${JSON.stringify(rows.map(r=>[bomName(r.part),r.size,r.qty]))};
+    rows.slice(0,8).forEach(function(row,i){x.fillText(row[0]+'  '+row[1]+'  ×'+row[2],36,806+i*28);});
+    x.fillStyle='#1f7a6f';x.fillRect(36,1210,678,60);
+    x.fillStyle='#fff';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText('VanityLab · 参数化浴室柜出图',375,1248);
+    const a=document.createElement('a');a.download=${JSON.stringify(pname)}+'-分享图.png';a.href=c.toDataURL('image/png');a.click();
+  };
+  img.src=document.querySelector('.hero').src;
+}
+<\/script>
 </body></html>`;
   const w=window.open('','_blank');
   if(w){w.document.open();w.document.write(html);w.document.close();toast('Confirm sheet ready');return;}
@@ -2209,7 +2296,7 @@ function setLang(l){
   document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));
   $('#search').placeholder=T('search');
   document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
-  renderLibrary();renderBrandTabs();renderBrandPresets();renderProps();renderBOM();updateBadge();updateCollisions();
+  renderLibrary();renderBrandTabs();renderBrandPresets();renderProps();renderBOM();updateBadge();updateCollisions();updateHistoryBtns();
 }
 $('#langSeg').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l);};
 $('#search').oninput=renderLibrary;
@@ -2265,8 +2352,16 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('pointerup',onUp);
 
 let mode='design';
+function setBackdrop(b){
+  const c={white:0xf4f6f7,grey:0xd9dfe2,wood:0xcbb59a}[b]||0xf4f6f7;
+  if(scene)scene.background=new THREE.Color(c);
+  if(wallMesh)wallMesh.material.color.setHex(c);
+  document.querySelectorAll('#bgSeg button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
+}
+$('#bgSeg').onclick=e=>{const b=e.target.closest('button');if(b)setBackdrop(b.dataset.b);};
 function setMode(v){
   mode=v;
+  $('#bgSeg').hidden=v!=='render';
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===v));
   document.body.classList.toggle('mode-render',v==='render');
   const dimOn=v==='dim'?true:(v==='render'?false:state.dims!==false);
@@ -2287,7 +2382,7 @@ try{
   if(fresh){state.modules=wizardModules();state.selectedId=state.modules[0]?.id||null;}
   uid=Math.max(1,...state.modules.map(m=>m.id+1));
   history=[clone(state)];hi=0;
-  $('#dims').classList.toggle('on',state.dims!==false);init();rebuildAll();setView('persp');renderLibrary();renderBrandTabs();renderBrandPresets();renderProjectUI();renderProps();renderBOM();updateHistoryBtns();updateBadge();setLang(lang);wireWizard();wireGuide();setMode('design');
+  $('#dims').classList.toggle('on',state.dims!==false);init();rebuildAll();setView('persp');renderLibrary();renderBrandTabs();renderBrandPresets();renderProjectUI();renderProps();renderBOM();updateHistoryBtns();updateBadge();setLang(lang);wireWizard();wireGuide();setMode('design');setBackdrop('white');
   if(fresh)showStart();
 }catch(err){loading.classList.add('err');loading.textContent='加载失败：'+err.message;console.error(err);}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
