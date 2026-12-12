@@ -1475,8 +1475,8 @@ function updateDimensions(){
         leader([bx,hi-6,oz],[bx+(i?70:-70),hi+125,ZF],O(M.basinShape)+' '+fmtDim(r*2)+'×'+fmtDim(Math.round(M.basinD)*2));
       }
     }
-    // 镜柜/镜片底边到台面顶面的净距（安装关键尺寸），读数与几何同源
-    const topY=(p.topHeight||850)+(p.counterThick||26);
+    // 镜柜/镜片底边到台面顶面的净距（安装关键尺寸），直接取 moduleYRange 顶面 hi（兼容挂墙/落地）
+    const topY=hi;
     for(const mm of state.modules){
       if(mm.id===m.id||!['mirror','lens'].includes(mm.type))continue;
       const y0=mm.params.bottomHeight||1080,gap=Math.round(y0-topY);
