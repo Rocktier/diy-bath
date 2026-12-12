@@ -400,7 +400,7 @@ const MATERIALS = {
 const DEFAULTS = {
   vanity:{handleHole:96,handleLen:128,basinDepth:150,drainOffset:0,width:900,depth:520,height:600,drawerCount:2,doorCount:0,drawerSplit:0.5,frontLayout:'stack',doorSide:'left',doorShare:0.45,panelStyle:'flat',dropPanel:false,hardware:'chrome',floatLight:false,grip45:false,handle:'recessed',basin:'integrated',basinShape:'roundRect',basinW:430,basinD:300,basinCount:1,faucetCount:'one',mount:'wall',topHeight:850,rot:0,open:0,material:'white',countertop:'stone',counterThick:26,overhang:'standard',backsplash:true},
   mirror:{width:900,height:700,depth:150,doors:2,doorSplit:0.5,openSide:'none',openShare:0.25,bottomShelf:false,smartMirror:false,led:true,lightStyle:'top',ledWidth:10,bottomHeight:1080,rot:0,open:0,material:'white',wLock:false,bLock:false},
-  shelf:{width:400,height:1600,depth:350,shelves:4,open:true,openMode:'full',openFrom:0.45,mount:'wall',rot:0,material:'oak'},
+  shelf:{width:400,height:1600,depth:350,shelves:4,open:0,openMode:'full',openFrom:0.45,mount:'wall',rot:0,material:'oak'},
   lens:{width:600,height:800,depth:30,shape:'rect',flip:0,frame:'graphite',led:true,lightStyle:'top',ledWidth:10,defog:false,bottomHeight:1000,rot:0,wLock:false,bLock:false}
 };
 const SCHEMAS = {
@@ -770,10 +770,11 @@ function roundRect(out,w,d,r,cx,cy){
 function basinHoles(p){
   if(p.basin==='none')return [];
   const M=cabinetMetrics(p),n=p.basinCount||1,out=[],bx=i=>n===1?0:(i===0?-p.width*.24:p.width*.24);
-  const dz=Math.max(-M.basinR+24,Math.min(p.drainOffset||0,M.basinR-24));
+  // R8：drainOffset 是左右偏移（X 轴），统一叫 dx，夹紧在盆胆内
+  const dx=Math.max(-M.basinR+24,Math.min(p.drainOffset||0,M.basinR-24));
   if(p.basin==='vessel'){
-    // 台上盆坐在台面上，只开一个排水孔；位置随 drainOffset 移动
-    for(let i=0;i<n;i++)out.push({x:bx(i)+dz,z:0,r:22});
+    // 台上盆坐在台面上，只开一个排水孔；位置随 drainOffset 左右移动
+    for(let i=0;i<n;i++)out.push({x:bx(i)+dx,z:0,r:22});
   }else{
     for(let i=0;i<n;i++)out.push({x:bx(i),z:0,shape:M.basinShape,w:M.basinR*2,d:M.basinD*2,r:M.basinCorner});
   }
@@ -867,7 +868,8 @@ function underGlow(g,W,D,fy,cx){
 }
 // 明装长拉手：两端安装脚柱的间距由 handleHole 驱动，杆长由 handleLen 驱动
 function barHandle(pv,x,y,z,span,pitch,col){
-  const m=mat(col||p.hardware||'chrome');
+  // 作用域里没有 p；col 已经由调用方传入（p.hardware），不能再回退到 p.hardware
+  const m=mat(col||'chrome');
   const p2=Math.max(16,Math.min(pitch||96,span*.6));
   for(const s of [-1,1])mesh(new THREE.CylinderGeometry(5,5,12,10),m,x+s*p2/2,y,z,pv).rotation.x=Math.PI/2;
   mesh(new THREE.CylinderGeometry(5,5,span,12),m,x,y,z+9,pv).rotation.z=Math.PI/2;
@@ -958,29 +960,32 @@ const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?1:-1),hx=x+hinge*dw/2,angle=h
     pv.rotation.x=p.open?0.9:0;fronts.push({pv,type:'drop',angle:0.9});
   }
   g.userData.fronts=fronts;
-  const ctY=fy+H+(M.counterThick||26)/2,bn=p.basinCount||1;
+  // 单一口径：台面中心 ctY、台面顶面 topSurfaceY 都由 ct 推导。
+  // 下游所有构件（挡水条/盆/排水盖/龙头）必须基于 topSurfaceY，
+  // 不能再写死 13/26/53/73——否则 counterThick 一改就悬空穿模。
+  const ct=M.counterThick||26,ctY=fy+H+ct/2,topSurfaceY=fy+H+ct,bn=p.basinCount||1;
   const cw=M.counterW,cx=0;
-  mesh(cutCounter(cw,M.counterD,M.counterThick||26,basinHoles(p)),mat(p.countertop,p.counterTint),cx,ctY,0,g);
+  mesh(cutCounter(cw,M.counterD,ct,basinHoles(p)),mat(p.countertop,p.counterTint),cx,ctY,0,g);
 
   // 挡水条可关；极简岩板一体盆常要求无挡水条
-  if(p.backsplash!==false)mesh(rbox(cw,80,18,3),mat(p.countertop,p.counterTint),cx,ctY+53,-M.counterD/2+9,g);
+  if(p.backsplash!==false)mesh(rbox(cw,80,18,3),mat(p.countertop,p.counterTint),cx,topSurfaceY+40,-M.counterD/2+9,g);
   const bx=i=>bn===1?0:(i===0?-W*.24:W*.24);
   const bw=M.basinR*2,bd=M.basinD*2,br=M.basinCorner;
+  // drainOffset 是左右偏移（X 轴），统一叫 dx，夹紧在盆内
+  const dx=Math.max(-M.basinR+24,Math.min(p.drainOffset||0,M.basinR-24));
   if(p.basin==='integrated'){
     for(let i=0;i<bn;i++){
-      // 台下盆：盆体向下延伸真实盆胆深度，顶面与台面齐平；排水盖随 drainOffset
+      // 台下盆：盆体从台面顶面向下垂 dep，内腔与排水盖放在台面顶面略下的可见位置
       const shape=M.basinShape,dep=p.basinDepth||150;
-      mesh(basinSolid(shape,bw,bd,dep,br),mat('basin'),bx(i),ctY+13-dep/2,0,g);
+      mesh(basinSolid(shape,bw,bd,dep,br),mat('basin'),bx(i),topSurfaceY-dep/2,0,g);
       const inner=matCache.basinInner||(matCache.basinInner=new THREE.MeshBasicMaterial({color:0xd7dcda,side:THREE.DoubleSide}));
-      mesh(basinSolid(shape,Math.max(80,bw-26),Math.max(80,bd-26),2,Math.max(8,br-8)),inner,bx(i),ctY+12,0,g);
-      const dz=Math.max(-M.basinR+24,Math.min(p.drainOffset||0,M.basinR-24));
-      mesh(new THREE.CylinderGeometry(9,9,3,16),mat('chrome'),bx(i)+dz,ctY-13-dep+6,0,g);
+      mesh(basinSolid(shape,Math.max(80,bw-26),Math.max(80,bd-26),2,Math.max(8,br-8)),inner,bx(i),topSurfaceY-1,0,g);
+      mesh(new THREE.CylinderGeometry(9,9,3,16),mat('chrome'),bx(i)+dx,topSurfaceY+1,0,g);
     }
   }else if(p.basin==='vessel'){
     for(let i=0;i<bn;i++){
-      mesh(basinSolid(M.basinShape,bw,bd,120,br),mat('basin'),bx(i),ctY+73,0,g);
-      const dz=Math.max(-M.basinR+24,Math.min(p.drainOffset||0,M.basinR-24));
-      mesh(new THREE.CylinderGeometry(9,9,4,16),mat('chrome'),bx(i)+dz,ctY+136,0,g);
+      mesh(basinSolid(M.basinShape,bw,bd,120,br),mat('basin'),bx(i),topSurfaceY+60,0,g);
+      mesh(new THREE.CylinderGeometry(9,9,4,16),mat('chrome'),bx(i)+dx,topSurfaceY+123,0,g);
     }
   }
   if(p.basin!=='none'){ // faucet only when there is a basin hole to mount it in
@@ -988,13 +993,13 @@ const hinge=n===1?(M.doorSide==='right'?1:-1):(i%2?1:-1),hx=x+hinge*dw/2,angle=h
     // 双盆可以选双龙头，各盆一个；单龙头仍在中间（图册两种都有）
     const fx=(p.faucetCount==='two'&&bn===2)?[bx(0),bx(1)]:[0];
     for(const x of fx){
-      // 龙头：底座 + 立柱 + 前伸的出水颈 + 向下的出水嘴 + 手柄。
-      mesh(new THREE.CylinderGeometry(26,30,14,20),mat('chrome'),x,ctY+7,fzF,g);
-      mesh(new THREE.CylinderGeometry(12,12,120,16),mat('chrome'),x,ctY+72,fzF,g);
-      const neck=mesh(new THREE.CylinderGeometry(11,11,90,16),mat('chrome'),x,ctY+130,fzF+38,g);
+      // 龙头全部相对 topSurfaceY 定位，不依赖台面厚度
+      mesh(new THREE.CylinderGeometry(26,30,14,20),mat('chrome'),x,topSurfaceY+7,fzF,g);
+      mesh(new THREE.CylinderGeometry(12,12,120,16),mat('chrome'),x,topSurfaceY+72,fzF,g);
+      const neck=mesh(new THREE.CylinderGeometry(11,11,90,16),mat('chrome'),x,topSurfaceY+130,fzF+38,g);
       neck.rotation.x=Math.PI/2;
-      mesh(new THREE.CylinderGeometry(10,10,36,16),mat('chrome'),x,ctY+112,fzF+78,g);
-      mesh(rbox(14,10,54,3),mat('chrome'),x,ctY+145,fzF+8,g);
+      mesh(new THREE.CylinderGeometry(10,10,36,16),mat('chrome'),x,topSurfaceY+112,fzF+78,g);
+      mesh(rbox(14,10,54,3),mat('chrome'),x,topSurfaceY+145,fzF+8,g);
     }
   }
   if(p.mount==='floor'){
@@ -1225,44 +1230,47 @@ function buildLens(p,g){
 }
 function buildShelf(p,g){
   const W=p.width,H=p.height,D=p.depth,T=18,y=H/2;
-  const half=p.openMode==='half',splitY=half?H*(p.openFrom||.45):0;
-  if(p.open&&!half)mesh(rbox(W,H,10,2),mat(p.material),0,y,-D/2,g);
-  else if(half)mesh(rbox(W,splitY,10,2),mat(p.material),0,splitY/2,-D/2,g);
-  else mesh(rbox(W,H,10,2),mat(p.material),0,y,-D/2,g);
+  // R4：结构（openMode）与开合动画（open）彻底解耦——
+  //   full=全开放层架（无门）；half=上段开放层板+下段双开门；closed=整扇门。
+  // half/closed 的门板实体永远建模，open 只控制门板旋转角度，BOM 行恒存在。
+  const mode=p.openMode||'full',half=mode==='half',closed=mode==='closed';
+  const splitY=half?H*Math.min(.7,Math.max(.2,p.openFrom||.45)):0;
+  mesh(rbox(W,H,10,2),mat(p.material),0,y,-D/2,g);
   mesh(rbox(T,H,D,2),mat(p.material),-W/2+T/2,y,0,g);
   mesh(rbox(T,H,D,2),mat(p.material),W/2-T/2,y,0,g);
   mesh(rbox(W,T,D,2),mat(p.material),0,T/2,0,g);
   mesh(rbox(W,T,D,2),mat(p.material),0,H-T/2,0,g);
+  if(half)mesh(rbox(W-2*T,T,D-2*T,2),mat(p.material),0,splitY-T/2,0,g); // 下柜顶板：上下分区
   const n=p.shelves||0;
-  if(!half)for(let i=1;i<=n;i++){
+  for(let i=1;i<=n;i++){
     const sy=T+(H-2*T)*i/(n+1);
     mesh(rbox(W-2*T,14,D-10,2),mat(p.material),0,sy,0,g);
   }
   const fronts=[];
   if(half){
-    const oh=H-splitY,os=Math.max(1,n||3);
-    for(let i=0;i<os;i++){const sy=splitY+oh*(i+.5)/os;mesh(rbox(W-2*T,14,D-10,2),mat(p.material),0,sy,0,g);}
-    // 两段门板各自建枢轴，能开合；合页在外侧、从两边往外开
-    for(const [cy,hh,side] of [[(splitY+H)/2,H-splitY-2*T,1],[splitY/2,splitY-2*T,-1]]){
-      const hx=side*(W/2-T-3),pv=new THREE.Group();pv.position.set(hx,cy,D/2-7);g.add(pv);
-      mesh(rbox(W-2*T,hh,14,4),mat(p.material,p.tint),-hx,0,0,pv);
-      const angle=-side*1.1;pv.rotation.y=p.open?angle:0;
+    // 下段双开门：合页在外侧、门板向外开（与主柜门同符号口径：h=-1 左合页负角）
+    const leafW=(W-2*T-4)/2,lh=splitY-T,cy=(T+splitY)/2;
+    for(const [xc,h] of [[-(leafW+4)/2,-1],[(leafW+4)/2,1]]){
+      const hx=xc+h*leafW/2,pv=new THREE.Group();pv.position.set(hx,cy,D/2-7);g.add(pv);
+      mesh(rbox(leafW,lh,14,4),mat(p.material,p.tint),xc-hx,0,0,pv);
+      const angle=h*1.1;pv.rotation.y=p.open?angle:0;
       fronts.push({pv,type:'door',angle});
     }
-  }
-  if(!p.open&&!half){
-    // 封闭式整块前门板也建枢轴，开门可见内部（背板已封）
+  }else if(closed){
+    // 整扇门：合页在右外侧，门板向左伸（中心 -hx），正角向外开、不蹭侧板
     const hx=W/2-T-3,pv=new THREE.Group();pv.position.set(hx,y,D/2-7);g.add(pv);
     mesh(rbox(W-2*T,H-2*T,14,4),mat(p.material,p.tint),-hx,0,0,pv);
-    const angle=-1.1;pv.rotation.y=p.open?angle:0;
+    const angle=1.1;pv.rotation.y=p.open?angle:0;
     fronts.push({pv,type:'door',angle});
   }
   if(p.mount==='floor')for(const sx of [-1,1])for(const sz of [-1,1])mesh(rbox(24,20,24,2),mat('dark'),sx*(W/2-40),10,sz*(D/2-40),g);
   g.userData.fronts=fronts;
-  if(p.open&&!half){for(let i=0;i<n;i++){
-    const sy=T+(H-2*T)*i/(n+1)+(H-2*T)/(n+1)/2;
-    mesh(rbox(W-2*T-10,(H-2*T)/(n+1)-10,8,3),mat('mirrorG'),0,sy,D/2-4,g);
-  }}
+  if(mode==='full'){ // 全开放层架的镜面背衬条：结构特征，跟随 openMode 而非 open
+    for(let i=0;i<n;i++){
+      const sy=T+(H-2*T)*i/(n+1)+(H-2*T)/(n+1)/2;
+      mesh(rbox(W-2*T-10,(H-2*T)/(n+1)-10,8,3),mat('mirrorG'),0,sy,D/2-4,g);
+    }
+  }
 }
 function buildModule(m){
   const g=new THREE.Group();g.userData.moduleId=m.id;
@@ -1312,7 +1320,7 @@ function ctxActions(m){
   if(m.type==='lens')return [
     {t:'形状',a:'shape'},{t:'灯光',a:'light'},{t:m.params.defog?'关除雾':'除雾',a:'defog'}];
   if(m.type==='shelf')return [
-    {t:`层板 ${m.params.shelves}`,a:'shelves'},{t:m.params.open?'关开放':'开放',a:'open'}];
+    {t:`层板 ${m.params.shelves}`,a:'shelves'},{t:m.params.open?'关门':'开门',a:'open'}];
   return [];
 }
 function renderCtxBar(){
@@ -1366,7 +1374,8 @@ function moduleYRange(m){
   const p=m.params;
   if(m.type==='vanity'){
     const lo=p.mount==='wall'?(p.topHeight||850)-p.height:0;
-    return {y1:lo,y2:lo+p.height+26};
+    // 台面顶面高度必须读动态 counterThick，不能写死 26
+    return {y1:lo,y2:lo+p.height+(p.counterThick||26)};
   }
   if(m.type==='mirror'){
     const lo=p.bottomHeight||1080;
@@ -1459,8 +1468,8 @@ function updateDimensions(){
         leader([bx,hi-6,oz],[bx+(i?70:-70),hi+125,ZF],O(M.basinShape)+' '+fmtDim(r*2)+'×'+fmtDim(Math.round(M.basinD)*2));
       }
     }
-    // 镜柜/镜片底边到台面顶面的净距（安装关键尺寸）
-    const topY=(p.topHeight||850)+26;
+    // 镜柜/镜片底边到台面顶面的净距（安装关键尺寸），读数与几何同源
+    const topY=(p.topHeight||850)+(p.counterThick||26);
     for(const mm of state.modules){
       if(mm.id===m.id||!['mirror','lens'].includes(mm.type))continue;
       const y0=mm.params.bottomHeight||1080,gap=Math.round(y0-topY);
@@ -1748,7 +1757,7 @@ function wizardModules(){
     l.pos.z=clampZ(l,0);out.push(l);
   }
   if(WIZ.mount==='shelf'){
-    const s={id:uid++,type:'shelf',params:{...clone(DEFAULTS.shelf),width:350,height:1600,depth:350,shelves:4,open:true,material:'oak'},pos:{x:Math.round((width/2+200)/50)*50,z:0}};
+    const s={id:uid++,type:'shelf',params:{...clone(DEFAULTS.shelf),width:350,height:1600,depth:350,shelves:4,open:0,material:'oak'},pos:{x:Math.round((width/2+200)/50)*50,z:0}};
     s.pos.z=clampZ(s,0);out.push(s);
   }
   return out;
@@ -1852,13 +1861,16 @@ function validate(m){
       if(n===2&&p.width*.48<2*r+40)out.push({msg:'Two basins overlap',z:'双盆相互重叠',fix:{basinCount:1}});
       const fz=-(p.depth*.31+60);
       if(Math.abs(fz)+14>p.depth/2+10)out.push({msg:'Faucet hole outside countertop',z:'龙头孔超出台面范围',fix:{depth:Math.ceil((Math.abs(fz)+24)*2/10)*10}});
-      // 台下盆胆向下延伸 basinDepth，检查是否穿到最上抽屉
+      // R7：台下盆胆向下延伸 basinDepth，盆底低于上抽顶缘 200mm 以上才判冲突
+      //（留 U 型槽/矮抽避让余量）；topSurfaceY 读动态 counterThick，
+      // fix 公式括号对准：topSurfaceY-(topDrawerY-200)，向下取整保证修复后确实消除
       if(p.basin==='integrated'){
         const fy0=p.mount==='wall'?(p.topHeight||850)-p.height:0;
-        const ct=fy0+p.height+13,bot=ct+13-(p.basinDepth||150);
+        const topSurfaceY=fy0+p.height+(p.counterThick||26);
+        const bot=topSurfaceY-(p.basinDepth||150);
         if(p.drawerCount>0){
           const topDrawerY=fy0+p.height-M.gD;
-          if(bot<topDrawerY-200)out.push({msg:'Basin conflicts with top drawer',z:'盆胆深度与上抽屉冲突，需缩深或改双门',fix:{basinDepth:Math.max(80,Math.round((ct+13-topDrawerY-200)/10)*10)}});
+          if(bot<topDrawerY-200)out.push({msg:'Basin conflicts with top drawer',z:'盆胆深度与上抽屉冲突，需缩盆胆或改 U 型矮抽',fix:{basinDepth:Math.max(80,Math.min(260,Math.floor((topSurfaceY-(topDrawerY-200))/10)*10))}});
         }
       }
     }
@@ -2115,11 +2127,19 @@ function compilePanels(){
       rows.push({part:'Side panels',size:`18×${p.height}×${p.depth}`,qty:2});
       if(p.shelves>0)rows.push({part:'Shelves',size:`${p.width-36}×14×${p.depth-10}`,qty:p.shelves});
       rows.push({part:'Top / bottom',size:`${p.width}×18×${p.depth}`,qty:2});
-      if(!p.open)rows.push({part:'Back panel',size:`${p.width-36}×${p.height-36}×10`,qty:1});
-      // 侧柜门板/合页（半开放两段、封闭一整块）
-      const doors=p.openMode==='half'?2:1;
-      if(!p.open||p.openMode==='half')rows.push({part:'Door fronts',size:`${p.width-36}×${p.height-36}×18`,qty:doors});
-      if(!p.open||p.openMode==='half')rows.push({part:'Hinges',size:'合页',qty:doors*2});
+      // 背板是结构件：全开放也保留，不再跟随 open 动画开关
+      rows.push({part:'Back panel',size:`${p.width-36}×${p.height-36}×10`,qty:1});
+      // R4：门板/合页只由 openMode 结构决定（half 下段双开 / closed 整扇），
+      // 与 open 开合动画无关——门关着门板也在，开门 BOM 行不消失
+      const mode=p.openMode||'full';
+      if(mode==='half'){
+        const leafW=Math.round((p.width-2*18-4)/2),lh=Math.round(p.height*Math.min(.7,Math.max(.2,p.openFrom||.45)))-18;
+        rows.push({part:'Door fronts',size:`${leafW}×${lh}×18`,qty:2});
+        rows.push({part:'Hinges',size:'合页',qty:4});
+      }else if(mode==='closed'){
+        rows.push({part:'Door fronts',size:`${p.width-36}×${p.height-36}×18`,qty:1});
+        rows.push({part:'Hinges',size:'合页',qty:2});
+      }
       if(p.mount==='floor')rows.push({part:'Support feet',size:'24×20×24',qty:4});
     }
   }
@@ -2142,7 +2162,8 @@ function setView(v){
   const size=box.isEmpty()?new THREE.Vector3(900,800,500):box.getSize(new THREE.Vector3());
   const max=Math.max(size.x,size.y,size.z,700);
   const dist=max*1.9;
-  const dir={persp:[0.85,0.62,1.25],front:[0,0.12,1],side:[1,0.12,0],top:[0,1,0.001]}[v];
+  // 正交立面必须严格平视，不能带俯角；persp 保留原斜视角
+  const dir={persp:[0.85,0.62,1.25],front:[0,0,1],side:[1,0,0],top:[0,1,0]}[v];
   // 正/侧/俯视改用正交投影（SketchUp 立面图标准）：无透视畸变，可直接比对尺寸
   const ortho=v!=='persp';
   activeCam=ortho?orthoCam:camera;
@@ -2155,7 +2176,11 @@ function setView(v){
     orthoCam.left=-span*asp/2;orthoCam.right=span*asp/2;
     orthoCam.top=span/2;orthoCam.bottom=-span/2;
     orthoCam.position.copy(c).addScaledVector(new THREE.Vector3(...dir).normalize(),dist);
-    orthoCam.up.set(0,1,0);orthoCam.lookAt(c);orthoCam.updateProjectionMatrix();
+    // top 视图视线沿 -Y，up 用 (0,1,0) 会万向锁翻转；改用 -Z 当屏幕上方。
+    // 每次 setView 重置 zoom，滚轮放大后点 Fit 能一键复位。
+    orthoCam.up.set(v==='top'?0:0,v==='top'?0:1,v==='top'?-1:0);
+    orthoCam.zoom=1;
+    orthoCam.lookAt(c);orthoCam.updateProjectionMatrix();
   }else{
     camera.position.copy(c).addScaledVector(new THREE.Vector3(...dir).normalize(),dist);
   }
@@ -2302,7 +2327,11 @@ function onMove(e){
     if(sf)nv=Math.max(sf.min,Math.min(sf.max,nv));
     if(nv!==m.params[drag.key]){
       m.params[drag.key]=nv;m.params.bLock=true;drag.moved=true;
-      rebuildModule(m);renderBOM();updateBadge();save();renderProps();
+      rebuildModule(m);renderBOM();updateBadge();save();
+      // R6：拖拽期间禁止 renderProps() 重建面板 DOM——只同步高度输入框数值
+      const fr=document.querySelector(`#props [data-k="${drag.key}"]`),fn=document.querySelector(`#props [data-num="${drag.key}"]`);
+      if(fr)fr.value=nv;
+      if(fn){fn.value=disp(nv);const fb=fn.closest('.field').querySelector('label b');if(fb)fb.textContent=disp(nv)+(unit==='in'?' in':' mm');}
     }
     return;
   }
@@ -2317,9 +2346,10 @@ function onMove(e){
     m.pos.x=nx;m.pos.z=nz;drag.moved=true;
     rebuildModule(m);
     // 主柜水平移动时，原本与它对齐（X 差 < 5mm）的镜柜/镜片跟随联动
+    // R6：未锁定（wLock=false）才跟随，原 !==false 把默认值算反了
     if(m.type==='vanity')for(const o of state.modules){
       if(o.id===m.id||!['mirror','lens'].includes(o.type))continue;
-      if(o.params.wLock!==false&&Math.abs(o.pos.x-oldX)<5){
+      if(!o.params.wLock&&Math.abs(o.pos.x-oldX)<5){
         o.pos.x=nx;o.pos.z=clampZ(o,o.pos.z);rebuildModule(o);
       }
     }
@@ -2372,15 +2402,19 @@ function withCleanScene(fn){
 function snapshotViews(){
   const savedView=currentView;
   const savedPos=camera.position.clone(),savedTarget=controls.target.clone();
+  const savedOrthoPos=orthoCam.position.clone(),savedOrthoZoom=orthoCam.zoom;
   const shots={};
   withCleanScene(()=>{for(const v of ['persp','front','side','top']){
     setView(v);
     renderer.render(scene,activeCam);
     shots[v]=renderer.domElement.toDataURL('image/png');
   }});
-  camera.position.copy(savedPos);controls.target.copy(savedTarget);controls.update();
-  currentView=savedView;
-  document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===savedView));
+  // 必须恢复 activeCam / controls.object：只恢复 camera.position 会让主画布
+  // 永久留在最后一次 top 的正交相机上（确认单后拖拽失效、画面卡死）。
+  setView(savedView);
+  camera.position.copy(savedPos);
+  orthoCam.position.copy(savedOrthoPos);orthoCam.zoom=savedOrthoZoom;orthoCam.updateProjectionMatrix();
+  controls.target.copy(savedTarget);controls.update();
   renderer.render(scene,activeCam);
   return shots;
 }
@@ -2550,6 +2584,9 @@ function setMode(v){
   $('#dims').classList.toggle('on',dimOn);
   if(gridMesh)gridMesh.visible=v!=='render';
   $('#ctxbar').classList.toggle('show',v==='design'&&!!state.selectedId);
+  // R8：效果图模式隐藏碰撞红框；退出时重建恢复（updateCollisions 重建即恢复可见）
+  if(v==='render'){if(collisionGroup)collisionGroup.visible=false;}
+  else updateCollisions();
   updateDimensions();
 }
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
