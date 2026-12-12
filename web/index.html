@@ -1405,6 +1405,9 @@ function updateCollisions(){
   const ids=collisionIds(),g=new THREE.Group();
   for(const id of ids){const c=root.children.find(x=>x.userData.moduleId===id);if(c)g.add(new THREE.BoxHelper(c,0xc0392b));}
   collisionGroup=g;scene.add(g);
+  // R8 自复审补丁：效果图模式重建（如 render 模式下点击选中触发本函数）不留红框。
+  // 所有调用都发生在 let mode 声明之后（boot 阶段），无 TDZ 风险
+  if(mode==='render')g.visible=false;
   const warn=$('#warn');
   if(warn){warn.style.display=ids.size?'block':'none';warn.textContent=ids.size?`⚠ ${ids.size} ${lang==='zh'?'个组件':'component'+(ids.size>1?'s':'')}${lang==='zh'?'':' '}${T('overlap')}`:'';}
 }
@@ -1619,17 +1622,18 @@ function setParam(k,v){
   }
   if(m.type==='vanity'&&(k==='width'||k==='topHeight'))followMirror(k,v);
   m.pos.z=clampZ(m,m.pos.z);
-  rebuildModule(m);renderBOM();updateBadge();save();
+  // 尺寸/布局变化同样会建立或消除组件间重叠，红框与 ⚠ 需同步刷新
+  rebuildModule(m);updateCollisions();renderBOM();updateBadge();save();
 }
 function setPos(axis,v){
   const m=state.modules.find(x=>x.id===state.selectedId);if(!m)return;
   m.pos[axis]=axis==='x'?Math.round(v/10)*10:clampZ(m,Math.round(v/10)*10);
-  rebuildModule(m);renderBOM();updateBadge();save();
+  rebuildModule(m);updateCollisions();renderBOM();updateBadge();save();
 }
 function setRot(v){
   const m=state.modules.find(x=>x.id===state.selectedId);if(!m)return;
   m.params.rot=(+v+360)%360;
-  rebuildModule(m);renderBOM();updateBadge();save();
+  rebuildModule(m);updateCollisions();renderBOM();updateBadge();save();
 }
 
 /* ---------- UI: library ---------- */
@@ -2360,7 +2364,7 @@ function onMove(e){
 }
 function onUp(e){
   renderer.domElement.style.cursor='';
-  if(drag){const moved=drag.moved;drag=null;controls.enabled=true;downPt=null;updateCenterGuide(null);if(moved)pushHistory();return;}
+  if(drag){const moved=drag.moved;drag=null;controls.enabled=true;downPt=null;updateCenterGuide(null);if(moved){pushHistory();updateSelection();}return;}
   if(!downPt)return;const d=Math.hypot(e.clientX-downPt.x,e.clientY-downPt.y);downPt=null;if(d>4)return;
   const id=pick(e);state.selectedId=id;updateSelection();renderProps();updateBadge();
 }

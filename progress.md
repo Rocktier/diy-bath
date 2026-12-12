@@ -52,3 +52,10 @@
 - R7：`basinDepth=260` 告警 → 一键修复 230 → 告警消除。
 - R8：重叠红框 → 效果图模式无红框 → 切回设计恢复；`drainOffset=100` 排水盖左→右偏移。
 - 测试数据已清空（clearAll），未污染用户方案。
+
+### 自复审（同日 · 提交后重读 `5e27539` diff，新发现 3 项并已修复实测）
+- **N1**：`updateCollisions()` 重建时不看 `mode` —— 效果图模式下点击选中组件（`onDown → updateSelection`）会把碰撞红框重新建出来。修复：重建后 `mode==='render'` 时 `g.visible=false`。
+- **N2**（既有缺陷）：`setPos`/`setParam`/`setRot` 与拖拽结束都不刷新碰撞红框与 ⚠ 横幅 —— 位置改了、重叠建立了，警告要等下次点选才出现。修复：三处设置函数加 `updateCollisions()`；`onUp` 拖拽结束 `moved` 时补 `updateSelection()`。实测：setPos 建立重叠后 ⚠ 立即出现，切回设计红框恢复。
+- **N3**（开发体验）：`_serve.js` 无 `Cache-Control` 头，HTTP 启发式缓存导致改完代码 reload 吃旧 `index.html`（SW 对导航是 network-first 但 `fetch()` 命中 HTTP 缓存）。修复：所有响应加 `Cache-Control: no-cache`。
+- 补充边界实测全部通过：双盆+15mm 台面俯视（校验器正确提示 800 柜双盆需 ≥1000）、落地侧柜支撑脚 BOM、撤销/重做五步往返状态一致、全程控制台零错误。
+- 已知可接受项（不改）：台上盆排水盖位于盆沿上方 3mm（复审指定值）；SCHEMAS 侧柜 `open` 标签「开放式」现语义为门板开合（纯文案）。
