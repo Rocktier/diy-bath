@@ -53,3 +53,24 @@
 **P2**：清理 `deskSide/deskShare/deskTop` 死字段，`underGlow` 点光源 120000→30000。模块化拆分评估后不做——单文件零构建是当前架构底线，拆模块会破坏该约束。
 
 **验证**：50 个 tile、控制台 0 错误；正交三视图、确认单（684KB srcdoc）、PNG 导出（155KB dataURL）、CSV 内容、镜柜 BOM 均通过。task_plan 12 项勾选全部完成，HANDOFF 各问题标记已修复。
+
+### 阶段 59：自动化自测发现并修复 NaN 几何（2026-12-12）
+
+写页面内自动测试脚本（静态源码断言 + DOM 操作 + 截图字节指纹）逐项复验 15 项修复。
+自测**发现一个手动验证漏掉的真 bug**：
+
+- **现象**：选主柜后控制台刷 12 条 `BufferGeometry.computeBoundingBox/Sphere: NaN`，每次重建 +6 条。
+- **定位**：动态 patch `THREE.BufferGeometry.prototype.setAttribute` 抓堆栈，指向
+  `updateDimensions() → line()`。根因是阶段 58 新增的「镜底净距」标注直接写
+  `line([mx,topY,...],[mx,y0,...])` 传裸数组，而 `line()` 内部 `setFromPoints`
+  需要 `Vector3`——其它调用都先经 `V()` 转换，唯独这处漏了。
+- **修复**：`line(V([...]),V([...]))`，NaN 警告归零。另清 `LABEL_ZH` 残留的 `deskSide` 映射。
+
+**自测方法论教训**：
+- 后台标签的 rAF 被节流，`drawImage(canvas)` / `toDataURL()` 读不到新帧，几何变化测不出——
+  改用 harness 截图的**字节数**做指纹才可靠（basinDepth 150→260：106634→106575→110685）。
+- 断言要按实际源码写（`,fp=footprint(m)` 而非 `const fp=footprint(m)`）；中文界面
+  BOM 部件名是中文（`合页`），别拿英文名断言。
+- 累积 19 个组件 + 旋转 90° 会让相机跟不上、画布空白——自测前清 localStorage 重来。
+
+**最终：15/15 项通过，控制台零错误。**

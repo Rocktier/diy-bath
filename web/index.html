@@ -345,7 +345,7 @@ const TOAST_ZH={'Handle updated':'拉手已更新','PNG exported':'PNG 已导出
   'Design cleared':'设计已清空','Template saved':'模板已保存','Auto-fixed':'已自动修复','Fronts opened':'门板已打开',
   'Fronts closed':'门板已关闭','Cannot delete the only project':'不能删除唯一的方案','Select a vanity first':'请先选择柜体'};
 const MAT_ZH={white:'哑光白',cream:'暖白',sage:'鼠尾草绿',navy:'海军蓝',graphite:'石墨灰',oak:'原木橡木',walnut:'胡桃木',black:'黑色',stone:'石材台面',marble:'大理石',brass:'拉丝黄铜',concrete:'混凝土',terrazzo:'水磨石'};
-const LABEL_ZH={dropPanel:'下翻面板',handleHole:'拉手孔距',handleLen:'拉手长度',basinDepth:'盆胆深度',drainOffset:'排水口偏移',width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',openSide:'开放格',openShare:'开放格占比',panelStyle:'门板线条',floatLight:'柜底悬浮灯',grip45:'斜切拉手',hardware:'五金材质',deskSide:'梳妆台',deskShare:'梳妆区占比',deskTop:'梳妆台面',openMode:'开放方式',openFrom:'开放起点',flip:'翻起角度',bottomShelf:'底部置物台',smartMirror:'智能镜',handle:'拉手',basin:'盆型',basinShape:'盆形状',basinW:'盆长',basinD:'盆宽',basinCount:'盆数量',faucetCount:'龙头数',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',counterThick:'台面厚度',overhang:'台面外探',backsplash:'挡水条',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
+const LABEL_ZH={dropPanel:'下翻面板',handleHole:'拉手孔距',handleLen:'拉手长度',basinDepth:'盆胆深度',drainOffset:'排水口偏移',width:'宽度',depth:'深度',height:'柜体高度',drawerCount:'抽屉数',doorCount:'门板数',drawerSplit:'上抽占比',frontLayout:'门抽布局',doorSide:'开门方向',doorShare:'门区占比',openSide:'开放格',openShare:'开放格占比',panelStyle:'门板线条',floatLight:'柜底悬浮灯',grip45:'斜切拉手',hardware:'五金材质',openMode:'开放方式',openFrom:'开放起点',flip:'翻起角度',bottomShelf:'底部置物台',smartMirror:'智能镜',handle:'拉手',basin:'盆型',basinShape:'盆形状',basinW:'盆长',basinD:'盆宽',basinCount:'盆数量',faucetCount:'龙头数',doorSplit:'左门占比',shape:'镜片形状',frame:'边框',lightStyle:'灯光样式',ledWidth:'灯条宽度',defog:'除雾',mount:'安装方式',topHeight:'台面离地高',counterThick:'台面厚度',overhang:'台面外探',backsplash:'挡水条',bottomHeight:'柜底离地高',material:'饰面',countertop:'台面',doors:'门板数',led:'LED 灯',shelves:'层板数',open:'开放式'};
 const OPT_ZH={flat:'平板',framed:'线框门板',fluted:'格栅纹理',ringRect:'环绕灯带',chrome:'镀铬',brass:'黄铜',full:'全开放',half:'半开放',closed:'封闭',notched:'切角形',stack:'上下叠',split:'左右分区',left:'左开',right:'右开',both:'两侧',center:'中间',archLeft:'左拱形',archRight:'右拱形',top:'顶灯条',back:'背光',ring:'环形跑道灯',sides:'双侧灯',front:'前发光',rect:'方形',circle:'圆形',ellipse:'椭圆形',capsule:'跑道形',arch:'异形拱门',graphite:'石墨灰',brass:'拉丝黄铜',recessed:'隐形拉手',bar:'明装长拉手',knob:'圆形拉手',none:'无',one:'单龙头',two:'双龙头',standard:'标准',integrated:'台下盆',vessel:'台上盆',roundRect:'圆角方盆',square:'方盆',round:'圆盆',oval:'椭圆盆',wall:'挂墙',floor:'落地',stone:'石材',marble:'大理石',white:'哑光白',black:'黑色',oak:'橡木'};
 const GROUP_ZH={'Lighting (on selection)':'灯光（作用于选中组件）','Lens':'镜片','Cabinets':'柜体','Fronts & Storage':'门板与收纳','Mirror':'镜柜','Hardware (on selection)':'五金（作用于选中组件）'};
 const TILE_ZH={
@@ -1466,7 +1466,7 @@ function updateDimensions(){
       const y0=mm.params.bottomHeight||1080,gap=Math.round(y0-topY);
       if(gap>0&&gap<900){
         const mx=mm.pos.x, mz=mm.pos.z;
-        line([mx,topY,mz+D/2],[mx,y0,mz+D/2]);
+        line(V([mx,topY,mz+D/2]),V([mx,y0,mz+D/2]));
         label('镜底净距 '+fmtDim(gap),mx,y0-gap/2,mz+D/2+OFF,340);
       }
     }
