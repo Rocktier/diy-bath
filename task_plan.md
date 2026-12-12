@@ -6,19 +6,19 @@
 - **产品定位**：Web 先行（零构建、零外网依赖、PWA 可离线），兼顾桌面 Electron 打包与移动端触控。
 
 ## 当前阶段（Current Phase）
-**阶段 58：严苛复审不通过 → 退回修复 8 项回归与漏改问题**
+**阶段 59：R1–R8 全部修复完毕 · 浏览器实测通过 · 待复审**
 
-上一轮修复（`9ab42ef`, `6029205`）经复审发现 8 项新引入 Bug 与未修透问题（确认单后主相机卡死、`barHandle` 引用未定义 `p`、动态台面厚度导致台盆/龙头/挡水条悬空错位、侧柜开门门板消失、正交视角与联动逻辑缺陷等）。详见 [HANDOFF.md](./HANDOFF.md) 第 3 节（`R1–R8`）。
+上一轮退回的 8 项问题已全部清零（R1/R2/R3/R5 及 R8 一半为接手前工作区已修，本轮补齐 R4/R6/R7/R8 其余部分），逐条验收记录见 [HANDOFF.md](./HANDOFF.md) 第 3 节。
 
-## 退回重修清单（R1–R8 · 必须全部清零）
-- [ ] **R1**：修复 `snapshotViews()` 截图后未恢复 `activeCam` 与 `controls.object` 导致主画布卡死俯视图的问题
-- [ ] **R2**：修复 `barHandle()` 引用未定义变量 `p` 的潜在崩溃
-- [ ] **R3**：修复引入 `counterThick` 后所有台面关联构件（台盆/排水盖/挡水条/龙头/`moduleYRange`/`updateDimensions`）仍硬编码 `13/26` 导致的悬空穿模，并恢复台下盆排水盖可见性
-- [ ] **R4**：修复 `buildShelf` & `compilePanels` 将侧柜“开门动画”与“开放式结构”混用导致开门时门板和 BOM 消失的问题，修正 `half` 门板 3mm 偏差
-- [ ] **R5**：修复正交投影 `front`/`side` 倾角、`top` 视图 `up` 轴及 `orthoCam.zoom` 未复位问题
-- [ ] **R6**：修复 `onMove` 主柜-镜柜联动 `wLock !== false` 布尔写反，并移除墙面拖拽时的高频 `renderProps()` 调用
-- [ ] **R7**：修复 `validate()` 盆胆深度冲突阈值算错（`>234mm`）与一键修复公式括号缺失
-- [ ] **R8**：统一 `drainOffset` 偏移方向命名，并在 `setMode('render')` 隐藏 `collisionGroup` 红框
+## 退回重修清单（R1–R8 · ✅ 全部清零）
+- [x] **R1**：`snapshotViews()` 循环后 `setView(savedView)` 恢复 `activeCam`/`controls.object`，主画布不再卡死俯视图
+- [x] **R2**：`barHandle()` 改 `mat(col||'chrome')`，缺 `hardware` 字段不崩溃
+- [x] **R3**：台面关联构件统一 `topSurfaceY` 口径（读动态 `counterThick`），台下盆排水盖回到台面顶面可见位置
+- [x] **R4**：`buildShelf()` 重构——结构只由 `openMode` 决定、`open` 只驱动动画；`half`=上开放+下双门（补下柜顶板）、`closed`=整扇门；门板/合页 BOM 行恒在；门板铰链符号改外开（原 `angle=-side*1.1` 开进柜体）；`DEFAULTS.shelf.open` 改 0
+- [x] **R5**：正交视图无倾角、top `up=(0,0,-1)`、每次 `setView` 重置 `orthoCam.zoom=1`
+- [x] **R6**：联动条件改 `!o.params.wLock`；墙面拖拽 `onMove` 移除 `renderProps()`，改局部同步输入框
+- [x] **R7**：`validate()` 盆胆冲突改读动态 `counterThick`，fix 公式括号修正 `topSurfaceY-(topDrawerY-200)` 向下取整夹紧 80–260
+- [x] **R8**：`drainOffset` 偏移统一命名 `dx`（左右 X 轴）；`setMode('render')` 隐藏 `collisionGroup`，退出经 `updateCollisions()` 恢复
 
 ## 已通过验收条目（阶段 58 首轮）
 - [x] `ledBasic()` 未定义崩溃修复、下翻面板 X 轴动画、纯开门空心围框、`split` 门抽组合解除互斥、开放格镜柜 BOM 口径统一、CSV 导出单位语言统一、PNG 洁净导出、`DEFAULTS` 死字段清理。
