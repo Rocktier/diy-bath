@@ -1319,8 +1319,12 @@ function ctxActions(m){
     {t:`门 ${m.params.doors}`,a:'doors'},{t:'灯光',a:'light'},{t:m.params.open?'关门':'开门',a:'open'}];
   if(m.type==='lens')return [
     {t:'形状',a:'shape'},{t:'灯光',a:'light'},{t:m.params.defog?'关除雾':'除雾',a:'defog'}];
-  if(m.type==='shelf')return [
-    {t:`层板 ${m.params.shelves}`,a:'shelves'},{t:m.params.open?'关门':'开门',a:'open'}];
+  if(m.type==='shelf'){
+    // 全开放(full)无门板，开合按钮是假按钮；half/closed 才显示
+    const acts=[{t:`层板 ${m.params.shelves}`,a:'shelves'}];
+    if((m.params.openMode||'full')!=='full')acts.push({t:m.params.open?'关门':'开门',a:'open'});
+    return acts;
+  }
   return [];
 }
 function renderCtxBar(){
@@ -1607,6 +1611,10 @@ function setParam(k,v){
   }
   if((m.type==='mirror'||m.type==='lens')&&k==='width')m.params.wLock=true;
   if((m.type==='mirror'||m.type==='lens')&&k==='bottomHeight')m.params.bLock=true;
+  // F2：select 型参数会影响其他字段的显隐与按钮状态（openMode→开合按钮、
+  // openSide→开放格占比、mount→脚垫行……），变更后重建属性面板保持 UI 同步；
+  // basin 在上面分支已处理。select 是低频操作，重建无性能顾虑。
+  if(sf&&sf.t==='select'&&k!=='basin')renderProps();
   if(k==='material'||k==='countertop'){
     const d=MATERIALS[v]||MATERIALS.white;
     m.params.tune={r:d.r,m:d.m||0,cc:d.cc||0};
@@ -1988,7 +1996,7 @@ function renderProps(){
     <div class="field" style="flex:1"><label>Z<b>${m.pos.z}</b></label><input type="number" data-pos="z" value="${m.pos.z}" step="10"></div>
   </div>
   <div class="field"><label>${T('rotation')}</label><div class="seg" id="rotSeg">${[0,90,180,270].map(r=>`<button data-r="${r}" ${r===(m.params.rot||0)?'class="on"':''}>${r}°</button>`).join('')}</div></div>
-  ${m.params.open!==undefined?`<button class="btn" id="openFronts" style="width:100%;margin-bottom:6px">${m.params.open?T('closeFronts'):T('openFronts')}</button>`:''}
+  ${m.params.open!==undefined&&!(m.type==='shelf'&&(m.params.openMode||'full')==='full')?`<button class="btn" id="openFronts" style="width:100%;margin-bottom:6px">${m.params.open?T('closeFronts'):T('openFronts')}</button>`:''}
   </details></details>
   <details class="grp" id="noteBox"><summary>文字说明</summary>
     <div id="noteList"></div>

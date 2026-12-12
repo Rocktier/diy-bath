@@ -59,3 +59,10 @@
 - **N3**（开发体验）：`_serve.js` 无 `Cache-Control` 头，HTTP 启发式缓存导致改完代码 reload 吃旧 `index.html`（SW 对导航是 network-first 但 `fetch()` 命中 HTTP 缓存）。修复：所有响应加 `Cache-Control: no-cache`。
 - 补充边界实测全部通过：双盆+15mm 台面俯视（校验器正确提示 800 柜双盆需 ≥1000）、落地侧柜支撑脚 BOM、撤销/重做五步往返状态一致、全程控制台零错误。
 - 已知可接受项（不改）：台上盆排水盖位于盆沿上方 3mm（复审指定值）；SCHEMAS 侧柜 `open` 标签「开放式」现语义为门板开合（纯文案）。
+
+### 独立复审（同日 · 全量扫描 + 实操验收，新发现 2 项并已修复实测）
+- **扫描结论**：`!==false` 残余均为「默认 true」语义的正确用法；`renderProps()` 无一处位于拖拽/高频路径；`53/73/136/fy+H+13` 等旧台面常量零残留；`ctY` 仅用于台面本体中心。
+- **F1（假按钮）**：全开放式（`full`）侧柜无门板，但快捷条与属性面板仍显示「开门/关门」no-op 按钮。修复：两处按钮按 `openMode!=='full'` 条件显示。实测 full 隐藏、closed 出现且可用。
+- **F2（陈旧面板）**：select 型参数（`openMode`/`openSide`/`mount` 等）切换后属性面板不重建，`openFronts` 按钮、`openShare` 显隐等状态陈旧（既有缺陷，此前仅 `basin` 特判）。修复：`setParam` 对 select 型（除 basin）统一 `renderProps()`，select 低频无性能顾虑。实测 closed↔full 往返按钮同步显隐。
+- **实操验收**：下翻面板柜开门动画无报错；英寸单位宽度 35.43 in 转换正确；确认单四视图（效果/正/侧/俯）图片全部渲染成功。
+- 测试数据再次清空；`_serve.js` no-cache 头生效后热更新验证无缓存干扰。
