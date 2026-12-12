@@ -27,3 +27,29 @@
 
 ### 下一步
 由接手 Agent 按 [HANDOFF.md](./HANDOFF.md) 优先级依次修复 P0 → P1 → P2，每修完一组需在本地浏览器实测验证并更新台账。
+
+## 阶段 58：HANDOFF 全量修复完成（2026-12-12）
+
+按 HANDOFF.md 清单逐项修复 P0 → P1 → P2，全部在 `node web/_serve.js` + 浏览器逐项验证，控制台零错误。
+
+**P0（7 项，全部修复）**：
+1. `ledBasic()` → `ledCore()`，镜片除雾不再 ReferenceError 崩溃。
+2. `animateFronts()` 显式区分 `drop`，下翻面板绕 X 轴翻，不再斜插进柜体。
+3. `basinDepth`（台下盆向下延伸真实盆胆深度）、`drainOffset`（台面孔与排水盖同步移动）、`handleHole`（明装拉手双安装脚柱）三个假参数接入几何，validate 增加盆底与上抽屉冲突、杆长小于孔距校验；实测拖 basinDepth canvas 指纹变化。
+4. 柜体一律空心板式围框（背板/顶底/两侧），纯开门柜加内部层板，开门见柜腔不是实心块。
+5. `setParam` 与 `sync` 两处互斥都改成仅 stack 生效；split 允许门抽共存（实测门 2 + 抽 3），切 split 自动补齐 1 门 1 抽；`doorSide` 控制门区左右。
+6. 抽出 `mirrorLayout()` / `mirrorWidths()` 作为单一口径，buildMirror 与 compilePanels 共用；开放格镜门总宽与 3D 严格一致，补开放格层板/隔板/底部置物台/智能镜 BOM 行。
+7. BOM CSV 固定 mm 出图（拆单口径），表头不跟界面单位变；部件名按当前语言 `bomName()`；实测切 inch 后表头仍是 mm、中文部件名。
+
+**P1（6 项，全部修复）**：
+- 台下盆真实盆胆深度 + 上抽屉冲突校验；背板下水检修口示意。
+- 台面厚度 `counterThick`、外探 `overhang`（零外探/标准）、挡水条 `backsplash` 开关，同步 BOM 与贴墙基准。
+- 三视图改 `OrthographicCamera`，按投影方向定视锥（不再侧视缩成一条）；ResizeObserver 同步。
+- `updateDimensions()` 用 `footprint()` 交换宽深，旋转标注不穿插；新增镜底到台面净距标注。
+- 墙面组件在正视图/Shift 下按墙面平面求交竖直拖动改安装高度（10mm 吸附、schema 夹紧）；主柜水平移动时对齐的镜柜/镜片随动。
+- 侧柜半开放/封闭门板建枢轴可开合，`mount` 落地脚垫，BOM 补门板/合页/支撑脚。
+- 效果图/PNG 导出用 `withCleanScene()` 临时隐藏碰撞红框与对齐虚线（当前版本无选中框）。
+
+**P2**：清理 `deskSide/deskShare/deskTop` 死字段，`underGlow` 点光源 120000→30000。模块化拆分评估后不做——单文件零构建是当前架构底线，拆模块会破坏该约束。
+
+**验证**：50 个 tile、控制台 0 错误；正交三视图、确认单（684KB srcdoc）、PNG 导出（155KB dataURL）、CSV 内容、镜柜 BOM 均通过。task_plan 12 项勾选全部完成，HANDOFF 各问题标记已修复。
