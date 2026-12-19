@@ -1,9 +1,11 @@
 {
   "name": "vanitylab",
-  "version": "0.1.0",
-  "description": "Parametric bathroom cabinet designer (Three.js)",
+  "version": "1.0.0",
+  "description": "VanityLab Studio — Parametric Bathroom Cabinet Designer",
   "main": "main.js",
   "scripts": {
+    "serve": "node _serve.js",
+    "test": "node --test tests/core.test.js",
     "start": "electron .",
     "build:win": "electron-builder --win",
     "build:mac": "electron-builder --mac",
@@ -14,9 +16,19 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "com.vanitylab.designer",
-    "productName": "VanityLab",
-    "files": ["index.html", "main.js", "manifest.webmanifest", "icon.svg", "sw.js", "assets/**/*"],
+    "appId": "com.vanitylab.studio",
+    "productName": "VanityLab Studio",
+    "files": [
+      "index.html",
+      "main.js",
+      "manifest.webmanifest",
+      "icon.svg",
+      "sw.js",
+      "src/**/*",
+      "styles/**/*",
+      "vendor/**/*",
+      "assets/**/*"
+    ],
     "win": { "target": "nsis" },
     "mac": { "target": "dmg" },
     "linux": { "target": "AppImage" }
