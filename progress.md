@@ -38,7 +38,7 @@
 
 ---
 
-## 会话：2026-12-21 · 阶段 62–63 桌面 / iPad 发行底座（待推送）
+## 会话：2026-12-21 · 阶段 62–63 桌面 / iPad 发行底座（commit fff89e9，已推送）
 
 ### 阶段 62 · Tauri v2 + 离线 License
 - `core/edition.js`：读宿主注入 `window.__VANITYLAB_EDITION__`，浏览器可用 `?edition=` 预览；`global_pro` 隐藏云菜单、不发 `/api`。

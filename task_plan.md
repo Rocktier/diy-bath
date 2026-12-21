@@ -4,7 +4,7 @@
 打造具备 **Software Award 级设计质感**、对标 SketchUp/Shapr3D 但门槛极低的垂直参数化浴室柜 3D 软件，采用「**国内 SaaS（门店/工厂订阅）+ 国外买断制（macOS/Windows/iPad 独立发行）**」双轨商业模式。
 
 ## 当前阶段（Current Phase）
-**阶段 62–63：桌面 / iPad 发行底座（✅ 脚手架完成，待推送）**
+**阶段 62–63：桌面 / iPad 发行底座（✅ 脚手架完成，commit fff89e9，已推送）**
 
 Tauri v2 壳（EDITION 注入 + 离线 Ed25519 License）、Capacitor iPad 壳配置已就位；13/13 单测 + 浏览器 0 报错。生产接棒：支付渠道、签名公证、原生相册、订阅云后端；鸿蒙跳过（桌面交接文档已给鸿蒙 Agent）。
 
