@@ -68,11 +68,14 @@ web/
 - 验收：`node --test web/tests/core.test.js` 11/11；真实浏览器验证 0 控制台错误，云同步 1 方案/2 组件，体验版水印、导购版门禁、门店版模板、在线/离线分享页均通过。
 - **生产接棒（必须）**：把 mock 登录换成微信扫码 + 后端签名 token，把 `.data/store.json` 换成 Cloudflare Workers/D1 或轻量云 + Postgres，接支付回调与订阅到期校验；水印/权益必须服务端二次校验，前端门禁仅作体验。
 
-### 阶段 62 · 国外买断制桌面发行（Tauri v2）
-- 在 `macos/` 与 `windows/` 引入 **Tauri v2**（复用 `web/` 产物，包体 < 15MB，替代臃肿 Electron）。
-- 增加构建环境变量 `EDITION=cn_saas | global_pro` 隔离国内微信/云端模块与国外纯离线买断体验。
-- 接入 **Lemon Squeezy / Paddle** 支付与 **Ed25519 离线签名 License Key** 验证（支持 Indie \$89 / Pro \$199 买断 + 1 年更新）。
-- macOS Universal 包完成 Developer ID 签名与 Apple Notarization 公证，准备 Product Hunt 与 Mac App Store 首发。
+### 阶段 62 · 国外买断制桌面发行（Tauri v2）— 进行中
+- 在 `desktop/` 引入 **Tauri v2**（复用 `web/` 产物，包体 < 15MB，替代 Electron）；`macos/`、`windows/` 为平台说明指针。
+- `EDITION=cn_saas | global_pro` 隔离：`core/edition.js` 读宿主注入的 `window.__VANITYLAB_EDITION__`（浏览器可用 `?edition=` 预览）。`global_pro` 隐藏云账号菜单、不发 `/api` 请求。
+- **Ed25519 离线 License 已落地**：`core/license.js` 用 WebCrypto 验签/到期校验；`web/tools/license.mjs` 负责 keygen 与签发（私钥不入库）；账号菜单支持导入 License。支付与公钥注入由宿主完成。
+- 待接棒：Lemon Squeezy / Paddle 支付回调、公钥注入构建脚本、macOS Developer ID 签名与 Notarization、商店材料。
 
-### 阶段 63 · iPad 门店谈单版（Capacitor）
-- 在 `ios/`、`android/` 封装 Capacitor 壳，针对 iPad 横屏 + Apple Pencil 优化双指缩放、手势防误触与离线相册直存高定提案长图。
+### 阶段 63 · iPad 门店谈单版（Capacitor）— 进行中
+- 在 `ios/`、`android/` 封装 Capacitor 壳（`capacitor.config.json` / `mobile/README.md`），针对 iPad 横屏 + Apple Pencil 优化双指缩放、手势防误触与离线相册直存高定提案长图。
+
+### 鸿蒙端 — 主线跳过
+- 由专门的鸿蒙 Agent 接手；交接文档：`C:\Users\Dang\Desktop\VanityLab-鸿蒙交接.md`（仅关键文件指针与铁律）。

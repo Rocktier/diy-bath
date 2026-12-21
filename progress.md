@@ -26,7 +26,7 @@
 
 ---
 
-## 会话：2026-12-21 · 阶段 61 国内 SaaS 闭环（本地开发版 · 待推送）
+## 会话：2026-12-21 · 阶段 61 国内 SaaS 闭环（本地开发版 · commit 22d1997，已推送）
 
 - 拉取远端 `dc67f0d`（Gemini 阶段 60 模块化重构），按其 HANDOFF 接棒阶段 61；用户确认走国内 SaaS 路线。
 - 新增纯内核：`core/entitlement.js`（三档权益与水印）、`core/quote-template.js`（三套报价模板）、`core/state.js`（设计器与分享页共用的规范化入口），并接入 `DEFAULT_PRICING.templateId` 与中英 I18N。
@@ -35,3 +35,24 @@
 - 修复：`wireAccountMenu` 选择器作用域错误导致水印未初始化；`sheet.js` 变量 TDZ；`sw.js` 缓存 `/api/` 导致云同步读到空响应（改 v4 并排除 API）；启动时未把默认方案写入当前方案导致上传空文档。
 - 验证：`node --test web/tests/core.test.js` 11/11；真实浏览器 0 控制台错误，云同步 1 方案/2 组件，体验版 PDF 带水印、导购版分享/门店版模板与成本权限、在线与离线只读分享页均通过。
 - 生产接棒：mock 登录→微信扫码 + 服务端签名 token；`.data`→Workers/D1 或轻量云 + Postgres；支付回调与订阅到期；权益必须服务端二次校验（详见 HANDOFF.md）。
+
+---
+
+## 会话：2026-12-21 · 阶段 62–63 桌面 / iPad 发行底座（待推送）
+
+### 阶段 62 · Tauri v2 + 离线 License
+- `core/edition.js`：读宿主注入 `window.__VANITYLAB_EDITION__`，浏览器可用 `?edition=` 预览；`global_pro` 隐藏云菜单、不发 `/api`。
+- `core/license.js`：WebCrypto Ed25519 验签与到期校验；`web/tools/license.mjs` 提供 keygen / sign（私钥仅环境变量或本地文件，已 gitignore）；账号菜单可导入 License 文件。
+- `desktop/`：Tauri v2 壳（`frontendDist: ../web`、`devUrl: 127.0.0.1:8765`），`build.rs` 把 `EDITION` 与可选的 `VANITYLAB_LICENSE_PUB` 编译进二进制，`lib.rs` 用 `WebviewWindowBuilder::from_config(...).initialization_script()` 在文档启动前注入；`build.mjs` 暂存 web 产物并按 edition 构建；`macos/README.md`、`windows/README.md` 为平台指针。
+- 待接棒：支付渠道密钥/webhook、公钥注入生产构建、Developer ID 签名与 Notarization、Windows 签名、商店材料。
+
+### 阶段 63 · Capacitor iPad 壳
+- `capacitor.config.json`（webDir `web`）、`mobile/README.md`、`mobile/EDITION.md`、`ios/README.md`、`android/README.md`；原生目录保留 `.gitkeep`。
+- 待接棒：原生相册保存、iPad 真机手势/安全区验证、上架。
+
+### 鸿蒙
+- 按用户要求本轮跳过；交接文档已写到 `C:\Users\Dang\Desktop\VanityLab-鸿蒙交接.md`（仅关键文件指针与铁律）。
+
+### 验证
+- `node --test web/tests/core.test.js` 13/13；`?edition=global_pro` 浏览器实测：0 控制台错误、云按钮隐藏、License 导入入口可见、水印生效；Node 生成密钥对 / 浏览器侧 Ed25519 验签交叉通过。
+- Tauri/Capacitor 壳仅完成配置与脚本，未执行 cargo/npm install，未做真机或签名验证。

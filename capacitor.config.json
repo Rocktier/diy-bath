@@ -1,0 +1,16 @@
+{
+  "appId": "com.vanitylab.studio",
+  "appName": "VanityLab",
+  "webDir": "web",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "allowNavigation": []
+  },
+  "ios": {
+    "contentInset": "always"
+  },
+  "android": {},
+  "plugins": {}
+}

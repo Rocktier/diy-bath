@@ -1,0 +1,16 @@
+{
+  "name": "vanitylab-studio-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tauri v2 desktop shell for VanityLab Studio (reuses ../web)",
+  "scripts": {
+    "dev": "node scripts/build.mjs dev",
+    "build": "node scripts/build.mjs build",
+    "build:cn": "node scripts/build.mjs build cn_saas",
+    "build:global": "node scripts/build.mjs build global_pro",
+    "icon": "npx --no-install tauri icon ../web/icon.svg"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

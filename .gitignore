@@ -1,4 +1,5 @@
 node_modules/
 web/.data/
+web/tools/license-private*.json
 *.log
 .DS_Store

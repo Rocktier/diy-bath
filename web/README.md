@@ -1,6 +1,6 @@
 # VanityLab Studio
 
-参数化浴室柜 3D 工作台：原生 ES Modules + 本地 Three.js r160，零构建、零外网。内部 mm，界面中/英双语言，单位 mm / 小数英寸 / 美标分数英寸。
+参数化浴室柜 3D 工作台：原生 ES Modules + 本地 Three.js r160，零构建、零外网。内部 mm，界面中/英双语言，单位 mm / 小数英寸 / 美标分数英寸。两种发行版：`cn_saas`（国内云订阅）与 `global_pro`（海外离线买断，Ed25519 License）；浏览器开发可用 `?edition=global_pro` 预览。
 
 ## 运行
 
@@ -20,6 +20,13 @@ node web/_serve.js        # 从仓库根目录执行
 - **报价模板**：报价页可切「高定提案 / 门店报价单 / 工厂拆单」，模板控制提案单的版式、报价明细与开料表显隐；成本与毛利视图仅门店版可用。
 
 本地 API：`/api/health`、`/api/auth/mock`、`/api/me`、`/api/subscribe`、`/api/projects`、`/api/shares`、`/api/logout`。Service Worker 已排除 `/api/`，避免读到过期响应。
+
+## 阶段 62 · 海外离线买断版
+
+- `core/edition.js` 读宿主注入的 `window.__VANITYLAB_EDITION__`；`global_pro` 隐藏云账号菜单、不发 `/api` 请求。
+- `core/license.js` 用 WebCrypto 校验 Ed25519 签名与有效期；公钥由宿主注入 `window.__VANITYLAB_LICENSE_PUB__`，未注入时按体验版处理。账号菜单可导入 license 文件。
+- 签发工具：`node web/tools/license.mjs keygen [privateOut]` 与 `node web/tools/license.mjs sign --tier store --days 365`（私钥走环境变量或本地文件，不入库）。
+- Tauri v2 壳在 `desktop/`；`EDITION=cn_saas|global_pro` 由 `desktop/scripts/build.mjs` 注入；`macos/`、`windows/` 是平台指针。支付、签名/公证、商店材料待接棒。
 
 ## 核心能力
 
@@ -48,11 +55,13 @@ tests/core.test.js      Node 原生单测（node --test）
 ## 验证
 
 ```bash
-node --test web/tests/core.test.js   # 11/11
+node --test web/tests/core.test.js   # 13/13
 ```
 
-## 待办（阶段 62–63）
+## 待办
 
-- 生产云后端（Cloudflare Workers / 阿里云轻量 + Postgres）、微信扫码登录、订阅鉴权、门店模板云同步、支付回调。
-- 桌面端由 Electron 迁移 Tauri v2，并加 `EDITION=cn_saas|global_pro` 隔离；iPad Capacitor 谈单版。
-- `package.json` 目前仍是 Electron 脚本，与上述规划尚未对齐；`main.js` 在 `file://` 下加载 ESM 受限，需改为本地服务或 Tauri。
+- **61P 生产化**：微信扫码登录、云后端（Workers/D1 或轻量云 + Postgres）、支付回调与订阅到期、服务端权益校验。
+- **62 收尾**：Lemon Squeezy / Paddle 支付、License 公钥注入构建、Developer ID 签名与 Notarization、Windows 代码签名、商店材料。
+- **63 收尾**：Capacitor 原生相册保存、iPad 真机手势与安全区验证、上架。
+- 鸿蒙端由专门 Agent 接手，本轮跳过；交接文档在桌面 `VanityLab-鸿蒙交接.md`。
+- `web/package.json` 仍保留 Electron 脚本；`main.js` 在 `file://` 下加载 ESM 受限，桌面发行以 `desktop/` 的 Tauri 为准。

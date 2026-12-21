@@ -16,6 +16,8 @@ import { compileBOM, computeQuote, buildBomCSV, bomPartLabel } from './core/bom.
 import { exportDXF } from './core/dxf.js';
 import { sanitizeState as sanitizeCore } from './core/state.js';
 import { canUse, watermarkText, tierLabel, FEATURES } from './core/entitlement.js';
+import { detectEdition, isCloudEdition, isOfflineEdition } from './core/edition.js';
+import { LICENSE_KEY, verifyLicense, licenseTier, publicKeyFromHost } from './core/license.js';
 import { templateFor, templateFooter, templateOptions } from './core/quote-template.js';
 import { CloudClient, loadSession, saveSession, clearSession } from './cloud/client.js';
 import { accountMenuHtml } from './ui/account.js';
@@ -56,7 +58,9 @@ let uid = 1, history = [], hi = -1;
 let renderer, scene, camera, orthoCam, activeCam, controls, root, roomGroup, collisionGroup, gridMesh, raycaster, floorPlane, centerGuide;
 let dimCtrl = null;
 let toastTimer = null;
-let session = loadSession();          // { token, tier, user }
+const edition = detectEdition();
+let session = isCloudEdition(edition) ? loadSession() : { token: '', tier: 'trial', user: 'license' };
+let licenseOk = false;
 const cloud = new CloudClient('/api');
 
 const T = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
@@ -88,7 +92,7 @@ function applyWatermark() {
 function renderAccountMenu() {
   const el = $('#accountBody');
   if (!el) return;
-  el.innerHTML = accountMenuHtml(session, lang);
+  el.innerHTML = accountMenuHtml(session, lang, edition, licenseOk);
   wireAccountMenu();
 }
 
@@ -96,6 +100,15 @@ function refreshAccount() {
   renderAccountMenu();
   applyWatermark();
   renderRightPanel();
+}
+
+async function applyLicense() {
+  if (!isOfflineEdition(edition)) return;
+  const text = localStorage.getItem(LICENSE_KEY) || '';
+  const res = await verifyLicense(text, publicKeyFromHost());
+  licenseOk = !!res.ok;
+  session = { token: '', tier: licenseOk ? licenseTier(res.payload) : 'trial', user: 'license' };
+  refreshAccount();
 }
 
 function requireFeature(feature) {
@@ -107,6 +120,17 @@ function requireFeature(feature) {
 
 function wireAccountMenu() {
   const $a = s => $('#accountBody').querySelector(s);
+  const importBtn = $a('#importLicense');
+  if (importBtn) importBtn.onclick = () => $a('#licenseFile').click();
+  const licenseFile = $a('#licenseFile');
+  if (licenseFile) licenseFile.onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    localStorage.setItem(LICENSE_KEY, (await f.text()).trim());
+    await applyLicense();
+    toast(licenseOk ? (lang === 'zh' ? '离线授权已验证' : 'Offline license verified')
+      : (lang === 'zh' ? '授权文件无效或已过期' : 'Invalid or expired license'));
+  };
   const login = $a('#loginDev');
   if (login) login.onclick = async () => {
     const tier = $a('#devTier').value;
@@ -1709,6 +1733,7 @@ function wireUI() {
 /* ---------- 启动入口 ---------- */
 try {
   loadPrefs();
+  if (isOfflineEdition(edition)) applyLicense().catch(err => console.warn('license check failed', err));
   loadProjects();
   currentPid = projects[0].id;
   Object.assign(state, sanitizeState(projects[0].data));

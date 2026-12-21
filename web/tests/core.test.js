@@ -11,6 +11,8 @@ import { exportDXF } from '../src/core/dxf.js';
 import { sanitizeState } from '../src/core/state.js';
 import { canUse, normalizeTier, watermarkText, planCards, FEATURES } from '../src/core/entitlement.js';
 import { templateFor, templateOptions, templateFooter } from '../src/core/quote-template.js';
+import { detectEdition, isCloudEdition, isOfflineEdition, EDITION_GLOBAL } from '../src/core/edition.js';
+import { encodeLicense, verifyLicense, licenseTier, decodeLicense } from '../src/core/license.js';
 
 test('公英制与美标分数英寸换算解析', () => {
   assert.equal(formatDim(900, 'mm'), '900 mm');
@@ -124,6 +126,37 @@ test('门店报价模板：配置、双语名称与备注由单一数据源驱�
   assert.deepEqual(templateOptions('zh').map(o => o.id), ['standard', 'store', 'factory']);
   assert.ok(templateFooter('store', 'zh').includes('30 天'));
   assert.ok(templateFooter('store', 'en').includes('30 days'));
+});
+
+test('发行版识别：默认国内云版，注入后切换海外离线版', () => {
+  assert.equal(detectEdition(), 'cn_saas');
+  assert.equal(isCloudEdition('cn_saas'), true);
+  assert.equal(isOfflineEdition(EDITION_GLOBAL), true);
+  globalThis.__VANITYLAB_EDITION__ = EDITION_GLOBAL;
+  assert.equal(detectEdition(), EDITION_GLOBAL);
+  delete globalThis.__VANITYLAB_EDITION__;
+});
+
+test('离线 License：Ed25519 验签、到期与篡改检测', async () => {
+  const kp = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const pub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+  const pubB64u = btoa(String.fromCharCode(...pub)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const payload = { tier: 'store', edition: 'global_pro', exp: Date.now() + 86400000 };
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  const sig = new Uint8Array(await crypto.subtle.sign('Ed25519', kp.privateKey, bytes));
+  const license = encodeLicense(payload, sig);
+
+  const ok = await verifyLicense(license, pubB64u);
+  assert.equal(ok.ok, true);
+  assert.equal(licenseTier(ok.payload), 'store');
+  assert.equal(decodeLicense(license).payload.tier, 'store');
+
+  const expired = await verifyLicense(license, pubB64u, Date.now() + 172800000);
+  assert.equal(expired.reason, 'expired');
+
+  const bad = encodeLicense(payload, new Uint8Array(sig.length));
+  assert.equal((await verifyLicense(bad, pubB64u)).reason, 'bad_signature');
+  assert.equal((await verifyLicense(license, '')).reason, 'no_license_or_key');
 });
 
 test('sanitizeState 单一入口：共享给设计器与只读分享页', () => {
