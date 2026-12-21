@@ -45,7 +45,8 @@ export const DEFAULT_PRICING = {
   markup: 1.0,             // 零售报价系数（1.0 = 直接展示标价，可设成本加成）
   showCost: false,         // 是否在报价区显示底价对比
   studioName: 'VanityLab Studio',
-  studioPhone: ''
+  studioPhone: '',
+  templateId: 'standard'       // 'standard' | 'store' | 'factory'（门店版解锁）
 };
 
 export const DEFAULTS = {
@@ -337,7 +338,12 @@ export const I18N = {
     part: 'Part', size: 'Size (mm)', qty: 'Qty', edge: 'Edge',
     newP: 'New', saveAs: 'Save As', rename: 'Rename', delP: 'Delete', saveJson: 'Export JSON', openJson: 'Import JSON', clear: 'Clear',
     estTotal: 'Est. Quote', totalArea: 'Board Area', edgeLen: 'Edge Banding',
-    themeLight: 'Light', themeDark: 'Dark', notesTitle: 'Callout Notes', addNote: 'Add'
+    themeLight: 'Light', themeDark: 'Dark', notesTitle: 'Callout Notes', addNote: 'Add',
+    account: 'Account', tier: 'Plan', upgrade: 'Upgrade', logout: 'Sign out',
+    cloudSync: 'Cloud sync', cloudPush: 'Upload plans', cloudPull: 'Download plans',
+    cloudSynced: 'Plans synced', shareLink: 'Read-only 3D link', copyLink: 'Copy link',
+    locked: 'Upgrade required', quoteTemplate: 'Quote template', planTitle: 'Choose your plan',
+    loginDev: 'Dev sign-in', watermarkTip: 'Trial exports carry a watermark'
   },
   zh: {
     tagline: '参数化浴室柜设计工作台',
@@ -359,7 +365,12 @@ export const I18N = {
     part: '板件 / 五金', size: '规格 (mm)', qty: '数量', edge: '封边',
     newP: '新建', saveAs: '另存为', rename: '重命名', delP: '删除', saveJson: '导出 JSON', openJson: '导入 JSON', clear: '清空',
     estTotal: '实时参考报价', totalArea: '展开板材', edgeLen: '封边总长',
-    themeLight: '浅色', themeDark: '深色', notesTitle: '图纸标注说明', addNote: '添加'
+    themeLight: '浅色', themeDark: '深色', notesTitle: '图纸标注说明', addNote: '添加',
+    account: '账号与会员', tier: '当前版本', upgrade: '升级', logout: '退出登录',
+    cloudSync: '方案云同步', cloudPush: '上传方案', cloudPull: '下载方案',
+    cloudSynced: '方案已同步', shareLink: '只读 3D 分享链接', copyLink: '复制链接',
+    locked: '该功能需升级后使用', quoteTemplate: '报价单模板', planTitle: '选择版本',
+    loginDev: '开发模式登录', watermarkTip: '体验版出图含水印'
   }
 };
 

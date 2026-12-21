@@ -63,6 +63,11 @@
       </div>
     </details>
 
+    <details class="menu" id="accountMenu">
+      <summary class="btn icon-only" id="accountBtn" title="Account / SaaS">◎</summary>
+      <div class="menu-pop" id="accountBody"></div>
+    </details>
+
     <details class="menu" id="exportMenu">
       <summary class="btn primary" data-i18n="export">出图与导出</summary>
       <div class="menu-pop">
@@ -86,6 +91,7 @@
   <div class="viewport" id="viewport">
     <div id="loading">正在初始化 Studio 3D 渲染引擎…</div>
     <div class="dim-overlay" id="dimOverlay"></div>
+    <div class="watermark" id="watermark" hidden></div>
 
     <!-- 实时报价与选中规格胶囊 -->
     <div class="quote-hud" id="quoteHud" title="点击打开报价与开料表">

@@ -23,3 +23,15 @@
 ### 3. 真实浏览器双轮视觉与功能验收（`http://127.0.0.1:8765/`）
 - **首轮实测**：0 Console Error / 0 404；验证 U 型抽屉开合、L 型左墙、实时报价与 23 行工厂开料表、Pro Dark + EN + 分数英寸 + American Shaker 36" 与提案单预览全部通过；抓出 3 项视觉/细节瑕疵（Shaker 门板线框以合页偏移居中、标注胶囊轻微重叠、英文 BOM 残留部分中文边封/五金词）。
 - **二轮修复复测**：修复 `doorFrame`/`flutes` 居中偏移 `cx = x - hx`、重构标注位置消除一切重叠、补全英文 BOM 与报价表全量双语；复测截图（`final_step_64.png`）确认闭门严丝合缝、标注零重叠、0 报错通过验收。
+
+---
+
+## 会话：2026-12-21 · 阶段 61 国内 SaaS 闭环（本地开发版 · 待推送）
+
+- 拉取远端 `dc67f0d`（Gemini 阶段 60 模块化重构），按其 HANDOFF 接棒阶段 61；用户确认走国内 SaaS 路线。
+- 新增纯内核：`core/entitlement.js`（三档权益与水印）、`core/quote-template.js`（三套报价模板）、`core/state.js`（设计器与分享页共用的规范化入口），并接入 `DEFAULT_PRICING.templateId` 与中英 I18N。
+- 云客户端 `cloud/client.js`：同源 `/api` 优先，断网退化为 localStorage；`_serve.js` 增加零依赖本地 API（mock 登录/订阅/方案同步/分享/登出），数据写 `web/.data/`，新增 `.gitignore`。
+- UI：顶栏账号菜单（套餐卡/登录/同步/分享）、体验版水印（提案单 PDF、微信长图、4K PNG 与画布）、GLB/CSV/成本/模板门禁；报价页模板切换；`share.html` + `share.js` 只读 3D 页（在线 `?id=` 与离线 `?d=` 两种）。
+- 修复：`wireAccountMenu` 选择器作用域错误导致水印未初始化；`sheet.js` 变量 TDZ；`sw.js` 缓存 `/api/` 导致云同步读到空响应（改 v4 并排除 API）；启动时未把默认方案写入当前方案导致上传空文档。
+- 验证：`node --test web/tests/core.test.js` 11/11；真实浏览器 0 控制台错误，云同步 1 方案/2 组件，体验版 PDF 带水印、导购版分享/门店版模板与成本权限、在线与离线只读分享页均通过。
+- 生产接棒：mock 登录→微信扫码 + 服务端签名 token；`.data`→Workers/D1 或轻量云 + Postgres；支付回调与订阅到期；权益必须服务端二次校验（详见 HANDOFF.md）。

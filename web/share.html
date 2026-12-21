@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>VanityLab · 只读方案预览</title>
+<link rel="stylesheet" href="styles/studio.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}
+</script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#eef2f4}
+.share-top{position:fixed;top:0;left:0;right:0;height:52px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid #dde5e8;font:600 13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#141c1f}
+.share-top a{color:#0f766e;text-decoration:none;font-size:12px}
+.share-top .tag{margin-left:auto;font-size:11px;font-weight:500;color:#647378}
+#shareView{position:fixed;inset:52px 0 0}
+#shareLoading{position:absolute;inset:0;display:grid;place-items:center;color:#647378;font:13px -apple-system,sans-serif}
+</style>
+</head>
+<body>
+<div class="share-top"><b>VanityLab</b><span id="shareName">方案预览</span><span class="tag">只读预览 · 拖拽旋转 / 滚轮缩放</span><a href="index.html">返回编辑</a></div>
+<div id="shareView"><div id="shareLoading">正在加载只读 3D 方案…</div></div>
+<script type="module" src="./src/share.js"></script>
+</body>
+</html>

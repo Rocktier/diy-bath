@@ -8,6 +8,9 @@ import { cabinetMetrics, mirrorLayout, mirrorWidths, moduleYRange, footprint, co
 import { validateModule } from '../src/core/validate.js';
 import { compileBOM, computeQuote, buildBomCSV } from '../src/core/bom.js';
 import { exportDXF } from '../src/core/dxf.js';
+import { sanitizeState } from '../src/core/state.js';
+import { canUse, normalizeTier, watermarkText, planCards, FEATURES } from '../src/core/entitlement.js';
+import { templateFor, templateOptions, templateFooter } from '../src/core/quote-template.js';
 
 test('公英制与美标分数英寸换算解析', () => {
   assert.equal(formatDim(900, 'mm'), '900 mm');
@@ -97,4 +100,38 @@ test('旋转 footprint 与 3D 碰撞检测准确', () => {
   const b = { id: 2, type: 'mirror', params: { ...DEFAULTS.mirror, bottomHeight: 1100 }, pos: { x: 0, z: 0 } };
   assert.deepEqual(footprint(a), { w: 500, d: 900 });
   assert.equal(collisionIds([a, b]).size, 0, '垂直上下叠放的镜柜与主柜不应误报碰撞');
+});
+
+test('SaaS 权益分层：体验版带水印，导购解锁分享，门店解锁云同步与成本', () => {
+  assert.equal(normalizeTier('unknown'), 'trial');
+  assert.equal(canUse('trial', FEATURES.pdf), true);
+  assert.equal(canUse('trial', FEATURES.share), false);
+  assert.equal(canUse('guide', FEATURES.share), true);
+  assert.equal(canUse('guide', FEATURES.cloud), false);
+  assert.equal(canUse('store', FEATURES.cloud), true);
+  assert.equal(canUse('store', FEATURES.cost), true);
+  assert.ok(watermarkText('trial', 'zh').includes('体验版'));
+  assert.equal(watermarkText('store', 'zh'), '');
+  const cards = planCards('en');
+  assert.deepEqual(cards.map(c => c.id), ['trial', 'guide', 'store']);
+  assert.ok(cards[1].price.includes('599'));
+});
+
+test('门店报价模板：配置、双语名称与备注由单一数据源驱动', () => {
+  assert.equal(templateFor('bogus').id, 'standard');
+  assert.equal(templateFor('store').showBom, false);
+  assert.equal(templateFor('factory').showQuote, false);
+  assert.deepEqual(templateOptions('zh').map(o => o.id), ['standard', 'store', 'factory']);
+  assert.ok(templateFooter('store', 'zh').includes('30 天'));
+  assert.ok(templateFooter('store', 'en').includes('30 days'));
+});
+
+test('sanitizeState 单一入口：共享给设计器与只读分享页', () => {
+  let n = 10;
+  const doc = sanitizeState({ modules: [{ id: 1, type: 'vanity', params: { width: 99999 }, pos: { x: 0, z: 0 } },
+    { id: 2, type: 'nope' }] }, () => n++);
+  assert.equal(doc.modules.length, 1);
+  assert.equal(doc.modules[0].params.width, 2000, '应按 SCHEMAS 上限收敛');
+  assert.equal(doc.pricing.templateId, 'standard');
+  assert.equal(doc.room.wallStyle, 'tile');
 });

@@ -1,0 +1,4 @@
+node_modules/
+web/.data/
+*.log
+.DS_Store

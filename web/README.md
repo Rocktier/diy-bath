@@ -1,58 +1,58 @@
-# VanityLab — 参数化浴室柜画图工具
+# VanityLab Studio
 
-轻量、国内门店用的浴室柜 3D 设计器。内部统一 mm（可切 inch），**界面全中文**（英文字库保留在代码中但不显示）。Web 先行，纯本地、零外网依赖。
+参数化浴室柜 3D 工作台：原生 ES Modules + 本地 Three.js r160，零构建、零外网。内部 mm，界面中/英双语言，单位 mm / 小数英寸 / 美标分数英寸。
 
 ## 运行
 
-### 网页版
 ```bash
-node _serve.js
+node web/_serve.js        # 从仓库根目录执行
 # 打开 http://127.0.0.1:8765/index.html
 ```
-Three.js 等依赖已本地化到 `vendor/`，离线可用。`index.html` 也可用本地服务器直接打开；部分浏览器限制 file:// 的 ES Module，推荐用上面的服务器。
 
-### 桌面版（Electron）
-```bash
-npm install
-npm start
-# 打包：npm run build:win / build:mac / build:linux
+必须用服务器访问（Chromium 禁止 `file://` 加载 ES Module）。`assets/textures/` 与 `vendor/` 全部本地化，断网可用。
+
+## 阶段 61 · 国内 SaaS 闭环（本地开发版）
+
+- **账号与权益**：顶栏「◎」打开账号菜单。开发模式可切换体验版 / 导购版（¥599/年）/ 门店版（¥1,980/年）；演示环境走 `/api/auth/mock` 与 `/api/subscribe`，真实微信扫码登录与支付待接生产后端。
+- **水印**：体验版出图（提案单 PDF、微信长图、4K PNG）自动带水印；导购版起去水印。
+- **云同步**：门店版可上传/下载方案到 `/api/projects`，数据落 `web/.data/store.json`（已 gitignore）。断网时自动退化为 localStorage 备份。
+- **只读分享**：导购版起生成 `/share.html?id=…` 只读 3D 预览链接；无后端时用 `?d=` 把方案 JSON 编码进 URL，同样可离线打开。
+- **报价模板**：报价页可切「高定提案 / 门店报价单 / 工厂拆单」，模板控制提案单的版式、报价明细与开料表显隐；成本与毛利视图仅门店版可用。
+
+本地 API：`/api/health`、`/api/auth/mock`、`/api/me`、`/api/subscribe`、`/api/projects`、`/api/shares`、`/api/logout`。Service Worker 已排除 `/api/`，避免读到过期响应。
+
+## 核心能力
+
+- 组件库与风格方案库、拖入/数值定位/旋转、贴墙约束与碰撞检测。
+- 三模式（设计 / 施工图 / 效果图）、正交三视图、点击尺寸原地修改、Smart Gizmo。
+- 真实台面开孔、盆体/龙头/导轨/抽屉盒体几何、52 张本地 PBR 贴图、棚拍 IBL。
+- 工厂级板件拆单 BOM、动态报价、AutoCAD R12 DXF、GLB、4K PNG、提案单 PDF、微信长图。
+- 中英双语与三制单位；亮/暗双主题；多方案 localStorage 持久化与撤销重做。
+
+## 架构
+
+```
+index.html              入口（importmap + 语义骨架）
+share.html              只读 3D 分享页
+styles/studio.css       亮/暗主题、浮岛面板、账号与水印样式
+src/app.js              总控引擎
+src/core/               纯函数内核（schema / units / metrics / validate / bom / dxf / state / entitlement / quote-template）
+src/render/             studio / materials / geometry / dimensions
+src/cloud/client.js     SaaS API 客户端（同源优先，离线退化）
+src/ui/                 icons / sheet / account
+tests/core.test.js      Node 原生单测（node --test）
 ```
 
-### PWA
-通过本地服务器访问后可"安装应用"；`sw.js` 提供离线回退，导航优先走网络以便及时看到更新。
+铁律：核心逻辑零 DOM / 零 Three.js，全部可在 Node 单测；新参数先改 `core/schema.js` 与 `core/metrics.js`，再同步渲染、校验、BOM、DXF 与测试；不使用任何第三方卫浴品牌名；新增文案同步 `zh`/`en` 与 `mm`/`in`/`frac`。
 
-## 功能
+## 验证
 
-- **启动页快速配置**：首次打开或空方案时弹 5 个选择题 + 1 个宽度数字，选项带小图标与「荐」角标；宽度 ≥1200 时未手动改过的台盆/门抽自动推荐双盆与一门双抽。点「生成方案」出整套图并直达效果图、高亮导出；顶栏「快速配置」可随时重开。
-- **组件库（6 大分组，全部折叠收纳）**：柜体（单/双盆 600–1400、落地、窄型、铝合金、一门双抽）、门板与收纳（抽屉柜/门柜/开放格/左右侧边柜）、镜柜（等分/非等分双门、单门、三开门美妆、全开放、LED 超薄）、镜片（方/圆/椭圆/跑道/异形拱门）、灯光（无灯/顶灯条/背光/环形跑道灯/双侧灯/前发光，作用于选中镜片或镜柜）、五金（长拉手/隐形拉手/圆拉手/无拉手）。每个细项有专属 SVG 图标与简要说明。
-- **风格参考库**：7 个品牌通用风格预设（整套柜 + 镜柜），品牌名仅作风格参考——见 [LEGAL.md](LEGAL.md)。
-- **参数化**：属性面板分「常用 / 高级」两层——宽/深/高、盆型、抽屉/门数、安装方式、饰面等常用项直接显示；左门占比、拉手、台面、PBR、位置/旋转等收进高级。支撑镜片形状/边框、灯光样式、挂墙/落地、安装高度。
-- **3D**：旋转/缩放/平移、正/侧/顶视图、自动取景、SketchUp 式标注（箭头端点、文字贴线、白描边）。
-- **交互**：拖入组件、3D 直接拖动、X/Z 数值定位、0/90/180/270 旋转、贴墙约束（不穿墙）、居中对齐吸附（虚线参考）、同类型组件替换。
-- **造型工艺**：抽屉拉出 / 柜门开合动画（按钮或双击组件）、程序化 PBR 纹理 + 52 张 512px 贴图、LED 示意（实心暖白灯条 + 局部光晕，不产生真实溢光）。
-- **开孔**：台面按盆位/龙头孔真实切割（Shape + holes 挤出），单盆/双盆。
-- **工作台**：设计 / 标注 / 效果图三模式切换，效果图可切白墙 / 浅灰 / 木色背景；选中主柜后快捷条给宽 ±50、换风格、同步镜柜、换门抽、开门；未选中时右侧给 4 套整套风格包；撤销按钮显示可撤销步数。
-- **比例联动**：镜柜宽度默认跟随主柜（约 1:1），镜片约 0.7 倍，镜柜底边随台面高度保持约 230 mm；手动改过就锁定，高级参数可「恢复跟随主柜」。
-- **校验**：按图册区间夹紧导入尺寸；双盆最小宽、窄柜/矮柜长高互限、深度下限等中文原因 + 一键修复；三轴重叠碰撞检测。
-- **引导与移动端**：首次 3 步气泡引导可跳过；手机隐藏模式条、加大触控区，平板收窄三栏。
-- **方案**：多方案管理（新建/另存/重命名/删除/切换）、JSON 导入导出、localStorage 自动保存、撤销重做。
-- **导出**：客户确认单（A4 单页：效果图 + 三视图 + 尺寸汇总 + BOM + 签字栏，浏览器打印存 PDF）、微信分享图（750×1334 PNG）、PNG 截图、BOM 物料清单 CSV、GLB 模型。
+```bash
+node --test web/tests/core.test.js   # 11/11
+```
 
-## 文件
-| 文件 | 作用 |
-|------|------|
-| `index.html` | 应用主体（单文件） |
-| `_serve.js` | 零依赖本地静态服务器 |
-| `vendor/` | 本地化的 Three.js 及 addons（零外网） |
-| `manifest.webmanifest`, `sw.js`, `icon.svg` | PWA |
-| `main.js`, `package.json` | Electron 桌面打包 |
-| `tools/gen-textures.js`, `assets/textures/` | PBR 贴图生成脚本与资产 |
-| `LEGAL.md` | 品牌/法律风险说明与发布前 checklist |
-| `../task_plan.md`, `../findings.md`, `../progress.md` | 规划台账 |
+## 待办（阶段 62–63）
 
-## 已知边界
-- A 阶段：无后端/云，方案只在 localStorage + JSON 文件互传；B 阶段（经销商 SaaS）尚未启动。
-- 定位：纯出图应用（3D 图 + 标注 + BOM/PNG/GLB 导出），不做报价/计价。
-- 门抽形态：已支持子母抽（不等高双抽）、左右单开门、一门双抽左右分区。
-- I18N.en 语库保留在代码中但界面强制中文；LEGAL.md 为中英法律文档。
-- 移动端为响应式适配，尚未真机逐机型验证。
+- 生产云后端（Cloudflare Workers / 阿里云轻量 + Postgres）、微信扫码登录、订阅鉴权、门店模板云同步、支付回调。
+- 桌面端由 Electron 迁移 Tauri v2，并加 `EDITION=cn_saas|global_pro` 隔离；iPad Capacitor 谈单版。
+- `package.json` 目前仍是 Electron 脚本，与上述规划尚未对齐；`main.js` 在 `file://` 下加载 ESM 受限，需改为本地服务或 Tauri。

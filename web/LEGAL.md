@@ -13,3 +13,4 @@
 1. 国内 SaaS 版：准备 ICP 备案（Web 端）、软件著作权登记（微信支付/应用市场必需）、隐私政策与用户协议。
 2. 海外买断版：接入 Merchant of Record（如 Lemon Squeezy / Paddle）自动处理全球 VAT/销售税与合规发票；macOS 发布包完成 Developer ID 签名与 Apple Notarization 公证。
 3. 开源许可：Three.js 遵循 MIT License，发布包的 About 页面应保留 MIT 版权声明。
+4. 阶段 61 本地开发版：`/api/auth/mock` 仅用于演示，不收集真实身份信息；`web/.data/` 中的方案与分享 JSON 属本地模拟数据，禁止部署到公网。生产环境必须实现微信 OAuth 的用户授权、隐私政策告知、分享链接有效期与访问权限控制（含失效/撤销），并在服务端二次校验订阅权益。

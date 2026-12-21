@@ -739,6 +739,20 @@ th { color: var(--muted); font-weight: 650; font-size: 10.5px; }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* 阶段 61 · 账号 / 权益 / 水印 */
+.tier-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; border: 1px solid var(--line-soft); background: var(--soft); color: var(--ink-2, #5d6b70); }
+.tier-badge.guide { border-color: var(--gold); color: var(--gold); }
+.tier-badge.store { background: var(--accent); border-color: var(--accent); color: #fff; }
+.plan-list { display: grid; gap: 6px; margin: 6px 0; }
+.plan { width: 100%; justify-content: space-between; gap: 8px; text-align: left; padding: 7px 10px; }
+.plan b { display: block; font-size: 12px; }
+.plan small { display: block; font-size: 10px; opacity: .7; font-weight: 400; }
+.plan em { font-style: normal; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.plan.on { border-color: var(--accent); background: var(--accent-soft); }
+.watermark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 11; font-size: clamp(20px, 4vw, 54px); font-weight: 800; letter-spacing: .16em; color: rgba(20, 28, 31, .09); transform: rotate(-26deg); text-transform: uppercase; white-space: nowrap; }
+.watermark[hidden] { display: none; }
+@media print { .watermark { color: rgba(20, 28, 31, .14); } }
+
 #loading {
   position: absolute;
   inset: 0;

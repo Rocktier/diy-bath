@@ -2,9 +2,12 @@
 import { compileBOM, computeQuote, bomPartLabel } from '../core/bom.js';
 import { formatDim } from '../core/units.js';
 import { OPT_ZH } from '../core/schema.js';
+import { templateFooter } from '../core/quote-template.js';
 
-export function openProposalSheet({ shots, projectName, state, pricing, unit, lang, onToast }) {
+export function openProposalSheet({ shots, projectName, state, pricing, unit, lang, onToast, template = null, watermark = '' }) {
   const esc = s => String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const accent = template?.accent || '#0f766e';
+  const wm = esc(watermark);
   const bom = compileBOM(state.modules, lang);
   const quote = computeQuote(state.modules, pricing, bom);
   const v = state.modules.find(m => m.type === 'vanity');
@@ -24,9 +27,10 @@ export function openProposalSheet({ shots, projectName, state, pricing, unit, la
     `<tr><td>${esc(bomPartLabel(r.part, lang))}</td><td>${esc(r.size)}</td><td class="num">${r.qty}</td><td>${esc(r.edge)}</td></tr>`
   ).join('') || '<tr><td colspan="4">—</td></tr>';
 
-  const notesHtml = (state.notes || []).length
+  let notesHtml = (state.notes || []).length
     ? state.notes.map(n => `<li>${esc(n.text)}</li>`).join('')
     : `<li>${lang === 'zh' ? '以现场复尺与水电点位为准。' : 'Final dimensions subject to on-site verification.'}</li>`;
+  if (template) notesHtml += `<li>${esc(templateFooter(template.id, lang))}</li>`;
 
   const html = `<!doctype html>
 <html lang="${lang === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8">
@@ -67,7 +71,14 @@ ul.notes{margin:0;padding-left:16px;font-size:11px;color:#4a575c}
 .sign div{font-size:11px;color:#5d6b70}
 .sign span{display:block;height:24px;border-bottom:1px solid #96a4a9;margin-top:4px}
 @media print{.toolbar{display:none}body{max-width:none}}
+.sheet-wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;color:rgba(20,28,31,.10);font-size:46px;font-weight:800;letter-spacing:.18em;transform:rotate(-28deg);white-space:nowrap}
+@media print{.sheet-wm{color:rgba(20,28,31,.16)}}
+</style><style>
+.mast .kicker,h2{color:${accent}}
+.kpi .price,.btn{background:${accent};border-color:${accent}}
+.mast{border-bottom-color:${accent}}
 </style></head><body>
+${wm ? `<div class="sheet-wm">${wm}</div>` : ''}
 <div class="toolbar">
   <span style="font-size:12px;color:#647378">${lang === 'zh' ? '高定提案书预览（支持高清打印 / 存 PDF / 微信长图）' : 'Client Proposal Preview'}</span>
   <div class="actions">
@@ -101,23 +112,23 @@ ul.notes{margin:0;padding-left:16px;font-size:11px;color:#4a575c}
 </div>
 <div class="two-col">
   <div>
-    <h2>${lang === 'zh' ? '方案报价明细' : 'Quotation Breakdown'}</h2>
+    ${template?.showQuote === false ? '' : `<h2>${lang === 'zh' ? '方案报价明细' : 'Quotation Breakdown'}</h2>
     <table>
       <thead><tr><th>${lang === 'zh' ? '项目' : 'Item'}</th><th>${lang === 'zh' ? '计量' : 'Unit'}</th><th class="num">${lang === 'zh' ? '小计' : 'Amount'}</th></tr></thead>
       <tbody>${quoteRows}
         <tr class="total-row"><td colspan="2">${lang === 'zh' ? '参考总价' : 'Total'}</td><td class="num">${quote.symbol}${quote.retailTotal.toLocaleString()}</td></tr>
       </tbody>
-    </table>
-    <h2 style="margin-top:16px">${lang === 'zh' ? '工艺说明与备注' : 'Notes'}</h2>
-    <ul class="notes">${notesHtml}</ul>
+    </table>`}
+    ${template?.showNotes === false ? '' : `<h2 style="margin-top:16px">${lang === 'zh' ? '工艺说明与备注' : 'Notes'}</h2>
+    <ul class="notes">${notesHtml}</ul>`}
   </div>
-  <div>
+  ${template?.showBom === false ? '' : `<div>
     <h2>${lang === 'zh' ? `工厂板件与五金清单 (${bom.totalAreaSqm}㎡ · 封边 ${bom.totalEdgeM}m)` : `Cut List & Hardware (${bom.totalAreaSqm}m²)`}</h2>
     <table>
       <thead><tr><th>${lang === 'zh' ? '部件' : 'Part'}</th><th>${lang === 'zh' ? '规格(mm)' : 'Size'}</th><th class="num">${lang === 'zh' ? '数量' : 'Qty'}</th><th>${lang === 'zh' ? '封边' : 'Edge'}</th></tr></thead>
       <tbody>${bomRows}</tbody>
     </table>
-  </div>
+  </div>`}
 </div>
 <div class="sign">
   <div>${lang === 'zh' ? '客户确认签字' : 'Client Approval'}<span></span></div>
@@ -145,6 +156,7 @@ function sharePoster(){
     x.font='18px sans-serif';x.fillStyle='#3c494e';
     const items=${JSON.stringify(quote.items.map(i => `${lang === 'zh' ? i.name : i.en}  (${i.qty})   ${quote.symbol}${i.retail}`))};
     items.slice(0,9).forEach(function(line,idx){x.fillText('·  '+line,48,1064+idx*34);});
+    ${wm ? `x.save();x.translate(450,750);x.rotate(-0.42);x.fillStyle='rgba(20,28,31,.12)';x.font='700 40px sans-serif';x.textAlign='center';x.fillText(${JSON.stringify(watermark)},0,0);x.restore();` : ''}
     x.fillStyle='#94a3a8';x.font='16px sans-serif';x.fillText(${JSON.stringify(`${studioName} ${studioPhone} · VanityLab Studio`)},48,1452);
     const a=document.createElement('a');a.download=${JSON.stringify(projectName)}+'-proposal.png';a.href=c.toDataURL('image/png');a.click();
   };

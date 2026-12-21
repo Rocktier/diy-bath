@@ -14,6 +14,11 @@ import { formatDim, formatInputVal, parseDimInput } from './core/units.js';
 import { validateModule } from './core/validate.js';
 import { compileBOM, computeQuote, buildBomCSV, bomPartLabel } from './core/bom.js';
 import { exportDXF } from './core/dxf.js';
+import { sanitizeState as sanitizeCore } from './core/state.js';
+import { canUse, watermarkText, tierLabel, FEATURES } from './core/entitlement.js';
+import { templateFor, templateFooter, templateOptions } from './core/quote-template.js';
+import { CloudClient, loadSession, saveSession, clearSession } from './cloud/client.js';
+import { accountMenuHtml } from './ui/account.js';
 import { setupStudioLights, buildRoomGroup } from './render/studio.js';
 import { texFor } from './render/materials.js';
 import { buildModule, disposeGroup } from './render/geometry.js';
@@ -51,6 +56,8 @@ let uid = 1, history = [], hi = -1;
 let renderer, scene, camera, orthoCam, activeCam, controls, root, roomGroup, collisionGroup, gridMesh, raycaster, floorPlane, centerGuide;
 let dimCtrl = null;
 let toastTimer = null;
+let session = loadSession();          // { token, tier, user }
+const cloud = new CloudClient('/api');
 
 const T = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
 const L = (k, fallback) => lang === 'zh' ? (LABEL_ZH[k] || fallback || k) : (fallback || k);
@@ -66,7 +73,99 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ---------- 阶段 61：权益 / 账号 / 云同步 / 分享 ---------- */
+function applyWatermark() {
+  const el = $('#watermark');
+  if (!el) return;
+  const txt = watermarkText(session.tier, lang);
+  el.textContent = txt;
+  el.hidden = !txt;
+}
+
+function renderAccountMenu() {
+  const el = $('#accountBody');
+  if (!el) return;
+  el.innerHTML = accountMenuHtml(session, lang);
+  wireAccountMenu();
+}
+
+function refreshAccount() {
+  renderAccountMenu();
+  applyWatermark();
+  renderRightPanel();
+}
+
+function requireFeature(feature) {
+  if (canUse(session.tier, feature)) return true;
+  toast(`${T('locked')} · ${tierLabel(session.tier, lang)} → ${tierLabel(feature === 'cloud' || feature === 'cost' || feature === 'template' ? 'store' : 'guide', lang)}`);
+  if ($('#accountMenu')) $('#accountMenu').open = true;
+  return false;
+}
+
+function wireAccountMenu() {
+  const $a = s => $('#accountBody').querySelector(s);
+  const login = $a('#loginDev');
+  if (login) login.onclick = async () => {
+    const tier = $a('#devTier').value;
+    const r = await cloud.loginMock(tier);
+    session = r.ok ? { token: r.token, tier: r.user.tier, user: r.user.id } : { token: '', tier, user: 'local' };
+    saveSession(session); refreshAccount();
+    toast(r.ok ? (lang === 'zh' ? '已登录' : 'Signed in') : (lang === 'zh' ? '本地演示模式（无云端）' : 'Local demo mode'));
+  };
+  $a('#logoutBtn') && ($a('#logoutBtn').onclick = async () => {
+    if (session.token) await cloud.request('/logout', { method: 'POST', token: session.token });
+    clearSession(); session = loadSession(); refreshAccount();
+    toast(lang === 'zh' ? '已退出' : 'Signed out');
+  });
+  $('#accountBody').querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
+    const tier = b.dataset.plan;
+    if (session.token) {
+      const r = await cloud.subscribe(session.token, tier);
+      if (r.ok) session.tier = r.tier; else toast(lang === 'zh' ? '云端升级失败' : 'Upgrade failed');
+    } else session.tier = tier;
+    saveSession(session); refreshAccount();
+  });
+  const push = $a('#cloudPush');
+  if (push) push.onclick = async () => {
+    if (!requireFeature(FEATURES.cloud)) return;
+    if (!session.token) return toast(lang === 'zh' ? '请先登录门店账号' : 'Sign in first');
+    const r = await cloud.push(session.token, projects);
+    if (r.ok) toast(T('cloudSynced'));
+    else { cloud.pushLocal(projects); toast(lang === 'zh' ? '云端不可用，已本地备份' : 'Offline — saved locally'); }
+  };
+  const pull = $a('#cloudPull');
+  if (pull) pull.onclick = async () => {
+    if (!requireFeature(FEATURES.cloud)) return;
+    if (!session.token) return toast(lang === 'zh' ? '请先登录门店账号' : 'Sign in first');
+    const r = await cloud.pull(session.token);
+    const incoming = r.ok ? r.projects : cloud.pullLocal();
+    if (!incoming.length) return toast(lang === 'zh' ? '云端暂无方案' : 'No cloud plans');
+    const byId = new Map(projects.map(p => [p.id, p]));
+    incoming.forEach(p => { if (p?.id && Array.isArray(p.data?.modules)) byId.set(p.id, { ...p, data: sanitizeState(p.data) }); });
+    projects = [...byId.values()];
+    saveProjects(); renderProjectUI(); activateProject(currentPid && byId.has(currentPid) ? currentPid : projects[0].id);
+    toast(r.ok ? T('cloudSynced') : (lang === 'zh' ? '已载入本地备份' : 'Loaded local backup'));
+  };
+  const share = $a('#shareLink');
+  if (share) share.onclick = async () => {
+    if (!requireFeature(FEATURES.share)) return;
+    const payload = { name: projects.find(x => x.id === currentPid)?.name || 'VanityLab', data: clone(state) };
+    let url;
+    if (session.token) {
+      const r = await cloud.createShare(session.token, payload);
+      if (r.ok) url = cloud.shareUrl(r.id);
+    }
+    url = url || cloud.localShareUrl(payload);
+    try {
+      await navigator.clipboard.writeText(url);
+      toast(lang === 'zh' ? '只读链接已复制' : 'Read-only link copied');
+    } catch (e) {
+      prompt(lang === 'zh' ? '复制只读 3D 链接：' : 'Copy read-only 3D link:', url);
+    }
+  };
 }
 
 function loadPrefs() {
@@ -83,34 +182,7 @@ function savePrefs() {
 }
 
 /* ---------- 持久化与规范化 ---------- */
-function normalizeModule(m) {
-  if (!m || !DEFAULTS[m.type]) return null;
-  const out = {
-    id: Number.isFinite(m.id) ? m.id : uid++,
-    type: m.type,
-    params: { ...clone(DEFAULTS[m.type]), ...(m.params || {}) },
-    pos: { x: Number(m.pos?.x) || 0, z: Number(m.pos?.z) || 0 }
-  };
-  for (const k in out.params) {
-    const f = (SCHEMAS[m.type] || []).find(x => x.k === k);
-    if (f && !f.t && Number.isFinite(out.params[k])) {
-      out.params[k] = Math.max(f.min, Math.min(f.max, out.params[k]));
-    }
-  }
-  out.pos.z = clampZ(out, out.pos.z);
-  return out;
-}
-
-function sanitizeState(raw) {
-  return {
-    modules: (Array.isArray(raw?.modules) ? raw.modules : []).map(normalizeModule).filter(Boolean),
-    selectedId: raw?.selectedId ?? null,
-    dims: raw?.dims !== false,
-    notes: Array.isArray(raw?.notes) ? raw.notes : [],
-    room: { ...clone(DEFAULT_ROOM), ...(raw?.room || {}) },
-    pricing: { ...clone(DEFAULT_PRICING), ...(raw?.pricing || {}) }
-  };
-}
+function sanitizeState(raw) { return sanitizeCore(raw, () => uid++); }
 
 function loadProjects() {
   try {
@@ -1114,6 +1186,8 @@ function renderQuoteTab(box) {
   const bom = compileBOM(state.modules, lang);
   const q = computeQuote(state.modules, state.pricing, bom);
   const pr = state.pricing;
+  const tpl = templateFor(pr.templateId);
+  const canCost = canUse(session.tier, FEATURES.cost);
 
   box.innerHTML = `
     <div class="summary-grid">
@@ -1126,7 +1200,11 @@ function renderQuoteTab(box) {
         <b>${bom.totalAreaSqm}㎡ · ${bom.totalEdgeM}m</b>
       </div>
     </div>
-    ${pr.showCost ? `<div class="stat-card" style="margin-bottom:10px"><small>${lang === 'zh' ? '内部成本底价参考' : 'Internal Cost Est.'}</small><b>${q.symbol}${q.costTotal.toLocaleString()} (${lang === 'zh' ? '毛利' : 'Margin'} ${q.symbol}${(q.retailTotal - q.costTotal).toLocaleString()})</b></div>` : ''}
+    ${pr.showCost && canCost ? `<div class="stat-card" style="margin-bottom:10px"><small>${lang === 'zh' ? '内部成本底价参考' : 'Internal Cost Est.'}</small><b>${q.symbol}${q.costTotal.toLocaleString()} (${lang === 'zh' ? '毛利' : 'Margin'} ${q.symbol}${(q.retailTotal - q.costTotal).toLocaleString()})</b></div>` : ''}
+    <div class="field"><label>${T('quoteTemplate')}</label>
+      <select id="prTpl">${templateOptions(lang).map(o => `<option value="${o.id}" ${pr.templateId === o.id ? 'selected' : ''}>${o.name}</option>`).join('')}</select>
+    </div>
+    ${!canCost ? `<div class="menu-row" style="font-size:11px;opacity:.7">${lang === 'zh' ? '门店版解锁成本与毛利视图' : 'Cost & margin view requires Store plan'}</div>` : ''}
     <details class="grp"><summary>${lang === 'zh' ? '门店报价公式与抬头设置' : 'Pricing Formula & Studio Info'}</summary>
       <div class="row" style="margin-bottom:8px">
         <div class="field" style="flex:1;margin:0"><label>${lang === 'zh' ? '币种' : 'Currency'}</label>
@@ -1144,14 +1222,18 @@ function renderQuoteTab(box) {
       <div class="field"><label>${lang === 'zh' ? '联系电话' : 'Phone / Contact'}</label><input type="text" id="prPhone" value="${(pr.studioPhone || '').replace(/"/g, '&quot;')}"></div>
       <div class="field"><label class="chk"><input type="checkbox" id="prShowCost" ${pr.showCost ? 'checked' : ''}>${lang === 'zh' ? '显示内部成本底价与毛利' : 'Show Internal Cost'}</label></div>
     </details>
-    <div class="sect">${lang === 'zh' ? '工厂级板件与五金拆单' : 'Factory Cut List & Hardware'}</div>
+    ${tpl.showBom ? `<div class="sect">${lang === 'zh' ? '工厂级板件与五金拆单' : 'Factory Cut List & Hardware'}</div>
     <table>
       <thead><tr><th>${T('part')}</th><th>${T('size')}</th><th>${T('qty')}</th><th>${T('edge')}</th></tr></thead>
       <tbody>${bom.rows.map(r => `<tr><td>${bomPartLabel(r.part, lang)}</td><td>${r.size}</td><td>${r.qty}</td><td>${r.edge}</td></tr>`).join('')}</tbody>
-    </table>
+    </table>` : ''}
   `;
 
   const syncPr = () => { save(); updateHUD(); renderRightPanel(); };
+  $('#prTpl').onchange = e => {
+    if (!requireFeature(FEATURES.template)) { e.target.value = pr.templateId; return; }
+    pr.templateId = e.target.value; syncPr();
+  };
   $('#prCur').onchange = e => { pr.currency = e.target.value; syncPr(); };
   $('#prMode').onchange = e => { pr.mode = e.target.value; syncPr(); };
   $('#prRate').onchange = e => {
@@ -1162,7 +1244,10 @@ function renderQuoteTab(box) {
   $('#prMarkup').onchange = e => { pr.markup = Math.max(0.5, +e.target.value || 1); syncPr(); };
   $('#prStudio').onchange = e => { pr.studioName = e.target.value.trim() || 'VanityLab Studio'; save(); };
   $('#prPhone').onchange = e => { pr.studioPhone = e.target.value.trim(); save(); };
-  $('#prShowCost').onchange = e => { pr.showCost = e.target.checked; syncPr(); };
+  $('#prShowCost').onchange = e => {
+    if (e.target.checked && !requireFeature(FEATURES.cost)) { e.target.checked = false; return; }
+    pr.showCost = e.target.checked; syncPr();
+  };
 }
 
 /* ---------- 方案管理与语言/主题/单位切换 ---------- */
@@ -1214,6 +1299,8 @@ function applyLocaleAndTheme() {
   document.querySelectorAll('#unitSeg button').forEach(b => b.classList.toggle('on', b.dataset.u === unit));
   document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === theme));
   renderLibrary();
+  renderAccountMenu();
+  applyWatermark();
   renderRightPanel();
   updateHUD();
   if (dimCtrl) dimCtrl.rebuild(state, mode, unit, lang);
@@ -1371,6 +1458,29 @@ function initScene() {
     renderer.render(scene, activeCam);
     if (dimCtrl) dimCtrl.updateProjection(activeCam);
   })();
+}
+
+function stampWatermark(dataUrl, text) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0);
+      x.save();
+      x.translate(c.width / 2, c.height / 2);
+      x.rotate(-0.42);
+      x.font = `700 ${Math.max(20, Math.round(c.width / 26))}px system-ui, sans-serif`;
+      x.fillStyle = 'rgba(20,28,31,.17)';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(text, 0, 0);
+      x.restore();
+      resolve(c.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
 }
 
 function downloadBlob(blob, filename) {
@@ -1532,7 +1642,11 @@ function wireUI() {
   const curName = () => projects.find(x => x.id === currentPid)?.name || 'VanityLab';
   $('#expSheet').onclick = () => {
     $('#exportMenu').open = false;
-    openProposalSheet({ shots: snapshotViews(), projectName: curName(), state, pricing: state.pricing, unit, lang, onToast: toast });
+    openProposalSheet({
+      shots: snapshotViews(), projectName: curName(), state, pricing: state.pricing, unit, lang,
+      template: templateFor(state.pricing.templateId),
+      watermark: watermarkText(session.tier, lang), onToast: toast
+    });
   };
   $('#expDxf').onclick = () => {
     $('#exportMenu').open = false;
@@ -1540,18 +1654,21 @@ function wireUI() {
     downloadBlob(new Blob([dxf], { type: 'application/dxf' }), `${curName()}-2D-CAD.dxf`);
     toast(lang === 'zh' ? 'CAD 二维施工图 (DXF) 已导出' : '2D DXF exported');
   };
-  $('#expPng').onclick = () => {
+  $('#expPng').onclick = async () => {
     $('#exportMenu').open = false;
     const vp = $('#viewport');
     const oldS = renderer.getSize(new THREE.Vector2()), oldPR = renderer.getPixelRatio();
     renderer.setPixelRatio(Math.min(devicePixelRatio * 2.5, 3));
     renderer.setSize(vp.clientWidth, vp.clientHeight, false);
-    const data = withCleanScene(() => { renderer.render(scene, activeCam); return renderer.domElement.toDataURL('image/png'); });
+    let data = withCleanScene(() => { renderer.render(scene, activeCam); return renderer.domElement.toDataURL('image/png'); });
+    const mark = watermarkText(session.tier, lang);
+    if (mark) data = await stampWatermark(data, mark);
     const a = document.createElement('a'); a.download = `${curName()}-studio.png`; a.href = data; a.click();
     renderer.setPixelRatio(oldPR); renderer.setSize(oldS.x, oldS.y, false); renderer.render(scene, activeCam);
     toast(lang === 'zh' ? '高清棚拍图 (PNG) 已导出' : 'HD Render exported');
   };
   $('#expGlb').onclick = () => {
+    if (!requireFeature(FEATURES.glb)) return;
     $('#exportMenu').open = false;
     new GLTFExporter().parse(
       root,
@@ -1561,6 +1678,7 @@ function wireUI() {
     );
   };
   $('#expBom').onclick = () => {
+    if (!requireFeature(FEATURES.csv)) return;
     $('#exportMenu').open = false;
     const csv = buildBomCSV(state.modules, lang, state.pricing);
     downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${curName()}-CutList-Quote.csv`);
@@ -1604,6 +1722,7 @@ try {
       return mm;
     });
     state.selectedId = state.modules[0]?.id || null;
+    save(); // 默认展示方案需写入当前方案，否则云同步上传的是空文档
   }
   uid = Math.max(1, ...state.modules.map(m => m.id + 1));
   history = [clone(state)]; hi = 0;
