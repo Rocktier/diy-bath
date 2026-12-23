@@ -64,4 +64,4 @@ npx cap open ios          # 打开 ios/App/App.xcworkspace（Xcode）
 - **真机测试**：未在 iPad / Android 设备验证横屏、Pencil、缩放、相册保存。
 - **App Store / Google Play 提交**：签名、Provisioning、公证、截图、审核材料均未完成。
 - **原生工程生成**：仅 `.gitkeep` 占位，未运行 `npx cap add` / `pod install` / Gradle 构建。
-- **global_pro 离线 License gate**：Ed25519 离线签名校验属于阶段 62，尚未落地（见 `EDITION.md`）。
+- **global_pro 原生公钥注入与真机激活**：Web 侧 Ed25519 验签已落地（`web/src/core/license.js`），但移动端尚未注入 `window.__VANITYLAB_LICENSE_PUB__`，也未做离线激活真机测试（见 `EDITION.md`）。

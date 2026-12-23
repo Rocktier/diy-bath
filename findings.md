@@ -37,4 +37,15 @@
 | `web/src/render/dimensions.js` | 3D 尺寸线 + HTML Overlay 原地点击改尺寸 + Smart Gizmos 推拉手柄 |
 | `web/src/ui/sheet.js` | 瑞士网格高定客户提案单 PDF 与微信分享长图海报 |
 | `web/src/app.js` | 总控引擎（状态、历史栈、交互拖拽、三标签检查器、全格式导出） |
-| `web/tests/core.test.js` | Node 原生核心逻辑自动化单测（8 项全通过） |
+| `web/tests/core.test.js` | Node 原生核心逻辑自动化单测（13 项全通过） |
+
+## 4. 阶段 61–63 商业化落地沉淀（2026-12-21）
+- **新增模块**：`core/entitlement.js`（三档权益）、`core/quote-template.js`（三套模板）、`core/state.js`（设计器/分享页共用规范化）、`core/edition.js`（cn_saas / global_pro）、`core/license.js`（WebCrypto Ed25519）、`cloud/client.js`、`ui/account.js`、`share.html` + `share.js`、`tools/license.mjs`；底座 `desktop/`（Tauri v2）与 `capacitor.config.json` / `mobile/`。
+- **踩坑记录**：
+  - Service Worker 的 cache-first 会缓存 `/api/` GET，导致云同步读到旧空响应；`sw.js` 升 v4 并排除 `/api/`。
+  - `sheet.js` 中 `const wm = esc(watermark)` 写在 `esc` 声明前会触发 TDZ ReferenceError；声明顺序必须先 `esc`。
+  - 首屏默认展示方案原本只写 `state`、不写 `projects[0].data`，导致云同步上传空文档；启动时补 `save()`。
+  - 账号菜单 `$a('#accountBody')` 在 `#accountBody` 内部再找自身返回 null；子元素查询才用 `$a()`，容器本身用 `$()`。
+  - Tauri v2 无法给配置自动创建的窗口追加 `initializationScript`；正确做法是配置 `"create": false`，在 `setup()` 用 `WebviewWindowBuilder::from_config(...).initialization_script(...)` 构建主窗口，保证 edition 与公钥在页面脚本前注入。
+  - Capacitor 不会把打包期 `EDITION` 带进 WebView，需原生在 document start 注入 `window.__VANITYLAB_EDITION__` 与 `window.__VANITYLAB_LICENSE_PUB__`。
+- **鸿蒙端**：主线跳过，交接文档 `C:\Users\Dang\Desktop\VanityLab-鸿蒙交接.md`。

@@ -19,8 +19,10 @@ Tauri v2 壳（EDITION 注入 + 离线 Ed25519 License）、Capacitor iPad 壳�
 ## 下一阶段路线（阶段 61+ · 商业化变现）
 - [x] **阶段 61（国内 SaaS 闭环 · 本地开发版）**：mock 登录/订阅 API、三档权益+水印、方案云同步、只读 3D 分享页（在线 `?id=` / 离线 `?d=`）、三套报价模板
 - [ ] **阶段 61P（生产化）**：极轻云后端（账号/微信扫码、订阅支付回调、服务端权益校验）、方案与模板云存储、门店实测收费
-- [ ] **阶段 62（国外买断制与跨端发行）**：引入 Tauri v2 封装 macOS（签名+公证）/ Windows（<15MB 安装包），接入 Lemon Squeezy / Paddle + Ed25519 离线 License Key，上架独立站与 Mac App Store
-- [ ] **阶段 63（iPad 谈单版）**：基于 Capacitor 封装 iPadOS/Android，适配 Apple Pencil 与门店贴身谈单场景
+- [x] **阶段 62 底座（Tauri v2 + 离线 License）**：`desktop/` 壳与 `EDITION` 注入、`core/edition.js`、`core/license.js`、`web/tools/license.mjs`、账号菜单 License 导入
+- [ ] **阶段 62 生产化**：Lemon Squeezy / Paddle 支付回调、公钥注入生产构建、macOS 签名+Notarization / Windows 签名、商店材料
+- [x] **阶段 63 底座（Capacitor 配置与说明）**：`capacitor.config.json`、`mobile/`、`ios/`、`android/` 说明与占位
+- [ ] **阶段 63 生产化**：`npx cap add` 原生工程、相册直存插件、Apple Pencil / 真机手势与安全区验证、上架
 
 ## 关键架构与工作规范
 1. **零外网零构建**：继续保持原生 ES Modules + 本地 `web/vendor/`（Three.js r160），`node web/_serve.js` 开箱即跑，未来可零成本接入 Tauri / Capacitor / Vite。
