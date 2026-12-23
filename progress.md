@@ -56,3 +56,9 @@
 ### 验证
 - `node --test web/tests/core.test.js` 13/13；`?edition=global_pro` 浏览器实测：0 控制台错误、云按钮隐藏、License 导入入口可见、水印生效；Node 生成密钥对 / 浏览器侧 Ed25519 验签交叉通过。
 - Tauri/Capacitor 壳仅完成配置与脚本，未执行 cargo/npm install，未做真机或签名验证。
+
+---
+
+## 会话：2026-12-24 · 交付交代补充（待推送）
+- 新增 `DISCLOSURE.md`：交代战略从「纯画图」转为 SaaS/买断、演示态登录与前端门禁不可上线、Tauri/Capacitor 未编译未真机、顺带修复的既有缺陷、本地环境清理与鸿蒙跳过。
+- 同步更新根目录 `README.md`（目录状态、快速开始、台账指针）与 `HANDOFF.md`（上线前必读链接）。
