@@ -1,8 +1,8 @@
 # Agent 交接文档（HANDOFF）
 
-> **更新日期**：2026-12-19  
+> **更新日期**：2026-12-24  
 > **当前阶段**：✅ **阶段 62–63（Tauri v2 / Capacitor 发行底座 + 离线 Ed25519 License）已落地并通过 13/13 单测与浏览器验收**（commit `fff89e9` / `9f20eed`，已推送）；生产支付、签名公证与原生桥接待接棒
-> **上线前必读**：`DISCLOSURE.md`（战略变更、演示态风险、未编译/未真机范围、既有缺陷修复与本地环境清理）  
+> **上线前必读**：第 5 节「交付交代与风险清单」  
 > **战略目标**：国内 SaaS（卫浴门店/源头厂订阅制）+ 国外买断制（macOS/Windows/iPad 独立软件），一套内核打穿 5 端。
 
 ---
@@ -10,7 +10,7 @@
 ## 1. 快速启动与验证命令
 
 ```bash
-# 1. 运行核心内核单元测试（8/8 通过）
+# 1. 运行核心内核单元测试（13/13 通过）
 node --test web/tests/core.test.js
 
 # 2. 启动本地零外网开发服务（默认 http://127.0.0.1:8765）
@@ -23,28 +23,29 @@ node web/_serve.js
 
 ```text
 web/
-├── index.html                  # 202 行极简语义入口 + importmap 本地 Three.js r160
-├── styles/studio.css           # Apple/Linear 风格亮/暗双主题、毛玻璃浮岛、iPad 自适应
+├── index.html                  # 极简语义入口 + importmap 本地 Three.js r160
+├── share.html                  # 只读 3D 分享页（/api/shares/:id 与 ?d= 离线）
+├── styles/studio.css           # 亮/暗双主题、毛玻璃浮岛、iPad 自适应、账号与水印
 ├── src/
 │   ├── app.js                  # 总控引擎（状态、历史栈、拖拽/Gizmo、三标签检查器、导出）
+│   ├── share.js                # 只读分享页渲染入口
 │   ├── core/                   # 纯函数业务逻辑（零 DOM / 零 Three.js，100% Node 可测）
-│   │   ├── units.js            # mm / 小数 in / 美标分数英寸 (1/16") 格式化与解析
-│   │   ├── schema.js           # 参数 Schema、原创风格方案库（零第三方商标）、双语词典
-│   │   ├── metrics.js          # 单一数据源（柜体/台面/台盆/镜柜/碰撞/贴墙约束）
-│   │   ├── validate.js         # 工艺约束与一键修复（含包管柱/侧墙外探检测）
-│   │   ├── bom.js              # 工厂板件级拆单（含面积/封边）+ 延米/面积实时报价 + CSV
-│   │   └── dxf.js              # 零依赖 AutoCAD R12 2D 三视图与开孔 DXF 导出
-│   ├── render/                 # Three.js r160 摄影棚级渲染与交互层
-│   │   ├── studio.js           # 程序化 PMREMGenerator IBL 环境 + 建筑墙角/包管柱/水电点位
-│   │   ├── materials.js        # 真实物理镜面/金属/釉面陶瓷 PBR + 本地 52 张贴图
-│   │   ├── geometry.js         # 真凹陷台盆、鹅颈龙头、U 型避让抽屉、美式 Face-Frame
-│   │   └── dimensions.js       # 3D 标注线 + HTML Overlay 原地点击改尺寸 + Smart Gizmos
-│   └── ui/
-│       ├── icons.js            # 统一 1.4px 线性 SVG 图标库
-│       └── sheet.js            # 瑞士网格高定客户提案单 PDF + 微信分享长图海报
-├── tests/core.test.js          # Node 原生单元测试套件
+│   │   ├── units.js / schema.js / metrics.js / validate.js / bom.js / dxf.js
+│   │   ├── state.js            # 方案规范化单一入口（设计器与分享页共用）
+│   │   ├── entitlement.js      # 三档权益与水印
+│   │   ├── quote-template.js   # 三套报价/提案单模板
+│   │   ├── edition.js          # cn_saas / global_pro 发行版识别
+│   │   └── license.js          # WebCrypto Ed25519 离线 License 验签
+│   ├── cloud/client.js         # 同源 /api 客户端 + 断网退化
+│   ├── render/                 # studio / materials / geometry / dimensions
+│   ├── ui/                     # icons / sheet / account
+│   └── tools/license.mjs       # keygen / sign（私钥不入库）
+├── _serve.js                   # 零依赖静态服务器 + 本地 SaaS API
+├── tests/core.test.js          # Node 原生单元测试套件（13/13）
 ├── vendor/                     # 本地化 Three.js r160（零外网 CDN）
 └── assets/textures/            # 52 张 512px 本地 PBR 贴图
+desktop/                        # Tauri v2 壳（EDITION / LICENSE_PUB 注入）
+capacitor.config.json, mobile/  # Capacitor iPad/Android 壳配置与说明
 ```
 
 ---
@@ -80,3 +81,40 @@ web/
 
 ### 鸿蒙端 — 主线跳过
 - 由专门的鸿蒙 Agent 接手；交接文档：`C:\Users\Dang\Desktop\VanityLab-鸿蒙交接.md`（仅关键文件指针与铁律）。
+
+---
+
+## 5. 交付交代与风险清单（上线前必读，2026-12-24）
+
+### 5.1 战略路线变化（需确认）
+- 最早定为「纯画图工具、不做报价/计价、无后端、A 先 B 缓」。
+- Gemini 阶段 60 已引入动态报价并改为「国内 SaaS + 国外买断」双轨；本轮用户确认接棒阶段 61 国内 SaaS，后续按 62–63 继续。
+- 当前仓库已按新路线落地；若要退回纯画图定位，需明确回退范围。
+
+### 5.2 可运行 ≠ 可上线
+- **可运行**：`node web/_serve.js` 本地全功能；`node --test web/tests/core.test.js` 13/13；Chrome 0 控制台错误。
+- **不可上线（必须生产化）**：
+  - 登录是 `/api/auth/mock` 演示 token，存储是 `web/.data/store.json`；无微信扫码 OAuth、无支付回调、无订阅到期校验。
+  - 前端权益门禁仅作体验，生产必须在服务端二次校验；体验版水印由前端绘制，可被绕过。
+  - 只读分享链接当前无有效期、无访问权限与撤销机制，公网部署前必须补齐。
+  - 国内 SaaS 需 ICP 备案、软著、隐私政策与用户协议（见 `web/LEGAL.md`）。
+
+### 5.3 桌面 / 移动壳现状
+- `desktop/`（Tauri v2）与 `capacitor.config.json` / `mobile/` / `ios/` / `android/` 仅为脚手架、配置与说明：未执行 `cargo` / `npm install`，未编译，未生成图标与原生工程，未签名/公证，未真机验证。
+- `desktop/src-tauri/build.rs` 注入 `EDITION` 与可选 `VANITYLAB_LICENSE_PUB`；未注入公钥时 `global_pro` 按体验版处理；Ed25519 私钥不入库，由宿主保管。
+- `web/package.json` 仍保留 Electron 脚本，且 `main.js` 通过 `file://` 加载 ESM 会受限；桌面发行以 `desktop/` 为准。
+- Node 运行单测会有 `MODULE_TYPELESS_PACKAGE_JSON` 警告（`_serve.js`/`main.js` 为 CommonJS，`src/` 为 ESM）；不影响功能，贸然加 `"type":"module"` 会破坏这两个脚本。
+
+### 5.4 本轮顺带修复的既有缺陷
+- `mat()` 误收材质对象导致 4 处贴图 404；抽屉视图缺柜体围框/盒体/导轨与对应 BOM；`sw.js` 缓存 `/api` 导致云同步读到空响应；首屏默认方案未写入 `projects` 导致上传空文档；`sheet.js` 变量 TDZ；账号菜单选择器作用域错误导致体验版水印未初始化。
+- 这些属于既有问题，非新增需求，已一并修复并纳入单测/浏览器验收。
+
+### 5.5 本地环境
+- 测试私钥、hosts 临时解析、`web/.data/` 与本地测试服务器均已清理并恢复；仓库工作区干净。
+- 浏览器 profile 的 `localStorage` 可能残留本地演示会话（门店版），换机或上线演示前清一次即可。
+- 鸿蒙端未写任何代码；交接文档在桌面 `C:\Users\Dang\Desktop\VanityLab-鸿蒙交接.md`。
+
+### 5.6 下一步优先级建议
+1. 生产云后端 + 微信登录 + 服务端权益校验（61P）。
+2. 支付回调 + License 公钥注入生产构建 + 签名公证（62 收尾）。
+3. Capacitor 原生相册与 iPad 真机验证（63 收尾）。

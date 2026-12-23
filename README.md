@@ -22,7 +22,6 @@ node --test web/tests/core.test.js   # 13/13
 
 ## 台账与交接
 
-- `HANDOFF.md` — 架构铁律与阶段接棒清单
-- `DISCLOSURE.md` — **交付交代与风险清单（上线前必读）**
+- `HANDOFF.md` — 架构铁律、阶段接棒清单与**交付交代与风险清单（第 5 节，上线前必读）**
 - `task_plan.md`、`findings.md`、`progress.md` — 规划 / 调研 / 进度台账
 - `web/README.md`、`desktop/README.md`、`mobile/README.md` — 各端详情
