@@ -27,15 +27,11 @@ if (!existsSync(join(srcTauri, 'Cargo.toml'))) {
 }
 
 if (mode === 'build') {
-  // Stage only committed web artifacts. Dotfiles (notably web/.data with mock
-  // accounts/tokens) are skipped so they are never embedded in the binary.
-  rmSync(stagedWeb, { recursive: true, force: true });
-  mkdirSync(stagedWeb, { recursive: true });
-  for (const entry of readdirSync(repoWeb, { withFileTypes: true })) {
-    if (entry.name.startsWith('.')) continue;
-    cpSync(join(repoWeb, entry.name), join(stagedWeb, entry.name), { recursive: true });
-  }
-  console.log(`[desktop] staged ${repoWeb} -> ${stagedWeb}`);
+  // 仅同步运行时白名单文件（排除 _serve.js / tests / tools / .data）
+  const syncScript = resolve(desktop, '..', 'scripts', 'sync-web.mjs');
+  const sr = spawnSync(process.execPath, [syncScript], { cwd: resolve(desktop, '..'), stdio: 'inherit' });
+  if (sr.status !== 0) process.exit(sr.status ?? 1);
+  console.log('[desktop] staged runtime whitelist -> dist-web/');
 }
 
 const localBin = join(

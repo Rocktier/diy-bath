@@ -11,6 +11,7 @@ import {
   cabinetMetrics, footprint, moduleYRange, clampZ, collisionIds, mirrorWidthFor, mirrorBottomFor
 } from './core/metrics.js';
 import { formatDim, formatInputVal, parseDimInput } from './core/units.js';
+import { resolveVCBValue } from './core/vcb.js';
 import { validateModule } from './core/validate.js';
 import { compileBOM, computeQuote, buildBomCSV, bomPartLabel } from './core/bom.js';
 import { exportDXF } from './core/dxf.js';
@@ -55,9 +56,16 @@ const state = {
 };
 
 let uid = 1, history = [], hi = -1;
-let renderer, scene, camera, orthoCam, activeCam, controls, root, roomGroup, collisionGroup, gridMesh, raycaster, floorPlane, centerGuide;
+let renderer, scene, camera, orthoCam, activeCam, controls, root, roomGroup, collisionGroup, gridMesh, raycaster, floorPlane, centerGuide, axisGuide;
 let dimCtrl = null;
 let toastTimer = null;
+let xrayOn = false;
+let edgesOn = false;
+let lockedAxis = null; // null | 'x' | 'z'（方向键推理轴锁定）
+let vcbBuffer = '';
+let vcbTargetKey = 'width';
+let lastGizmoKey = null;
+const xrayMatCache = new WeakMap();
 const edition = detectEdition();
 let session = isCloudEdition(edition) ? loadSession() : { token: '', tier: 'trial', user: 'license' };
 let licenseOk = false;
@@ -348,6 +356,7 @@ function rebuildAll() {
   for (const c of [...root.children]) { root.remove(c); disposeGroup(c); }
   for (const m of state.modules) root.add(buildModule(m));
   rebuildRoom();
+  applyVisualModes();
   updateSelection();
 }
 
@@ -357,7 +366,110 @@ function rebuildModule(m) {
   if (i < 0) return;
   const old = root.children[i], fresh = buildModule(m);
   root.remove(old); disposeGroup(old); root.add(fresh);
+  applyVisualModes();
   updateSelection();
+}
+
+/* ---------- SketchUp 招牌能力：X-Ray 透视 + 建筑轮廓线 + 推理轴线 + VCB ---------- */
+const xrayGhostMat = new THREE.MeshStandardMaterial({
+  color: 0x8ea9b5, transparent: true, opacity: 0.24, depthWrite: false, roughness: 0.6
+});
+const edgeLineMat = new THREE.LineBasicMaterial({
+  color: 0x0f171a, transparent: true, opacity: 0.86
+});
+
+function applyVisualModes() {
+  if (!root) return;
+  const showEdges = edgesOn || mode === 'dim';
+  root.traverse(obj => {
+    if (!obj.isMesh || obj.userData.isEdgeOverlay) return;
+    // 1. X-Ray 透视：半透明柜体板件，保持盆胆/镀铬/水电件实体清晰
+    if (xrayOn) {
+      if (!xrayMatCache.has(obj)) xrayMatCache.set(obj, obj.material);
+      const orig = xrayMatCache.get(obj);
+      const isHighlight = orig && orig.metalness > 0.8;
+      if (!isHighlight) {
+        obj.material = xrayGhostMat;
+        obj.castShadow = false;
+      }
+    } else if (xrayMatCache.has(obj)) {
+      obj.material = xrayMatCache.get(obj);
+      xrayMatCache.delete(obj);
+      obj.castShadow = true;
+    }
+
+    // 2. SketchUp Crisp Architectural Edges 轮廓线
+    const existing = obj.children.find(c => c.userData && c.userData.isEdgeOverlay);
+    if (showEdges && !existing && obj.geometry) {
+      const eg = new THREE.EdgesGeometry(obj.geometry, 20);
+      const ls = new THREE.LineSegments(eg, edgeLineMat);
+      ls.userData.isEdgeOverlay = true;
+      obj.add(ls);
+    } else if (!showEdges && existing) {
+      obj.remove(existing);
+      if (existing.geometry) existing.geometry.dispose();
+    }
+  });
+  const xb = $('#xrayBtn'), eb = $('#edgesBtn');
+  if (xb) xb.classList.toggle('on', xrayOn);
+  if (eb) eb.classList.toggle('on', showEdges);
+}
+
+function toggleXray() {
+  xrayOn = !xrayOn;
+  applyVisualModes();
+  toast(xrayOn
+    ? (lang === 'zh' ? 'X-Ray 透视已开启：可检查盆胆/U型抽/水电避让' : 'X-Ray view ON')
+    : (lang === 'zh' ? 'X-Ray 透视已关闭' : 'X-Ray view OFF'));
+}
+
+function toggleEdges() {
+  edgesOn = !edgesOn;
+  applyVisualModes();
+  toast(edgesOn
+    ? (lang === 'zh' ? '建筑轮廓线已开启' : 'Crisp edges ON')
+    : (lang === 'zh' ? '建筑轮廓线已关闭' : 'Crisp edges OFF'));
+}
+
+function updateAxisGuide(axis, origin) {
+  if (!scene) return;
+  if (!axis) {
+    if (axisGuide) axisGuide.visible = false;
+    return;
+  }
+  const color = axis === 'x' ? 0xdc2626 : 0x16a34a;
+  const pts = axis === 'x'
+    ? [new THREE.Vector3(-4000, 12, origin.z), new THREE.Vector3(4000, 12, origin.z)]
+    : [new THREE.Vector3(origin.x, 12, -400), new THREE.Vector3(origin.x, 12, 3200)];
+  if (axisGuide) {
+    scene.remove(axisGuide);
+    axisGuide.geometry.dispose();
+    axisGuide.material.dispose();
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  axisGuide = new THREE.Line(geo, new THREE.LineDashedMaterial({ color, dashSize: 30, gapSize: 18 }));
+  axisGuide.computeLineDistances();
+  scene.add(axisGuide);
+}
+
+function updateVCB() {
+  const box = $('#vcbBox'), lbl = $('#vcbLabel'), val = $('#vcbVal');
+  if (!box || !lbl || !val) return;
+  const m = state.modules.find(x => x.id === state.selectedId);
+  if (!m || mode === 'render') { box.hidden = true; return; }
+  box.hidden = false;
+  box.classList.toggle('typing', vcbBuffer.length > 0);
+  if (lockedAxis) {
+    lbl.textContent = lockedAxis === 'x'
+      ? (lang === 'zh' ? '红轴 X 锁定' : 'Axis X (Red)')
+      : (lang === 'zh' ? '绿轴 Z 锁定' : 'Axis Z (Green)');
+    val.textContent = `X ${m.pos.x} · Z ${m.pos.z}`;
+    return;
+  }
+  const key = lastGizmoKey || vcbTargetKey || 'width';
+  const kName = L(key, key);
+  lbl.textContent = kName;
+  val.textContent = vcbBuffer.length ? vcbBuffer : formatDim(m.params[key] ?? m.params.width, unit);
 }
 
 function updateSelection() {
@@ -382,6 +494,7 @@ function updateHUD() {
   if (qLbl) qLbl.textContent = T('estTotal');
   updateIssues();
   renderCtxBar();
+  updateVCB();
 }
 
 /* ---------- 相机与正交视图 ---------- */
@@ -431,12 +544,14 @@ function setMode(v) {
     updateCollisions();
   }
   rebuildRoom();
+  applyVisualModes();
   if (dimCtrl) dimCtrl.rebuild(state, mode, unit, lang);
   renderCtxBar();
+  updateVCB();
 }
 
 function withCleanScene(fn) {
-  const hides = [collisionGroup, centerGuide, gridMesh].filter(Boolean);
+  const hides = [collisionGroup, centerGuide, axisGuide, gridMesh].filter(Boolean);
   const states = hides.map(o => o.visible);
   hides.forEach(o => { o.visible = false; });
   if (dimCtrl) dimCtrl.setCleanHidden(true);
@@ -683,8 +798,10 @@ function onMove(e) {
     if (sf) nv = Math.max(sf.min, Math.min(sf.max, nv));
     if (nv !== m.params[drag.key]) {
       drag.moved = true;
+      lastGizmoKey = drag.key;
       setParam(drag.key, nv, m.id, false);
       syncFieldDom(drag.key, nv);
+      updateVCB();
     }
     return;
   }
@@ -708,11 +825,13 @@ function onMove(e) {
   }
 
   if (!raycaster.ray.intersectPlane(floorPlane, pt)) return;
-  let nx = Math.round((pt.x + drag.ox) / 10) * 10;
-  const snapped = snapCenterX(m, nx);
+  let nx = lockedAxis === 'z' ? m.pos.x : Math.round((pt.x + drag.ox) / 10) * 10;
+  const snapped = lockedAxis === 'z' ? null : snapCenterX(m, nx);
   if (snapped !== null) nx = snapped;
   updateCenterGuide(snapped);
-  const nz = clampZ(m, Math.round((pt.z + drag.oz) / 10) * 10);
+  const rawNz = lockedAxis === 'x' ? m.pos.z : Math.round((pt.z + drag.oz) / 10) * 10;
+  const nz = clampZ(m, rawNz);
+  if (lockedAxis) updateAxisGuide(lockedAxis, m.pos);
 
   if (nx !== m.pos.x || nz !== m.pos.z) {
     const oldX = m.pos.x;
@@ -740,9 +859,12 @@ function onUp(e) {
   if (drag) {
     const moved = drag.moved;
     drag = null;
+    lockedAxis = null;
+    updateAxisGuide(null);
     controls.enabled = true;
     downPt = null;
     updateCenterGuide(null);
+    updateVCB();
     if (moved) {
       pushHistory();
       updateSelection();
@@ -1193,7 +1315,12 @@ function renderRoomTab(box) {
     <div class="field"><label class="chk"><input type="checkbox" id="rmPlumb" ${r.showPlumbing !== false ? 'checked' : ''}>${lang === 'zh' ? '设计/施工图显示冷热角阀与排污口' : 'Show Supply Valves & Drain'}</label></div>
   `;
 
-  const applyRoom = () => { rebuildRoom(); updateIssues(); save(); };
+  const applyRoom = () => {
+    rebuildRoom();
+    if (dimCtrl) dimCtrl.rebuild(state, mode, unit, lang);
+    updateIssues();
+    save();
+  };
   $('#rmWallStyle').onchange = e => { r.wallStyle = e.target.value; applyRoom(); };
   $('#rmWallL').onchange = e => { r.wallLeft = e.target.checked; applyRoom(); renderRightPanel(); };
   $('#rmWallR').onchange = e => { r.wallRight = e.target.checked; applyRoom(); renderRightPanel(); };
@@ -1544,6 +1671,9 @@ function wireUI() {
   $('#modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
   $('#views').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); };
   $('#fit').onclick = () => setView(currentView);
+  const xb = $('#xrayBtn'), eb = $('#edgesBtn');
+  if (xb) xb.onclick = toggleXray;
+  if (eb) eb.onclick = toggleEdges;
   $('#renderBgSeg').onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -1709,21 +1839,70 @@ function wireUI() {
     toast(lang === 'zh' ? '工厂开料与报价 CSV 已导出' : 'Cut List CSV exported');
   };
 
-  // 全局 CAD 级快捷键
+  // 全局 CAD 级快捷键（含 SketchUp 风格 VCB 盲敲数字 + 方向键推理锁轴 + K 键 X-Ray）
   document.addEventListener('keydown', e => {
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     const k = e.key.toLowerCase();
+
+    // 1. VCB 动态数值输入（选中组件时盲敲数字 / +/- / 分数 / 引号 + 回车直接改尺寸）
+    const sel = state.modules.find(x => x.id === state.selectedId);
+    if (sel && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (/^[0-9./"+-]$/.test(e.key) || (vcbBuffer.length > 0 && e.key === ' ')) {
+        e.preventDefault();
+        vcbBuffer += e.key;
+        updateVCB();
+        return;
+      }
+      if (vcbBuffer.length > 0 && e.key === 'Backspace') {
+        e.preventDefault();
+        vcbBuffer = vcbBuffer.slice(0, -1);
+        updateVCB();
+        return;
+      }
+      if (vcbBuffer.length > 0 && e.key === 'Enter') {
+        e.preventDefault();
+        const key = lastGizmoKey || vcbTargetKey || 'width';
+        const targetMm = resolveVCBValue(vcbBuffer, sel.params[key] ?? sel.params.width, unit);
+        vcbBuffer = '';
+        if (targetMm !== null && targetMm > 0) {
+          setParam(key, targetMm, sel.id, true);
+          pushHistory();
+          toast(`${L(key)} → ${formatDim(sel.params[key], unit)}`);
+        }
+        updateVCB();
+        return;
+      }
+      if (vcbBuffer.length > 0 && e.key === 'Escape') {
+        e.preventDefault();
+        vcbBuffer = '';
+        updateVCB();
+        return;
+      }
+    }
+
+    // 2. SketchUp 方向键推理轴锁定（拖拽时 → 锁红轴 X / ← 锁绿轴 Z）
+    if (drag && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      const target = e.key === 'ArrowRight' ? 'x' : 'z';
+      lockedAxis = lockedAxis === target ? null : target;
+      if (sel) updateAxisGuide(lockedAxis, sel.pos);
+      updateVCB();
+      return;
+    }
+
     if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
     else if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); duplicateSelected(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
     else if (e.key === ' ') { e.preventDefault(); toggleFronts(); }
+    else if (k === 'k') { e.preventDefault(); toggleXray(); }
     else if (k === 'f') { e.preventDefault(); setView(currentView); }
     else if (k === 'r') {
       const m = state.modules.find(x => x.id === state.selectedId);
       if (m) { m.params.rot = ((m.params.rot || 0) + 90) % 360; m.pos.z = clampZ(m, m.pos.z); commit(); }
     } else if (e.key === 'Escape') {
+      lockedAxis = null; updateAxisGuide(null);
       state.selectedId = null; updateSelection(); renderRightPanel(); updateHUD();
     }
   });

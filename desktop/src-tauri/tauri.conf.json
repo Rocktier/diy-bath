@@ -4,10 +4,10 @@
   "version": "1.0.0",
   "identifier": "com.vanitylab.studio",
   "build": {
-    "frontendDist": "../web",
+    "frontendDist": "../../dist-web",
     "devUrl": "http://127.0.0.1:8765",
     "beforeDevCommand": "node ../web/_serve.js",
-    "beforeBuildCommand": ""
+    "beforeBuildCommand": "node ../../scripts/sync-web.mjs"
   },
   "app": {
     "windows": [
@@ -25,7 +25,7 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self' 'unsafe-inline' blob: data:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; frame-src 'self' blob: data:;"
     }
   },
   "bundle": {

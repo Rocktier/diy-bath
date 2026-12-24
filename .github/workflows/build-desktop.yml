@@ -1,0 +1,59 @@
+name: Build Desktop (macOS & Windows · Tauri v2)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Build edition"
+        required: false
+        default: "global_pro"
+        type: choice
+        options:
+          - global_pro
+          - cn_saas
+
+jobs:
+  build-tauri:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Tauri CLI
+        run: npm install --no-save @tauri-apps/cli@^2.1.0
+      - name: Sync runtime whitelist -> dist-web/
+        run: node scripts/sync-web.mjs
+      - name: Generate platform icons from shared 512px PNG
+        run: npx tauri icon desktop/src-tauri/icons/icon.png --output desktop/src-tauri/icons
+      - name: Build Tauri bundle
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EDITION: ${{ inputs.edition || 'global_pro' }}
+          VANITYLAB_LICENSE_PUB: ${{ secrets.VANITYLAB_LICENSE_PUB || '' }}
+        with:
+          projectPath: desktop
+          tauriScript: npx tauri
+          tagName: v__VERSION__
+          releaseName: "VanityLab Studio v__VERSION__"
+          releaseDraft: true
+          prerelease: false
+      - name: Upload Desktop Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanitylab-desktop-${{ matrix.platform }}
+          path: |
+            desktop/src-tauri/target/release/bundle/dmg/*.dmg
+            desktop/src-tauri/target/release/bundle/nsis/*.exe
+            desktop/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: warn

@@ -112,6 +112,8 @@
         <button data-v="top" data-i18n="top">俯视</button>
       </div>
       <button class="btn" id="fit" data-i18n="fit" style="background:var(--surface);backdrop-filter:var(--blur)">适配</button>
+      <button class="btn" id="xrayBtn" title="X-Ray 透视查看盆胆/U型抽/水电 (K)" style="background:var(--surface);backdrop-filter:var(--blur)">X光</button>
+      <button class="btn" id="edgesBtn" title="SketchUp 建筑轮廓线" style="background:var(--surface);backdrop-filter:var(--blur)">线稿</button>
     </div>
 
     <!-- 工艺预警与碰撞堆栈 -->
@@ -130,7 +132,11 @@
         <button data-b="white">极简白墙</button>
       </div>
     </div>
-    <div class="hint" data-i18n="hint">拖拽旋转 · 点击画布数字直接改尺寸 · 拖拽蓝绿手柄推拉宽深 · 空格键开合门抽</div>
+    <div class="hint" data-i18n="hint">拖拽旋转 · 点击画布数字直接改尺寸 · 盲敲数字+回车改宽 · K键X光透视 · 空格开合门抽</div>
+    <div class="vcb-box" id="vcbBox" hidden>
+      <span class="vcb-label" id="vcbLabel">宽度</span>
+      <span class="vcb-val" id="vcbVal">900 mm</span>
+    </div>
   </div>
 
   <!-- 左侧悬浮浮岛：风格方案库 & 参数化组件 -->

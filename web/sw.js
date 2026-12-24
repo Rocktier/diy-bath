@@ -1,4 +1,4 @@
-const CACHE = 'vanitylab-v4';
+const CACHE = 'vanitylab-v5';
 const SHELL = ['./', './index.html', './share.html', './styles/studio.css', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {

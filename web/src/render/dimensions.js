@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { cabinetMetrics, footprint, moduleYRange } from '../core/metrics.js';
 import { formatDim, formatInputVal, parseDimInput } from '../core/units.js';
 import { OPT_ZH } from '../core/schema.js';
+import { computeClearances } from '../core/vcb.js';
 
 export class DimensionController {
   constructor({ scene, overlayEl, viewportEl, onInlineEdit }) {
@@ -211,6 +212,29 @@ export class DimensionController {
       addPill(nt.text, p1);
     }
 
+    // SketchUp 卷尺净距推理线（左墙 / 右墙 / 相邻侧柜实时间距）
+    const clearances = computeClearances(m, state.modules, state.room);
+    for (const cl of clearances) {
+      const cCol = cl.kind === 'neighbor' ? 0xd97706 : 0xdc2626;
+      const pA = V([cl.x1, cl.y, cl.z + 24]);
+      const pB = V([cl.x2, cl.y, cl.z + 24]);
+      const geo = new THREE.BufferGeometry().setFromPoints([pA, pB]);
+      const ln = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: cCol, dashSize: 18, gapSize: 12 }));
+      ln.computeLineDistances();
+      g.add(ln);
+      const mid = pA.clone().add(pB).multiplyScalar(0.5);
+      const labelPrefix = cl.kind === 'leftWall'
+        ? (lang === 'zh' ? '距左墙 ' : 'L-Wall ')
+        : cl.kind === 'rightWall'
+          ? (lang === 'zh' ? '距右墙 ' : 'R-Wall ')
+          : (lang === 'zh' ? '净距 ' : 'Gap ');
+      const el = document.createElement('div');
+      el.className = 'dim-pill clearance';
+      el.textContent = labelPrefix + formatDim(cl.gap, unit);
+      this.overlayEl.appendChild(el);
+      this.anchors.push({ pos: mid, el });
+    }
+
     this.dimGroup = g;
     this.scene.add(g);
   }
@@ -300,17 +324,57 @@ export class DimensionController {
     const w = this.viewportEl.clientWidth;
     const h = this.viewportEl.clientHeight;
     if (!w || !h) return;
+    // 若底部悬浮快捷条（#ctxbar）可见，提前计算相对视口的安全避让区域
+    let avoid = null;
+    if (this._ctxBar === undefined) this._ctxBar = document.getElementById('ctxbar');
+    if (this._ctxBar && this._ctxBar.classList.contains('show')) {
+      const vpRect = this.viewportEl.getBoundingClientRect();
+      const cbRect = this._ctxBar.getBoundingClientRect();
+      if (cbRect.width > 0 && cbRect.height > 0) {
+        avoid = {
+          left: cbRect.left - vpRect.left - 8,
+          right: cbRect.right - vpRect.left + 8,
+          top: cbRect.top - vpRect.top - 8
+        };
+      }
+    }
     const v = new THREE.Vector3();
+    const primaryRects = [];
+    const items = [];
     for (const a of this.anchors) {
       v.copy(a.pos).project(camera);
       if (v.z > 1 || v.z < -1) {
         a.el.style.opacity = '0';
         continue;
       }
+      if (!a.hw && a.el.offsetWidth) {
+        a.hw = a.el.offsetWidth * 0.5;
+        a.hh = a.el.offsetHeight * 0.5;
+      }
+      const hw = a.hw || 44;
+      const hh = a.hh || 12;
       const x = (v.x * 0.5 + 0.5) * w;
       const y = (-v.y * 0.5 + 0.5) * h;
-      a.el.style.opacity = '1';
-      a.el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      const isClearance = a.el.classList.contains('clearance');
+      if (!isClearance) primaryRects.push({ x, y, hw, hh });
+      items.push({ a, x, y, hw, hh, isClearance });
+    }
+    for (const it of items) {
+      let y = it.y;
+      // 净距胶囊若与主尺寸胶囊相交，顺延下移避开（仅动辅助净距标签，不偏移主尺寸）
+      if (it.isClearance) {
+        for (const p of primaryRects) {
+          if (it.x + it.hw + 4 > p.x - p.hw && it.x - it.hw - 4 < p.x + p.hw &&
+              y + it.hh + 4 > p.y - p.hh && y - it.hh - 4 < p.y + p.hh) {
+            y = p.y + p.hh + it.hh + 8;
+          }
+        }
+      }
+      if (avoid && it.x + it.hw > avoid.left && it.x - it.hw < avoid.right && y + it.hh > avoid.top) {
+        y = Math.max(it.hh + 8, avoid.top - it.hh);
+      }
+      it.a.el.style.opacity = '1';
+      it.a.el.style.transform = `translate(-50%, -50%) translate(${it.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   }
 }

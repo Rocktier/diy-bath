@@ -4,9 +4,21 @@
 打造具备 **Software Award 级设计质感**、对标 SketchUp/Shapr3D 但门槛极低的垂直参数化浴室柜 3D 软件，采用「**国内 SaaS（门店/工厂订阅）+ 国外买断制（macOS/Windows/iPad 独立发行）**」双轨商业模式。
 
 ## 当前阶段（Current Phase）
-**阶段 62–63：桌面 / iPad 发行底座（✅ 脚手架完成，commit fff89e9，已推送）**
+**阶段 64：A1–A7 隐患全部清零 + SketchUp 4 大招牌能力落地（✅ 15/15 单测 + 浏览器双轮视觉验收通过）**
 
-Tauri v2 壳（EDITION 注入 + 离线 Ed25519 License）、Capacitor iPad 壳配置已就位；13/13 单测 + 浏览器 0 报错。生产接棒：支付渠道、签名公证、原生相册、订阅云后端；鸿蒙跳过（桌面交接文档已给鸿蒙 Agent）。
+- **A1–A7 全部清零**：512px `icon.png` 主图标、`scripts/sync-web.mjs` 白名单 `dist-web/`、`.github/workflows/` 三条云端构建工作流（不加鸿蒙）、买断制 License `updatesUntil` 永久可用语义、`_serve.js` 分享接口鉴权与 `path.sep` 防穿越、桌面端 CSP 白名单、Capacitor iOS `contentInset: never` + iPad 桌面模式。
+- **SketchUp 4 大招牌能力落地**：
+  1. **VCB 动态数值输入栏**（右下角 `#vcbBox`，支持盲敲数字/`+`/`-`/分数英寸回车实时改宽/推拉参数）；
+  2. **X-Ray 透视模式**（`#xrayBtn` / `K` 键，透视检查盆胆、U 型抽、滑轨与冷热水角阀/墙排下水口）；
+  3. **Crisp Architectural Edges 建筑轮廓线稿**（`#edgesBtn`，施工图模式自动开启）；
+  4. **智能推理锁轴与实时净距卷尺**（拖拽按 `→`/`←` 锁红/绿轴 + 左/右墙与相邻侧柜虚线净距标注）。
+- **边界决定**：鸿蒙（HarmonyOS NEXT）主线与本机不做，仅保留指导性建议交由专职鸿蒙 Agent。
+
+## 下一阶段待办（详见 HANDOFF.md Phase B–D）
+- [ ] **Phase B（国内 SaaS 生产化）**：Workers/D1 或轻量云 + 微信登录支付 + 首批 10 家门店真单验证
+- [ ] **Phase C（海外买断制 `global_pro`）**：Lemon Squeezy / Paddle + Webhook Ed25519 发码；macOS 签名公证；Product Hunt / YouTube 获客
+- [ ] **Phase D（iOS / iPadOS & Android 谈单版）**：44pt 触控 / Apple Pencil、Capacitor 3 插件最小集、App Store 防拒清单
+- [ ] **HarmonyOS NEXT**：主线不做（指导意见见 [HANDOFF.md](./HANDOFF.md) 第 4 节）
 
 ## 阶段 60 交付清单（✅ 全部完成）
 - [x] **模块化内核（`web/src/core/`）**：拆分 `units.js`（mm/in/美标分数英寸）、`schema.js`（零第三方商标纯风格库）、`metrics.js`（单一数据源）、`validate.js`（含包管柱/靠墙校验）、`bom.js`（工厂板件拆单+延米/面积动态报价）、`dxf.js`（零依赖 AutoCAD R12 2D 三视图导出）

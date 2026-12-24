@@ -1,7 +1,7 @@
 {
   "appId": "com.vanitylab.studio",
   "appName": "VanityLab",
-  "webDir": "web",
+  "webDir": "dist-web",
   "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https",
@@ -9,8 +9,14 @@
     "allowNavigation": []
   },
   "ios": {
-    "contentInset": "always"
+    "contentInset": "never",
+    "preferredContentMode": "desktop",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false
   },
-  "android": {},
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
   "plugins": {}
 }

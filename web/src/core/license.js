@@ -28,15 +28,35 @@ export async function verifyLicense(text, publicKeyB64u, now = Date.now()) {
     const key = await crypto.subtle.importKey('raw', unb64u(publicKeyB64u), { name: 'Ed25519' }, false, ['verify']);
     const valid = await crypto.subtle.verify('Ed25519', key, sig, payloadBytes);
     if (!valid) return { ok: false, reason: 'bad_signature' };
+    // A4：买断制语义——仅当显式存在 exp 时按到期处理；若使用 updatesUntil 则软件永久可用，仅标记更新资格
     if (payload.exp && now > payload.exp) return { ok: false, reason: 'expired', payload };
-    return { ok: true, payload };
+    const updatesActive = payload.updatesUntil ? now <= payload.updatesUntil : true;
+    return { ok: true, payload, updatesActive };
   } catch (e) {
     return { ok: false, reason: 'malformed', error: String(e?.message || e) };
   }
 }
 
 export function licenseTier(payload) {
-  return payload?.tier === 'store' ? 'store' : payload?.tier === 'guide' ? 'guide' : 'trial';
+  if (payload?.plan === 'pro' || payload?.tier === 'store') return 'store';
+  if (payload?.plan === 'indie' || payload?.tier === 'guide') return 'guide';
+  return 'trial';
+}
+
+export function licensePlanLabel(payload, lang = 'zh') {
+  const plan = payload?.plan || (payload?.tier === 'store' ? 'pro' : payload?.tier === 'guide' ? 'indie' : 'trial');
+  const map = {
+    pro: { zh: 'Studio Pro 买断版', en: 'Studio Pro (Perpetual)' },
+    indie: { zh: 'Indie 买断版', en: 'Indie (Perpetual)' },
+    trial: { zh: '体验版', en: 'Trial' }
+  };
+  return (map[plan] || map.trial)[lang === 'zh' ? 'zh' : 'en'];
+}
+
+export function canReceiveUpdate(payload, appReleaseDateMs = Date.now()) {
+  if (!payload) return false;
+  if (!payload.updatesUntil) return true;
+  return appReleaseDateMs <= payload.updatesUntil;
 }
 
 export function licenseEdition(payload) {

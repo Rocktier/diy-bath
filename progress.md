@@ -60,7 +60,7 @@
 ---
 
 ## 会话：2026-12-24 · 交付交代补充（已并入 HANDOFF）
-- 交付交代与风险清单直接写入 `HANDOFF.md` 第 5 节（战略变更、演示态登录与前端门禁不可上线、Tauri/Capacitor 未编译未真机、顺带修复的既有缺陷、本地环境清理与鸿蒙跳过）；删除独立的 `DISCLOSURE.md` 避免重复。
+- 交付交代与风险清单直接写入 `HANDOFF.md`（战略变更、演示态登录与前端门禁不可上线、Tauri/Capacitor 未编译未真机、顺带修复的既有缺陷、本地环境清理与鸿蒙跳过）；删除独立的 `DISCLOSURE.md` 避免重复。
 - 同步修正 `HANDOFF.md` 顶部日期/单测数/架构地图，以及根目录 `README.md` 的台账指针。
 
 ---
@@ -77,3 +77,26 @@
 验证：`node --test web/tests/core.test.js` 13/13、`node --test web/tests/api.test.js` 3/3；真实浏览器清 SW 缓存后 Studio 0 控制台错误；全流程实测体验版 403、门店版登录→云同步→建 2h 分享→撤销后 404 全通过。
 
 仍待生产接棒：微信扫码 OAuth、支付回调、生产云数据库、服务端水印二次保障（详见 HANDOFF §5.2）。
+
+---
+
+## 会话：2026-12-22 · 拉取远端 `9f20eed`、审查隐患与写入全端方法论
+- 先前本机未提交多端草稿已安全存入 `git stash`（`pre-pull-local-scaffolds-20261222`），fast-forward 拉取 `origin/main` @ `9f20eed`。
+- 运行 `node --test web/tests/core.test.js`：**13/13 通过**。
+- 严苛审查 `22d1997..9f20eed`，定位 **7 项隐患（`A1–A7`）**：Tauri 缺失实体图标文件、打包未按白名单排除 `_serve.js`/`tests/`、缺 `.github/workflows/` CI 工作流、买断 License `exp` 语义错位、`POST /api/shares` 缺鉴权与 `startsWith` 缺 `path.sep`、`csp: null`、Capacitor iOS `contentInset`/iPad 模式未优化。
+- 按用户要求更新 [HANDOFF.md](./HANDOFF.md) 与 [task_plan.md](./task_plan.md)：明确鸿蒙本机不做（仅提供专职鸿蒙 Agent 指导建议），并写入 Phase A–D 详细可执行方法论。
+
+---
+
+## 会话：2026-12-24 · 阶段 64 清零 A1–A7 + SketchUp 4 大招牌能力（✅ 验收通过）
+- **A1–A7 全量落地**：
+  - `scripts/gen-icons.mjs` 生成 `desktop/src-tauri/icons/icon.png`（512×512）；
+  - `scripts/sync-web.mjs` 白名单同步（含 `share.html`，排除 `_serve.js`/`tests/`/`tools/`）→ `dist-web/`；更新 `tauri.conf.json`、`desktop/scripts/build.mjs`、`capacitor.config.json`；
+  - 新增 `.github/workflows/` 三条云端工作流（`ci-core.yml` / `build-desktop.yml` / `build-mobile.yml`，不含鸿蒙）；
+  - 升级 `core/license.js` 为买断制「永久可用 + `updatesUntil`」语义并支持 `indie`/`pro`；
+  - 与远端阶段 61P 合并保留 `_serve.js` 完整权益二次校验（Token TTL + 分享过期/撤销 + 12 字节随机 ID + `root + path.sep` 路径边界）；配置 Tauri 白名单 CSP；优化 iOS `contentInset: "never"` 与 iPad 桌面模式。
+- **SketchUp 4 大招牌能力落地**：
+  - 新增纯内核 `web/src/core/vcb.js`（VCB 绝对/增量/分数英寸解析 + 左右墙与相邻组件净距计算）；
+  - 升级 `dimensions.js`（红/橙虚线净距卷尺推理胶囊 + 防重叠/防 `#ctxbar` 遮挡）、`app.js` / `index.html` / `studio.css`（VCB `#vcbBox` 盲敲数字、`#xrayBtn`/`K` 键 X 光透视、`#edgesBtn` 施工图黑色建筑轮廓线、方向键红绿推理锁轴）；
+  - 升级 `web/sw.js` 为 `vanitylab-v5` 修复旧 HTML 缓存错位，并补 `applyRoom()` 触发 `dimCtrl.rebuild()`。
+- **验证**：`node --test web/tests/core.test.js` **15/15 通过**、`node --test web/tests/api.test.js` **3/3 通过**；`node --check` 与 `sync-web.mjs --check`（9/9）全绿；真实浏览器多轮实测（0 控制台错误 / 0 失败请求 / 0 标注胶囊重叠）。

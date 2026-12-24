@@ -121,7 +121,7 @@ http.createServer(async (req, res) => {
       try {
         const b = await body(req);
         const ttl = Math.max(3600 * 1000, Math.min(SHARE_TTL_MAX, (+b.ttlHours || 72) * 3600 * 1000));
-        const id = crypto.randomBytes(8).toString('hex');
+        const id = crypto.randomBytes(12).toString('hex');
         const now = Date.now();
         store.shares[id] = { data: b.data, owner: auth.id, createdAt: now, expiresAt: now + ttl };
         persist();
@@ -158,7 +158,7 @@ http.createServer(async (req, res) => {
   // ---------- 静态文件 ----------
   if (p === '/') p = '/index.html';
   const file = path.join(root, p);
-  if (!file.startsWith(root) || file.startsWith(dataDir)) { res.writeHead(403); return res.end('no'); }
+  if (!file.startsWith(root + path.sep) || file.startsWith(dataDir + path.sep) || file === dataDir) { res.writeHead(403); return res.end('no'); }
   fs.readFile(file, (e, d) => {
     if (e) { res.writeHead(404); return res.end('404'); }
     res.writeHead(200, {

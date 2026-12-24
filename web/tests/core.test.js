@@ -12,7 +12,8 @@ import { sanitizeState } from '../src/core/state.js';
 import { canUse, normalizeTier, watermarkText, planCards, FEATURES } from '../src/core/entitlement.js';
 import { templateFor, templateOptions, templateFooter } from '../src/core/quote-template.js';
 import { detectEdition, isCloudEdition, isOfflineEdition, EDITION_GLOBAL } from '../src/core/edition.js';
-import { encodeLicense, verifyLicense, licenseTier, decodeLicense } from '../src/core/license.js';
+import { encodeLicense, verifyLicense, licenseTier, licensePlanLabel, canReceiveUpdate, decodeLicense } from '../src/core/license.js';
+import { resolveVCBValue, computeClearances } from '../src/core/vcb.js';
 
 test('公英制与美标分数英寸换算解析', () => {
   assert.equal(formatDim(900, 'mm'), '900 mm');
@@ -167,4 +168,39 @@ test('sanitizeState 单一入口：共享给设计器与只读分享页', () => 
   assert.equal(doc.modules[0].params.width, 2000, '应按 SCHEMAS 上限收敛');
   assert.equal(doc.pricing.templateId, 'standard');
   assert.equal(doc.room.wallStyle, 'tile');
+});
+
+test('买断制 License：永久可用 + updatesUntil 更新期判定（A4）', async () => {
+  const kp = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const pub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+  const pubB64u = btoa(String.fromCharCode(...pub)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const now = Date.now();
+  const payload = { v: 2, plan: 'pro', edition: 'global_pro', updatesUntil: now - 1000 }; // 更新期已过，但无 exp
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  const sig = new Uint8Array(await crypto.subtle.sign('Ed25519', kp.privateKey, bytes));
+  const license = encodeLicense(payload, sig);
+
+  const res = await verifyLicense(license, pubB64u, now);
+  assert.equal(res.ok, true, '买断版更新期过后仍应永久可用');
+  assert.equal(res.updatesActive, false);
+  assert.equal(canReceiveUpdate(res.payload, now), false);
+  assert.equal(canReceiveUpdate(res.payload, now - 5000), true);
+  assert.equal(licenseTier(res.payload), 'store');
+  assert.ok(licensePlanLabel(res.payload, 'en').includes('Perpetual'));
+});
+
+test('SketchUp VCB 动态数值解析与卷尺净距计算', () => {
+  assert.equal(resolveVCBValue('1050', 900, 'mm'), 1050);
+  assert.equal(resolveVCBValue('+50', 900, 'mm'), 950);
+  assert.equal(resolveVCBValue('-120', 900, 'mm'), 780);
+  assert.equal(resolveVCBValue('36 1/2"', 900, 'mm'), 927);
+  assert.equal(resolveVCBValue('+1/2"', 900, 'frac'), 913);
+
+  const vanity = { id: 1, type: 'vanity', params: { ...DEFAULTS.vanity, width: 1000, height: 600, topHeight: 850 }, pos: { x: 0, z: 0 } };
+  const shelf = { id: 2, type: 'shelf', params: { ...DEFAULTS.shelf, width: 350, height: 1500 }, pos: { x: 755, z: 0 } };
+  const mirror = { id: 3, type: 'mirror', params: { ...DEFAULTS.mirror, width: 1000, bottomHeight: 1100 }, pos: { x: 0, z: 0 } };
+  const cls = computeClearances(vanity, [vanity, shelf, mirror], { wallLeft: true, wallRight: true, roomWidth: 2200 });
+  assert.equal(cls.find(c => c.kind === 'leftWall')?.gap, 600);
+  assert.equal(cls.find(c => c.kind === 'rightWall')?.gap, 600);
+  assert.equal(cls.find(c => c.kind === 'neighbor')?.gap, 80, '主柜右缘(500)到侧柜左缘(580)净距应为80mm，且忽略正上方镜柜');
 });
