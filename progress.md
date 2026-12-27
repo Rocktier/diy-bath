@@ -62,3 +62,18 @@
 ## 会话：2026-12-24 · 交付交代补充（已并入 HANDOFF）
 - 交付交代与风险清单直接写入 `HANDOFF.md` 第 5 节（战略变更、演示态登录与前端门禁不可上线、Tauri/Capacitor 未编译未真机、顺带修复的既有缺陷、本地环境清理与鸿蒙跳过）；删除独立的 `DISCLOSURE.md` 避免重复。
 - 同步修正 `HANDOFF.md` 顶部日期/单测数/架构地图，以及根目录 `README.md` 的台账指针。
+
+---
+
+## 会话：2026-12-27 · 阶段 61P 服务端权益硬化（本地闭环，已推送）
+
+拉取远端 `ffe20cd..17c2c8d`（8 提交，阶段 60–63 底座与交付交代；阶段 58–59 的 R1–R8 复审已由 `e39a1cd` 闭环）。按 HANDOFF §5.2 落地可本地完成的生产化前置项：
+
+- **服务端权益二次校验**：`web/_serve.js` 通过 `require('./src/core/entitlement.js')`（Node 24 支持 require ESM）直接复用前端权益内核，杜绝两套口径漂移；`/api/projects` 需 `cloud`、`/api/shares` 需 `share`，新增 `/api/entitlement` 查询，拒绝时返回 403 `ENTITLEMENT`。
+- **会话有效期**：token 由字符串改为 `{uid, expiresAt}`，7 天过期即失效并清理；`/api/me` 返回 `features` 与 `expiresAt`。
+- **分享链接有效期与撤销**：`POST /api/shares` 支持 `ttlHours`（默认 72h、上限 30 天），过期 `GET` 返回 410 并清理；`DELETE /api/shares/:id` 仅 owner 可撤销，撤销后 404。`cloud/client.js` 补 `entitlement()` / `revokeShare()` / `ttlHours`。
+- **可测性**：`_serve.js` 支持 `PORT` 与 `VANITYLAB_DATA_DIR` 环境变量；新增 `web/tests/api.test.js`（独立端口 + 临时目录，3 项覆盖三档权益门禁、token 过期、分享过期与撤销）。
+
+验证：`node --test web/tests/core.test.js` 13/13、`node --test web/tests/api.test.js` 3/3；真实浏览器清 SW 缓存后 Studio 0 控制台错误；全流程实测体验版 403、门店版登录→云同步→建 2h 分享→撤销后 404 全通过。
+
+仍待生产接棒：微信扫码 OAuth、支付回调、生产云数据库、服务端水印二次保障（详见 HANDOFF §5.2）。

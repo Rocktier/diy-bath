@@ -19,6 +19,8 @@ Tauri v2 壳（EDITION 注入 + 离线 Ed25519 License）、Capacitor iPad 壳�
 ## 下一阶段路线（阶段 61+ · 商业化变现）
 - [x] **阶段 61（国内 SaaS 闭环 · 本地开发版）**：mock 登录/订阅 API、三档权益+水印、方案云同步、只读 3D 分享页（在线 `?id=` / 离线 `?d=`）、三套报价模板
 - [ ] **阶段 61P（生产化）**：极轻云后端（账号/微信扫码、订阅支付回调、服务端权益校验）、方案与模板云存储、门店实测收费
+  - [x] **服务端权益二次校验（本地闭环，2026-12-27）**：`_serve.js` 直接复用 `core/entitlement.js`，`/api/projects` 需 `cloud`、`/api/shares` 需 `share`，新增 `/api/entitlement`；Token 7 天有效期；分享支持 TTL 与撤销（3/3 API 单测 + 浏览器全流程通过）
+  - [ ] 微信扫码 OAuth / 支付回调 / 生产云数据库 / 服务端水印二次校验
 - [x] **阶段 62 底座（Tauri v2 + 离线 License）**：`desktop/` 壳与 `EDITION` 注入、`core/edition.js`、`core/license.js`、`web/tools/license.mjs`、账号菜单 License 导入
 - [ ] **阶段 62 生产化**：Lemon Squeezy / Paddle 支付回调、公钥注入生产构建、macOS 签名+Notarization / Windows 签名、商店材料
 - [x] **阶段 63 底座（Capacitor 配置与说明）**：`capacitor.config.json`、`mobile/`、`ios/`、`android/` 说明与占位

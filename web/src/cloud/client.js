@@ -39,11 +39,13 @@ export class CloudClient {
   // 开发模式登录；生产实现为微信扫码后把后端签发的 token 交给 saveSession()
   loginMock(tier) { return this.request('/auth/mock', { method: 'POST', body: { tier } }); }
   me(token) { return this.request('/me', { token }); }
+  entitlement(token) { return this.request('/entitlement', { token }); }
   subscribe(token, tier) { return this.request('/subscribe', { method: 'POST', body: { tier }, token }); }
   pull(token) { return this.request('/projects', { token }); }
   push(token, projects) { return this.request('/projects', { method: 'POST', body: { projects }, token }); }
-  createShare(token, data) { return this.request('/shares', { method: 'POST', body: { data }, token }); }
+  createShare(token, data, ttlHours = 72) { return this.request('/shares', { method: 'POST', body: { data, ttlHours }, token }); }
   getShare(id) { return this.request(`/shares/${encodeURIComponent(id)}`); }
+  revokeShare(token, id) { return this.request(`/shares/${encodeURIComponent(id)}`, { method: 'DELETE', token }); }
 
   shareUrl(id) { return `${location.origin}${location.pathname.replace(/index\.html$/, '')}share.html?id=${encodeURIComponent(id)}`; }
 

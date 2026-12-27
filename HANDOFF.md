@@ -92,11 +92,15 @@ capacitor.config.json, mobile/  # Capacitor iPad/Android 壳配置与说明
 - 当前仓库已按新路线落地；若要退回纯画图定位，需明确回退范围。
 
 ### 5.2 可运行 ≠ 可上线
-- **可运行**：`node web/_serve.js` 本地全功能；`node --test web/tests/core.test.js` 13/13；Chrome 0 控制台错误。
-- **不可上线（必须生产化）**：
-  - 登录是 `/api/auth/mock` 演示 token，存储是 `web/.data/store.json`；无微信扫码 OAuth、无支付回调、无订阅到期校验。
-  - 前端权益门禁仅作体验，生产必须在服务端二次校验；体验版水印由前端绘制，可被绕过。
-  - 只读分享链接当前无有效期、无访问权限与撤销机制，公网部署前必须补齐。
+- **可运行**：`node web/_serve.js` 本地全功能；`node --test web/tests/core.test.js` 13/13、`node --test web/tests/api.test.js` 3/3；Chrome 0 控制台错误。
+- **已完成服务端硬化（2026-12-27，`web/_serve.js`）**：
+  - 服务端权益二次校验：直接 `require('./src/core/entitlement.js')` 共用单一口径，`/api/projects` 需 `cloud`、`/api/shares` 需 `share`，新增 `/api/entitlement` 与 403 `ENTITLEMENT` 错误码。
+  - 会话 Token 带 7 天 `expiresAt`，过期即失效。
+  - 只读分享链接带 TTL（默认 72h、上限 30 天，过期 410）与 `DELETE /api/shares/:id` 撤销（仅 owner，撤销后 404）；`cloud/client.js` 增加 `entitlement()` / `revokeShare()` / `ttlHours`。
+  - `_serve.js` 支持 `PORT` 与 `VANITYLAB_DATA_DIR` 环境变量，便于隔离测试。
+- **仍不可上线（必须生产化）**：
+  - 登录仍是 `/api/auth/mock` 演示 token，存储仍是 `web/.data/store.json`；无微信扫码 OAuth、无支付回调、无订阅到期续费校验。
+  - 体验版水印仍由前端绘制，生产需服务端出图/签名水印二次保障；生产云需独立鉴权与限流。
   - 国内 SaaS 需 ICP 备案、软著、隐私政策与用户协议（见 `web/LEGAL.md`）。
 
 ### 5.3 桌面 / 移动壳现状
